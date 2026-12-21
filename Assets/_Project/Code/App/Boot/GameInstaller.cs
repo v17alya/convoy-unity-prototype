@@ -4,6 +4,7 @@ using ConvoyPrototype.Game.Field;
 using ConvoyPrototype.Game.Haptics;
 using ConvoyPrototype.Game.Palette;
 using ConvoyPrototype.Game.Route;
+using ConvoyPrototype.Game.Run;
 using ConvoyPrototype.Game.Session;
 using ConvoyPrototype.Shared.Ticking;
 using ConvoyPrototype.UI.Screens;
@@ -83,11 +84,17 @@ namespace ConvoyPrototype.App.Boot
             containerBuilder.RegisterType(typeof(HapticsPresenter), new[] { typeof(HapticsPresenter) }, Lifetime.Singleton, Resolution.Eager);
             containerBuilder.RegisterType(typeof(AudioPresenter), new[] { typeof(ITickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(LaunchSplashRelease), new[] { typeof(ITickable) }, Lifetime.Singleton, Resolution.Lazy);
+            // A run's last frame counts only if this ticks before the tickable that ends the run.
+            containerBuilder.RegisterType(typeof(RunClock), new[] { typeof(IRunClock), typeof(ITickable) }, Lifetime.Singleton, Resolution.Lazy);
+
+            // No convoy yet: the screens read an empty one.
+            containerBuilder.RegisterType(typeof(NoConvoy), new[] { typeof(IModuleRoster) }, Lifetime.Singleton, Resolution.Lazy);
 
             // Screens read the game after it has ticked.
             containerBuilder.RegisterType(typeof(ScreenRouter), new[] { typeof(ScreenRouter), typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(CameraFit), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(StartHintPresenter), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
+            containerBuilder.RegisterType(typeof(HudPresenter), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
         }
     }
 }

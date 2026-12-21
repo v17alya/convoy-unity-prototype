@@ -1,6 +1,8 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="project://database/Assets/_Project/Content/UI/Game.uss" />
     <Style src="project://database/Assets/_Project/Content/UI/StartHint.uss" />
+    <Style src="project://database/Assets/_Project/Content/UI/Controls.uss" />
+    <Style src="project://database/Assets/_Project/Content/UI/Hud.uss" />
     <ui:VisualElement name="safe-area" class="layer" picking-mode="Ignore">
         <ui:VisualElement name="hint" class="screen start-hint" picking-mode="Ignore">
             <ui:VisualElement name="hint-finger" class="start-hint__finger" picking-mode="Ignore" usage-hints="DynamicTransform">
@@ -14,6 +16,17 @@
                 <ui:Label name="hint-text" text="TOUCH &amp; HOLD TO FIRE" class="start-hint__text" picking-mode="Ignore" />
             </ui:VisualElement>
         </ui:VisualElement>
-        <ui:VisualElement name="hud" class="screen" picking-mode="Ignore" />
+        <ui:VisualElement name="hud" class="screen" picking-mode="Ignore">
+            <ui:VisualElement class="hud__row" picking-mode="Ignore">
+                <ui:VisualElement name="hud-plate" class="hud__plate" picking-mode="Ignore">
+                    <ui:VisualElement name="hud-modules" class="hud__modules" picking-mode="Ignore" />
+                    <ConvoyPrototype.UI.Controls.DigitText name="hud-counter" class="hud__counter" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement class="hud__timer-slot" picking-mode="Ignore">
+                    <ConvoyPrototype.UI.Controls.DigitText name="hud-timer" text="0:00" class="hud__timer" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement name="hud-gear-slot" class="hud__gear-slot" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

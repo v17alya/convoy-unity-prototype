@@ -57,7 +57,15 @@ namespace ConvoyPrototype.UI.Screens
             _root.Query(className: ButtonClass).ToList(_buttons);
 
             VisualElement safeArea = _root.Q(SafeAreaName);
-            _root.RegisterCallback<GeometryChangedEvent>(_ => FitSafeArea(safeArea));
+            // The root's geometry refits the area. Setting the area's insets changes only the area, which doesn't fire
+            // the root's event, so this doesn't loop.
+            _root.RegisterCallback<GeometryChangedEvent>(_ => FitSafeArea(_root, safeArea));
+
+            // A first layout before this tick fired no event here, and a fixed screen fires no other.
+            if (!float.IsNaN(_root.layout.width))
+            {
+                FitSafeArea(_root, safeArea);
+            }
 
             // The theme's :root rules match the panel's own root, above the document.
             VisualElement themeRoot = _root.panel.visualTree;
@@ -147,17 +155,20 @@ namespace ConvoyPrototype.UI.Screens
             return false;
         }
 
-        // Notches and home indicators cut into the screen edges: the layers keep clear of them.
-        private static void FitSafeArea(VisualElement area)
+        // Notches and home indicators cut into the screen edges: the area's box shrinks to the safe rect, and the
+        // layers, absolute inside it, follow. The safe rect's corners (bottom-left origin) go to panel space and
+        // become insets from the root's edges.
+        private static void FitSafeArea(VisualElement root, VisualElement area)
         {
             Rect safe = Screen.safeArea;
             IPanel panel = area.panel;
             Vector2 topLeft = RuntimePanelUtils.ScreenToPanel(panel, new Vector2(safe.xMin, Screen.height - safe.yMax));
-            Vector2 bottomRight = RuntimePanelUtils.ScreenToPanel(panel, new Vector2(Screen.width - safe.xMax, safe.yMin));
-            area.style.paddingLeft = topLeft.x;
-            area.style.paddingTop = topLeft.y;
-            area.style.paddingRight = bottomRight.x;
-            area.style.paddingBottom = bottomRight.y;
+            Vector2 bottomRight = RuntimePanelUtils.ScreenToPanel(panel, new Vector2(safe.xMax, Screen.height - safe.yMin));
+            var insets = SafeInsets.Of(topLeft, bottomRight, root.worldBound);
+            area.style.left = insets.Left;
+            area.style.top = insets.Top;
+            area.style.right = insets.Right;
+            area.style.bottom = insets.Bottom;
         }
 
         private bool Hits(VisualElement element, Vector2 screenPosition)

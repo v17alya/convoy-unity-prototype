@@ -1,0 +1,49 @@
+/* The game's own controls. Colours, strokes and radii are the tokens of Tokens.uss. */
+
+/* A number whose digits keep their places: each character in a cell the code sizes. The probe measures the
+   advances with the element's letter spacing; the cells drop it, since their widths include it. */
+.digit-text {
+    flex-direction: row;
+    flex-shrink: 0;
+}
+
+.digit-text__cell {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    letter-spacing: 0;
+    white-space: nowrap;
+    -unity-text-align: middle-center;
+}
+
+.digit-text__probe {
+    position: absolute;
+    visibility: hidden;
+    margin: 0;
+    padding: 0;
+    white-space: nowrap;
+}
+
+/* A convoy module in the HUD, drawn by code from these properties. */
+.module-icon {
+    flex-shrink: 0;
+    --module-icon-stroke-width: var(--stroke-m);
+    --module-icon-radius: var(--radius-xs);
+    --module-icon-dash: var(--dash-s);
+    --module-icon-dash-gap: var(--dash-gap-s);
+}
+
+.module-icon--robot {
+    --module-icon-fill: var(--color-hud-module-robot);
+    --module-icon-stroke: var(--color-robot);
+}
+
+.module-icon--explosive {
+    --module-icon-fill: var(--color-hud-module-explosive);
+    --module-icon-stroke: var(--color-explosive);
+}
+
+/* After the alive states, so its stroke wins. */
+.module-icon--destroyed {
+    --module-icon-stroke: var(--color-dim);
+}

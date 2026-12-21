@@ -13,8 +13,6 @@
     --color-dim: #4b5a78;
     --color-track: #1d2a48;
     --color-button-text: #04121a;
-    --color-plate: rgba(11, 20, 40, 0.85);
-    --color-plate-border: rgba(29, 233, 255, 0.45);
     --color-veil: rgba(2, 4, 10, 0.62);
     --color-veil-end: rgba(2, 4, 10, 0.45);
     --color-toggle-track: #0f1b33;
@@ -26,6 +24,11 @@
     --color-hint-ring-inner: rgba(255, 255, 255, 0.191);
     --color-hint-finger: rgba(255, 255, 255, 0.104);
     --color-hint-finger-edge: #ffffff;
+    --color-plate: rgba(11, 20, 40, 0.824);
+    --color-plate-border: rgba(29, 233, 255, 0.21);
+    /* Over the plate, not the background; matched to the mockup's glow-brightened pixel, not its 90 % blend. */
+    --color-hud-module-robot: rgba(255, 61, 242, 0.98);
+    --color-hud-module-explosive: rgba(255, 210, 63, 0.98);
 
     --font-semibold: url("Fonts/ConvoyDisplay-SemiBold SDF.asset");
     --font-bold: url("Fonts/ConvoyDisplay-Bold SDF.asset");
@@ -77,14 +80,19 @@
     --space-3: 88px;
     --space-edge: 39px;
 
+    --radius-xs: 8px;
     --radius-s: 33px;
     --radius-m: 44px;
     --radius-l: 55px;
     --radius-pill: 64px;
     --radius-button: 80px;
 
+    --stroke-s: 3px;
     --stroke-m: 4px;
     --stroke-l: 5.5px;
+    /* A dashed outline: dash, then gap. */
+    --dash-s: 8px;
+    --dash-gap-s: 6px;
 
     --hit-min: 122px;
     --press-margin: 24px;

@@ -1,0 +1,71 @@
+/* The HUD over the game in every state: the modules plate with its counter, the run timer, and the gear's slot. The
+   row sits --space-edge inside the safe area; sizes and places are for a panel 1080 wide, measured on the 390 × 844
+   mockup. Offsets inside the plate count from the inside of its border. */
+.hud__row {
+    position: absolute;
+    left: var(--space-edge);
+    right: var(--space-edge);
+    top: var(--space-edge);
+    flex-direction: row;
+    align-items: center;
+}
+
+.hud__plate {
+    width: 654px;
+    height: 111px;
+    flex-shrink: 0;
+    background-color: var(--color-plate);
+    border-width: var(--stroke-s);
+    border-color: var(--color-plate-border);
+    border-radius: var(--radius-s);
+}
+
+/* The icons start 33 px inside the plate's edge, centred on the mockup's icon line (19 of the plate's 40 from its
+   top). The view sizes them from these and the counter's width: steps of at most 58 px, 14 px between two, and
+   40.5 px from the last to the counter. 8 modules leave 48.5 px next to "8/8"; the 8 px less keeps their full step
+   when the text, measured at the screen's pixel size, comes out a few px wider. */
+.hud__modules {
+    position: absolute;
+    left: 30px;
+    top: 0;
+    height: 99px;
+    flex-direction: row;
+    align-items: center;
+    --hud-module-step: 58px;
+    --hud-module-gap: 14px;
+    --hud-module-counter-gap: 40.5px;
+}
+
+/* Right-aligned where "6/8" centred 72 px left of the plate's right edge ends, so a longer count grows to the left
+   and stays on the plate. */
+.hud__counter {
+    position: absolute;
+    right: 18.5px;
+    top: 50%;
+    translate: 0 -50%;
+    color: var(--color-text);
+    font-size: var(--text-hud-counter);
+    letter-spacing: var(--tracking-hud-counter);
+    -unity-font-definition: var(--font-extrabold);
+}
+
+/* The room between the plate and the gear; the timer is centred in it and 99:59 fits. */
+.hud__timer-slot {
+    flex-grow: 1;
+    align-self: stretch;
+    justify-content: center;
+    align-items: center;
+}
+
+.hud__timer {
+    color: var(--color-text);
+    font-size: var(--text-hud-timer);
+    letter-spacing: var(--tracking-hud-timer);
+    -unity-font-definition: var(--font-bold);
+}
+
+.hud__gear-slot {
+    width: var(--hit-min);
+    height: var(--hit-min);
+    flex-shrink: 0;
+}

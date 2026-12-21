@@ -1,6 +1,8 @@
 using System;
 using System.Collections;
+using ConvoyPrototype.Game.Run;
 using ConvoyPrototype.Game.Session;
+using ConvoyPrototype.UI.Controls;
 using ConvoyPrototype.UI.Screens;
 using NUnit.Framework;
 using Reflex.Core;
@@ -26,18 +28,28 @@ namespace ConvoyPrototype.App.Tests
         // The least change of the finger's scale that counts as motion.
         private const float ScaleTolerance = 1e-4f;
 
+        // The game time a frame takes while the run is played, in seconds.
+        private const float PlayedFrameTime = 1f;
+
+        private static readonly string s_startTime = HudText.Timer(0f);
+
         private Mouse _mouse;
         private GameSession _session;
+        private IRunClock _clock;
         private VisualElement _hint;
+        private VisualElement _hud;
         private VisualElement _finger;
+        private DigitText _timer;
 
         [UnityTest]
         [Description("Ready -> press -> Playing -> loss -> press after the restart guard -> Ready. In Ready the start "
-            + "hint is shown and its finger's scale moves; in Playing it is hidden. The hint shown in Ready also pins "
-            + "the screens' registration order: a presenter ticked before the router finds no layer, and the router "
-            + "then hides every layer. Whether the pulse starts again after a leg the hiding cut short is not checked "
-            + "here (the second check can pass on the leg already running): a capture checks it, as it needs a "
-            + "real-time wait.")]
+            + "hint is shown and its finger's scale moves; in Playing it is hidden and the HUD is shown. The HUD "
+            + "timer reads the start time at the press, counts while the run is played (game time stepped a second a "
+            + "frame), shows the run clock's time once the run is lost, and reads the start time again after the "
+            + "restart. The hint shown in Ready also pins the screens' registration order: a presenter ticked before "
+            + "the router finds no layer, and the router then hides every layer. Whether the pulse starts again after "
+            + "a leg the hiding cut short is not checked here (the second check can pass on the leg already running): "
+            + "a capture checks it, as it needs a real-time wait.")]
         public IEnumerator TheRunLoopGoesFromTheStartHintToTheEndAndBack()
         {
             yield return Boot();
@@ -48,20 +60,38 @@ namespace ConvoyPrototype.App.Tests
             yield return PressAndRelease();
             Assert.That(_session.State, Is.EqualTo(SessionState.Playing));
             Assert.That(_hint.ClassListContains(HiddenClass), Is.True, "The hint stays shown after the first press.");
+            Assert.That(_hud.resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex), "The HUD isn't in the layout.");
+            Assert.That(_hud.ClassListContains(HiddenClass), Is.False, "The HUD isn't shown while the run is played.");
+            Assert.That(_timer.Text, Is.EqualTo(s_startTime), "The timer doesn't start from zero.");
+
+            // Each frame now advances game time by a whole second, so the timer moves within a few frames.
+            Time.captureDeltaTime = PlayedFrameTime;
+            yield return WaitUntil(() => _timer.Text != s_startTime);
+            Time.captureDeltaTime = 0f;
+            Assert.That(_timer.Text, Is.Not.EqualTo(s_startTime), "The timer doesn't count while the run is played.");
 
             _session.Lose();
             Assert.That(_session.State, Is.EqualTo(SessionState.Lost));
+
+            // The test resumes after the clock's tick and before the timer's, which then lags a frame: the loss stops
+            // the clock, and one frame later the timer has caught up with it.
+            yield return null;
+            Assert.That(_clock.Elapsed, Is.GreaterThan(0f));
+            Assert.That(_timer.Text, Is.EqualTo(HudText.Timer(_clock.Elapsed)),
+                "The timer doesn't show the run's time.");
 
             // The guard counts real time, which a test can't speed up: the session is ticked past it by hand.
             _session.UnscaledTick(RestartGuard());
             yield return PressAndRelease();
             Assert.That(_session.State, Is.EqualTo(SessionState.Ready));
+            Assert.That(_timer.Text, Is.EqualTo(s_startTime), "The timer doesn't start again from zero.");
             yield return ExpectHintShownAndPulsing();
         }
 
         [UnityTearDown]
         public IEnumerator End()
         {
+            Time.captureDeltaTime = 0f;
             Scene main = SceneManager.GetSceneByName(MainScene);
             if (!main.isLoaded)
             {
@@ -96,8 +126,11 @@ namespace ConvoyPrototype.App.Tests
             _session = container.Resolve<GameSession>();
             UIDocument document = container.Resolve<UIDocument>();
             yield return WaitUntil(() => document.rootVisualElement != null);
+            _clock = container.Resolve<IRunClock>();
             _hint = document.rootVisualElement.Q(StartHintView.LayerName);
+            _hud = document.rootVisualElement.Q(HudView.LayerName);
             _finger = _hint.Q(StartHintView.FingerName);
+            _timer = document.rootVisualElement.Q<DigitText>(HudView.TimerName);
         }
 
         private float RestartGuard()
