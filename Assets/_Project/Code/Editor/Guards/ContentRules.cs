@@ -8,6 +8,7 @@ using ConvoyPrototype.Game.Feel;
 using ConvoyPrototype.Game.Settings;
 using ConvoyPrototype.Game.Shapes;
 using ConvoyPrototype.Game.Turret;
+using ConvoyPrototype.UI.Screens;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -158,6 +159,30 @@ namespace ConvoyPrototype.Editor.Guards
                 found.Add("no BlastFxConfig asset");
             }
 
+            var reactors = Load<ReactorFxConfig>().ToList();
+            if (reactors.Count == 0)
+            {
+                found.Add("no ReactorFxConfig asset");
+            }
+
+            // The label comes within the tension, and the alarm and the pulse only quicken toward impact.
+            foreach (ReactorFxConfig reactor in reactors)
+            {
+                if (reactor.LabelTime > reactor.TensionTime || reactor.BeepIntervalLast > reactor.BeepInterval || reactor.CalmPulseRate > reactor.DangerPulseRate)
+                {
+                    found.Add($"{AssetDatabase.GetAssetPath(reactor)}: the label time within the tension time, the last beep interval not above the first, the calm pulse not above the danger pulse");
+                }
+
+                // The world's IMPACT label and the HUD timer's warning start together.
+                foreach (ScreensConfig screens in Load<ScreensConfig>())
+                {
+                    if (!Mathf.Approximately(reactor.LabelTime, screens.TimerWarnSeconds))
+                    {
+                        found.Add($"{AssetDatabase.GetAssetPath(reactor)}: label time {reactor.LabelTime} s, the HUD warns at {screens.TimerWarnSeconds} s");
+                    }
+                }
+            }
+
             return found;
         }
 
@@ -190,9 +215,11 @@ namespace ConvoyPrototype.Editor.Guards
                     found.Add($"{path}: blast damage and reach must be at least 1 and the fire rate above 0");
                 }
 
-                if (!Mathf.Approximately(tuning.ChainSpeed, 1f) || !Mathf.Approximately(tuning.RobotHp, 1f))
+                // The robots' configs hold the HP, so its multiplier starts neutral; the chain's speed multiplier is
+                // part of the balance.
+                if (!Mathf.Approximately(tuning.RobotHp, 1f) || tuning.ChainSpeed <= 0f)
                 {
-                    found.Add($"{path}: the speed and the HP multipliers must default to 1");
+                    found.Add($"{path}: the HP multiplier must default to 1 and the speed multiplier be above 0");
                 }
             }
 

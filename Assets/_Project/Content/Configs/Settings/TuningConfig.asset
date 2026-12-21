@@ -27,7 +27,7 @@ MonoBehaviour:
     _min: 0.5
     _max: 1.6
     _step: 0.1
-    _default: 1
+    _default: 0.7
   _robotHp:
     _min: 0.5
     _max: 1.5
@@ -35,9 +35,9 @@ MonoBehaviour:
     _default: 1
   _blastDamage:
     _min: 0
-    _max: 5
+    _max: 8
     _step: 1
-    _default: 3
+    _default: 5
   _blastReach:
     _min: 0
     _max: 3

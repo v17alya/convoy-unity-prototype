@@ -15,6 +15,7 @@ The look of Stop the Convoy: neon shapes on a dark grid. I drew the mockups in a
 | Hit-stop, shakes, hit haptic interval | `Assets/_Project/Content/Configs/Feel/FeelConfig.asset` (`FeelConfig`) | `FeelHooks` |
 | Muzzle flash, recoil, tracers, impact pop, sparks, damage numbers, HP trail | `Assets/_Project/Content/Configs/Feel/ShotFxConfig.asset` (`ShotFxConfig`) | `ShotFx`, `TurretPresenter` |
 | Shards, shock ring, blast ring | `Assets/_Project/Content/Configs/Feel/BlastFxConfig.asset` (`BlastFxConfig`) | `BlastFx` |
+| Reactor tension, "IMPACT" label, alarm, win and loss moments | `Assets/_Project/Content/Configs/Feel/ReactorFxConfig.asset` (`ReactorFxConfig`) | `ReactorFx` |
 | Robot kinds: HP, hit radius, view prefab | `Assets/_Project/Content/Configs/Robots/{Light,Armored,Explosive}.asset` (`RobotConfig`) | `ConvoyComposer`, `ConvoyView` |
 | Robot shapes, HP bar, hit flash, blast radius | `Assets/_Project/Content/Prefabs/Robots/{RobotLight,RobotArmored,RobotExplosive}.prefab` | `ConvoyView` |
 | Lead and target marks | `Assets/_Project/Content/Prefabs/{LeadMark,TargetMark}.prefab`, instances in `Dynamic/` in `Main.unity` | `MarksPresenter` |
@@ -89,7 +90,7 @@ World shapes are meshes drawn with one unlit material, `Shape.mat`. Each shape b
 
 The route is a Unity spline on `Field/Route`, which I edit in the Scene view. It is baked into a polyline of `FieldConfig`'s route samples (256), about 18.2 u long; the robots move along that polyline and the strokes follow it. The route has three strokes in the `Player` colour: a glow band 34 px wide (0.403 u) at alpha 0.08, a line 1.5 px wide (0.0178 u) at alpha 0.35, and dashes 2 px wide (0.0237 u), 7 px on and 9 px off (0.083 u of a 0.19 u period), at alpha 0.8. The mockup blends alpha in sRGB and Unity in Linear colour space blends in linear, so the same alpha comes out far brighter in the game. The glow band and the line therefore use the colour without its HDR intensity and an alpha solved so that their blend over the background matches the mockup's; both end in round caps, as the mockup's strokes do. The dashes keep the ×2 colour, so they feed Bloom.
 
-The convoy is a chain of 6 to 8 robots on the route. A light robot is a hexagon of radius 14 px (to its corners), an armored one 16 px with a second hexagon outline of radius 10 px inside it, a double outline; both have a 9 × 9 px square in the middle. Each robot has a dark `RobotBody` fill, a 2.5 px outline and 1.6 px inner strokes in the `Robot` colour, and one Sorting Group in the Robots band, so its body and strokes sort as one shape. Robots sit 34 px apart along the route, the head starts 300 px along it, and a corner of each hexagon points along the route. The speed, 0.365 u/s on the 18.16 u route, brings the head from its start to the reactor in about 40 s.
+The convoy is a chain of 6 to 8 robots on the route. A light robot is a hexagon of radius 14 px (to its corners), an armored one 16 px with a second hexagon outline of radius 10 px inside it, a double outline; both have a 9 × 9 px square in the middle. Each robot has a dark `RobotBody` fill, a 2.5 px outline and 1.6 px inner strokes in the `Robot` colour, and one Sorting Group in the Robots band, so its body and strokes sort as one shape. Robots sit 34 px apart along the route, the head starts 300 px along it, and a corner of each hexagon points along the route. The speed, 0.365 u/s on the 18.16 u route, brings the head from its start to the reactor in about 40 s; the tuning's chain speed of 0.7 stretches that to about 57 s.
 
 The reactor sits at mockup (58, 758), (−1.62, −3.98) u, on `Field/Reactor`, where the route ends at the top edge of its core; a robot that reaches the end loses the run. I draw its calm state from the mockup: a `Danger` radial glow of radius 62 px fading from alpha 0.25 at the centre to 0, a 34 px core filled with `ReactorBody` and outlined 2.5 px in `Danger`, an inner `Danger` ring of radius 22 px, 1.5 px wide at alpha 0.5, and a `Danger` dot of radius 7 px. The glow and the inner ring take the solved sRGB-matching alpha, as the route's faint strokes do; the outline and the dot keep the ×2 colour and glow. The reactor's shapes share one Sorting Group in the Reactor band.
 
@@ -108,7 +109,7 @@ The lead robot, the living one closest to the reactor, carries a `Danger` ring o
 When an explosive module goes, its blast is a ring that grows from its centre to the drawn radius in 0.3 s (`BlastConfig`), linearly; a neighbour in reach takes the blast damage when the ring gets to it, so the nearer one goes first and a chain runs outward. The run is won only when the last module is gone, so a win that comes from a blast waits for its ring. A restart drops the rings still growing.
 
 ## Effects
-Effects that come and go (flashes, tracers, sparks, shards, rings, numbers) draw into one mesh rebuilt every frame (`FxCanvas` on `Effects` in `Main.unity`, the Effects band), with `Shape.mat` and palette colours, so they take no objects and no allocations. Numbers are drawn with a stroke font of my own, seven-segment style, in that same mesh: a TextMeshPro text per number would cost an object each and wouldn't sort with the world.
+Effects that come and go (flashes, tracers, sparks, shards, rings, numbers, the reactor's tension) draw into one mesh rebuilt every frame (`FxCanvas` on `Effects` in `Main.unity`, the Effects band), with `Shape.mat` and palette colours, so they take no objects and no allocations. Numbers and the "IMPACT" label are drawn with a stroke font of my own, seven-segment style, in that same mesh: a TextMeshPro text per number would cost an object each and wouldn't sort with the world.
 
 A shot: a muzzle flash of radius 0.14 u for 0.06 s at the barrel's tip, the barrel kicked back 0.035 u and eased home in 0.1 s, and a tracer 0.3 u long behind each bullet, fading to its tail. Each shot sound picks a pitch within the audio config's range, so a burst doesn't drone.
 
@@ -116,7 +117,11 @@ A hit: the white flash, the robot's body swelling by 14 % and settling in 0.12 s
 
 A destroyed module: 14 shards in its colour, a white shock ring that grows to 0.45 u in 0.3 s, a 40 ms hit-stop and a 0.05 u camera shake for 0.2 s. A blast takes the place of that: 1.6 × the shards in `Explosive`, the blast sound, a 0.12 u shake for 0.35 s and its ring, `Explosive` with a soft glow, growing as the damage spreads. An explosive that doesn't explode (destroyed by a blast with the chain off) goes like any module. The shake is an offset over the fitted camera each frame, so it never drifts, and it holds while the game is paused.
 
-A few choices here are mine rather than the first plan's. The numbers use the stroke font, not TextMeshPro, for the reasons above. The effects are split by moment, `ShotFx` and `BlastFx`, each with its own config, instead of one effects class.
+A few choices here are mine rather than the first plan's. The numbers and the label use the stroke font, not TextMeshPro, for the reasons above. The danger at the screen's edges is mesh bands in the effects canvas, not a post-processing Volume: a Volume's vignette can't be red only at the edges without tinting the field, and the bands cost nothing extra. The effects are split by moment, `ShotFx`, `BlastFx` and `ReactorFx`, each with its own config, instead of one effects class. The win's slow motion lives in `ReactorFxConfig` with the other end-of-run moments, not in `FeelConfig`.
+
+The reactor's tension starts 12 s before the lead would reach it, at the current speed: its glow and a pulse ring grow and quicken (0.6 → 4 pulses a second), and red bands come in at the screen's edges with the danger's square, so they stay faint until the last seconds. In the last 6 s an "IMPACT 5S" label counts the whole seconds beside the reactor and an alarm beeps, from once a second to every 0.25 s. The time to impact is the one the HUD's warning reads (`IReactorDanger`): the lead's distance left over the speed the chain moves at in this run. The label starts when the HUD's timer starts to warn; the content guard checks that `ReactorFxConfig`'s label time equals `ScreensConfig`'s warning time.
+
+A win slows time to 0.3 for 0.6 s and bursts white shards where the last module went; a loss bursts red at the reactor, flashes it and shakes the camera 0.25 u for 0.7 s.
 
 While a finger is down, the first robot the aim line crosses gets four corner brackets: L marks with their corners 20 px out from its centre on each axis, arms 7 px long and 2.5 px wide, in `Player`, glowing. The brackets follow the robot, switch when the aim moves to another one, and go when the finger lifts. Both marks stay level, show only during a run, and draw over the HP bars and under the turret.
 
@@ -218,6 +223,7 @@ UI text and plates glow with a coloured shadow, no offset: 4 px blur for small e
 | Damage number, HP trail delay | 0.55 s, 0.25 s (`ShotFxConfig`) |
 | Blast ring | 0.3 s (`BlastConfig`) |
 | Lead mark's flight | 0.25 s (`LeadMarkConfig`) |
+| Win slow motion | 0.6 s at 0.3 (`ReactorFxConfig`) |
 | Restart guard: a press this soon after the end doesn't restart | 0.35 s (`SessionConfig`) |
 
 Easings are the USS keywords written in each rule (`ease-out`, `ease-out-back`, `ease-in-out`), not tokens: I kept them out of `Tokens.uss` because they pair with a property in one rule and never change on their own.
@@ -225,4 +231,6 @@ Easings are the USS keywords written in each rule (`ease-out`, `ease-out-back`, 
 A restart is instant: no transition between runs. The hit-stop and the slow motion set the time scale through one owner, and a pause resumes to whatever scale it holds.
 
 ## Balance
+The brief gives a light robot about 3 HP and an armored one about 6, and a win in 25–35 s. With those, an accurate player won in 6–8 s, so I raised the HP: light 31, armored 62, explosive 17, at 1 damage a bullet and 6 shots a second, and a blast that takes 5 HP. The chain runs at 0.7 of the level's speed, so a convoy left alone reaches the reactor in about 57 s.
+I doubled the HP over my first pass (16, 32, 9, with wins in 18–24 s) because a level must last 30–60 s, and slowed the chain so the convoy can't reach the reactor first; then I took about a fifth of the HP back, because at double HP an accurate bot won less than a second before the impact. Now an accurate bot (almost every shot lands, aim is instant) wins in 37–41 s, about 16 s before the impact.
 The settings' defaults in `TuningConfig` are the balance: the convoy's size and explosives, the chain's speed, the blast's damage and reach and the fire rate live there alone, and the game reads them at each restart.

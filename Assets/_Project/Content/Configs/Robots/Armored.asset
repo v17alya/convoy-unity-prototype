@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 28576bffdee654436a466b39e170ea18, type: 3}
   m_Name: Armored
   m_EditorClassIdentifier: ConvoyPrototype.Game::ConvoyPrototype.Game.Convoy.RobotConfig
-  _hp: 6
+  _hp: 62
   _radius: 0.18957345
   _viewPrefab: {fileID: 7403224198013623789, guid: 66cc09bbb719e43a8bcaff6e5bfa7150, type: 3}
   _isExplosive: 0

@@ -1370,6 +1370,8 @@ MonoBehaviour:
   _fxCanvas: {fileID: 1507050023}
   _shotFxConfig: {fileID: 11400000, guid: 389ba7966db26474e9eee4dc65551ad6, type: 2}
   _blastFxConfig: {fileID: 11400000, guid: ec45c9e1cb6e14de6832ebcd81880378, type: 2}
+  _reactorFxConfig: {fileID: 11400000, guid: 48b387d6c622c4ea9a3dd3d43ecdcc26, type: 2}
+  _reactor: {fileID: 2092711521}
 --- !u!114 &1118812270
 MonoBehaviour:
   m_ObjectHideFlags: 0

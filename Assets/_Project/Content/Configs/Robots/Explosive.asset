@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 28576bffdee654436a466b39e170ea18, type: 3}
   m_Name: Explosive
   m_EditorClassIdentifier: ConvoyPrototype.Game::ConvoyPrototype.Game.Convoy.RobotConfig
-  _hp: 2
+  _hp: 17
   _radius: 0.16587678
   _viewPrefab: {fileID: 3331605092887810868, guid: cb0ce15e713424ad482d127c4da5bb35, type: 3}
   _isExplosive: 1

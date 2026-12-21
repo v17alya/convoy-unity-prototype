@@ -115,6 +115,12 @@ namespace ConvoyPrototype.App.Boot
         [SerializeField]
         private BlastFxConfig _blastFxConfig = null!;
 
+        [SerializeField]
+        private ReactorFxConfig _reactorFxConfig = null!;
+
+        [SerializeField]
+        private Transform _reactor = null!;
+
         public void InstallBindings(ContainerBuilder containerBuilder)
         {
             Application.targetFrameRate = TargetFrameRate;
@@ -143,6 +149,8 @@ namespace ConvoyPrototype.App.Boot
             containerBuilder.RegisterValue(_fxCanvas, new[] { typeof(IFxCanvas) });
             containerBuilder.RegisterValue(_shotFxConfig);
             containerBuilder.RegisterValue(_blastFxConfig);
+            containerBuilder.RegisterValue(_reactorFxConfig);
+            containerBuilder.RegisterValue(new ReactorPlace(_reactor.position));
             containerBuilder.RegisterType(typeof(SystemRandom), new[] { typeof(IRandom) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(FieldSpace), new[] { typeof(IFieldSpace) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterValue(_screensConfig);
@@ -203,6 +211,7 @@ namespace ConvoyPrototype.App.Boot
             // Effects draw into one canvas after the world is placed; the flush after them shows the frame's shapes.
             containerBuilder.RegisterType(typeof(ShotFx), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(BlastFx), new[] { typeof(BlastFx), typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
+            containerBuilder.RegisterType(typeof(ReactorFx), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(FxCanvasFlush), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
 
             // Nothing asks for the feel hooks; they only listen, so they are made up front.
