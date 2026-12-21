@@ -115,7 +115,24 @@
   function showError(message) {
     loaderText.textContent = "FAILED TO LOAD. " + String(message).toUpperCase();
     loaderText.classList.add("error");
+    loader.hidden = false;
+    loader.removeAttribute("aria-hidden");
     loader.classList.remove("done");
+  }
+
+  // Fades the loader out, then takes it out of the layout and the accessibility tree,
+  // so a screen reader doesn't read "LOADING 100%" over the game.
+  function hideLoader() {
+    var removed = false;
+    function remove() {
+      if (removed || !loader.classList.contains("done")) return;
+      removed = true;
+      loader.hidden = true;
+      loader.setAttribute("aria-hidden", "true");
+    }
+    loader.addEventListener("transitionend", remove, { once: true });
+    setTimeout(remove, 400); // no transitionend in a hidden tab or with the transition off
+    loader.classList.add("done");
   }
 
   function openFullscreen() {
@@ -135,7 +152,7 @@
         unity = instance;
         window.unityInstance = instance;
         setProgress(1);
-        loader.classList.add("done");
+        hideLoader();
         if (paused) setPaused(true);
         if (build.diagnostics && window.unityDiagnostics) {
           var b = document.createElement("button");
