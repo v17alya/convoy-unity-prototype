@@ -1,0 +1,14 @@
+{
+  "name": "ConvoyPrototype.Editor",
+  "rootNamespace": "ConvoyPrototype.Editor",
+  "references": [
+    "ConvoyPrototype.Shared",
+    "ConvoyPrototype.Game",
+    "ConvoyPrototype.UI",
+    "ConvoyPrototype.App"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "autoReferenced": false
+}

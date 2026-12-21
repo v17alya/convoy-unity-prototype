@@ -1,0 +1,7 @@
+{
+  "name": "ConvoyPrototype.Shared",
+  "rootNamespace": "ConvoyPrototype.Shared",
+  "references": [],
+  "includePlatforms": [],
+  "autoReferenced": false
+}

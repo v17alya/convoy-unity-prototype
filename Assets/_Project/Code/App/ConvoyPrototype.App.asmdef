@@ -1,0 +1,13 @@
+{
+  "name": "ConvoyPrototype.App",
+  "rootNamespace": "ConvoyPrototype.App",
+  "references": [
+    "ConvoyPrototype.Shared",
+    "ConvoyPrototype.UI",
+    "Reflex",
+    "PrimeTween.Runtime",
+    "ConvoyPrototype.Game"
+  ],
+  "includePlatforms": [],
+  "autoReferenced": false
+}

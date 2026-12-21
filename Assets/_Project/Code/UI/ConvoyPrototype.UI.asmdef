@@ -1,0 +1,11 @@
+{
+  "name": "ConvoyPrototype.UI",
+  "rootNamespace": "ConvoyPrototype.UI",
+  "references": [
+    "ConvoyPrototype.Shared",
+    "Unity.InputSystem",
+    "PrimeTween.Runtime"
+  ],
+  "includePlatforms": [],
+  "autoReferenced": false
+}

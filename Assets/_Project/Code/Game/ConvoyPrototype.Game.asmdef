@@ -1,0 +1,10 @@
+{
+  "name": "ConvoyPrototype.Game",
+  "rootNamespace": "ConvoyPrototype.Game",
+  "references": [
+    "ConvoyPrototype.Shared",
+    "PrimeTween.Runtime"
+  ],
+  "includePlatforms": [],
+  "autoReferenced": false
+}
