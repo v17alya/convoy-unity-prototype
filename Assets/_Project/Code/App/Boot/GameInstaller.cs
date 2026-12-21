@@ -157,6 +157,7 @@ namespace ConvoyPrototype.App.Boot
             containerBuilder.RegisterType(typeof(ConvoyChain), new[] { typeof(ConvoyChain), typeof(ITickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(ConvoyDamage), new[] { typeof(ConvoyDamage) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(ConvoyRoster), new[] { typeof(IModuleRoster) }, Lifetime.Singleton, Resolution.Lazy);
+            containerBuilder.RegisterType(typeof(ReactorDanger), new[] { typeof(IReactorDanger) }, Lifetime.Singleton, Resolution.Lazy);
 
             // Nothing asks for the blast; it only listens to the damage, so it is made up front.
             containerBuilder.RegisterType(typeof(ConvoyBlast), new[] { typeof(ConvoyBlast) }, Lifetime.Singleton, Resolution.Eager);
