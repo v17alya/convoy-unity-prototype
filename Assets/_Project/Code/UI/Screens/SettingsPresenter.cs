@@ -1,4 +1,5 @@
 using System;
+using ConvoyPrototype.Game.Audio;
 using ConvoyPrototype.Game.Session;
 using ConvoyPrototype.Game.Settings;
 using ConvoyPrototype.Shared.Ticking;
@@ -18,10 +19,11 @@ namespace ConvoyPrototype.UI.Screens
         private readonly GamePause _pause;
         private readonly RunTuning _tuning;
         private readonly TuningConfig _config;
+        private readonly IAudioCues _cues;
         private SettingsView _view;
         private bool _isOpen;
 
-        public SettingsPresenter(UIDocument document, ScreenRouter router, GameSession session, GamePause pause, RunTuning tuning, TuningConfig config)
+        public SettingsPresenter(UIDocument document, ScreenRouter router, GameSession session, GamePause pause, RunTuning tuning, TuningConfig config, IAudioCues cues)
         {
             _document = document;
             _router = router;
@@ -29,6 +31,7 @@ namespace ConvoyPrototype.UI.Screens
             _pause = pause;
             _tuning = tuning;
             _config = config;
+            _cues = cues;
         }
 
         public void LateTick(float deltaTime)
@@ -69,6 +72,7 @@ namespace ConvoyPrototype.UI.Screens
             }
 
             _isOpen = true;
+            _cues.Play(AudioCue.UiClick);
             _tuning.Discard();
             _view.Show(_tuning.Pending);
             _pause.Pause();
@@ -82,6 +86,7 @@ namespace ConvoyPrototype.UI.Screens
                 return;
             }
 
+            _cues.Play(AudioCue.UiClick);
             _tuning.Discard();
             Hide();
         }
@@ -91,6 +96,12 @@ namespace ConvoyPrototype.UI.Screens
             if (!_isOpen)
             {
                 return;
+            }
+
+            // From the end screen its presenter clicks for the restart, so the press doesn't click twice.
+            if (_session.State is not (SessionState.Won or SessionState.Lost))
+            {
+                _cues.Play(AudioCue.UiClick);
             }
 
             _tuning.Apply();
@@ -108,12 +119,14 @@ namespace ConvoyPrototype.UI.Screens
 
         private void ResetToDefaults()
         {
+            _cues.Play(AudioCue.UiClick);
             _tuning.ResetPendingToDefaults();
             _view.Show(_tuning.Pending);
         }
 
         private void PickMode(ControlMode mode)
         {
+            _cues.Play(AudioCue.UiClick);
             _tuning.Pending.Mode = mode;
             _view.Show(_tuning.Pending);
         }

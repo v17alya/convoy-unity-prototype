@@ -1,4 +1,5 @@
 using System;
+using ConvoyPrototype.Game.Audio;
 using ConvoyPrototype.Game.Run;
 using ConvoyPrototype.Game.Session;
 using ConvoyPrototype.Shared.Ticking;
@@ -18,9 +19,11 @@ namespace ConvoyPrototype.UI.Screens
         private readonly IRunClock _clock;
         private readonly IModuleRoster _roster;
         private readonly IShotStats _shots;
+        private readonly IAudioCues _cues;
         private EndScreenView _view;
+        private bool _isShown;
 
-        public EndScreenPresenter(UIDocument document, ScreenRouter router, GameSession session, IRunClock clock, IModuleRoster roster, IShotStats shots)
+        public EndScreenPresenter(UIDocument document, ScreenRouter router, GameSession session, IRunClock clock, IModuleRoster roster, IShotStats shots, IAudioCues cues)
         {
             _document = document;
             _router = router;
@@ -28,6 +31,7 @@ namespace ConvoyPrototype.UI.Screens
             _clock = clock;
             _roster = roster;
             _shots = shots;
+            _cues = cues;
             _session.StateChanged += OnSessionStateChanged;
         }
 
@@ -49,15 +53,24 @@ namespace ConvoyPrototype.UI.Screens
 
         private void OnSessionStateChanged(SessionState state)
         {
-            if (_view != null)
+            if (_view == null)
             {
-                Show(_view, state);
+                return;
             }
+
+            // Leaving the end screen is the PLAY AGAIN / TRY AGAIN press, wherever it landed.
+            if (state == SessionState.Ready && _isShown)
+            {
+                _cues.Play(AudioCue.UiClick);
+            }
+
+            Show(_view, state);
         }
 
         private void Show(EndScreenView view, SessionState state)
         {
             bool isShown = state is SessionState.Won or SessionState.Lost;
+            _isShown = isShown;
             if (isShown)
             {
                 view.Show(state == SessionState.Won ? EndKind.Win : EndKind.Loss, ReadStats());
