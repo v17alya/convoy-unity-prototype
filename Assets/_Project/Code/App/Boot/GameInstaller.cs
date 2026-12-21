@@ -108,6 +108,7 @@ namespace ConvoyPrototype.App.Boot
 #endif
             containerBuilder.RegisterType(typeof(HapticsPresenter), new[] { typeof(HapticsPresenter) }, Lifetime.Singleton, Resolution.Eager);
             containerBuilder.RegisterType(typeof(AudioPresenter), new[] { typeof(ITickable) }, Lifetime.Singleton, Resolution.Lazy);
+            containerBuilder.RegisterType(typeof(AudioCues), new[] { typeof(IAudioCues) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(LaunchSplashRelease), new[] { typeof(ITickable) }, Lifetime.Singleton, Resolution.Lazy);
             // A run's last frame counts only if this ticks before the tickable that ends the run.
             containerBuilder.RegisterType(typeof(RunClock), new[] { typeof(IRunClock), typeof(ITickable) }, Lifetime.Singleton, Resolution.Lazy);

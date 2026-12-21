@@ -12,10 +12,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 843dc1e25795c4ec49232b5aa1fd2b88, type: 3}
   m_Name: AudioConfig
   m_EditorClassIdentifier: ConvoyPrototype.Game::ConvoyPrototype.Game.Audio.AudioConfig
-  _start: {fileID: 0}
-  _win: {fileID: 0}
-  _lose: {fileID: 0}
-  _music: {fileID: 0}
+  _start: {fileID: 8300000, guid: 4c566d51676d94bb3a4024aebfe21866, type: 3}
+  _win: {fileID: 8300000, guid: 1e90c9ecc195147ad9a09c3050e7eddb, type: 3}
+  _lose: {fileID: 8300000, guid: fe2a4dc81b6c84a4fbe1f1be6ef144e7, type: 3}
+  _music: {fileID: 8300000, guid: b63b44b528436439baee5b4b133e267f, type: 3}
+  _shot: {fileID: 8300000, guid: 29984e9ed1ab847b2b727c5bf2c915ff, type: 3}
+  _hit: {fileID: 8300000, guid: 2e2c6950618024c2488341e51afb4c5f, type: 3}
+  _moduleDestroy: {fileID: 8300000, guid: 989298b18a8544653b7a570dc6157fc2, type: 3}
+  _coreBlast: {fileID: 8300000, guid: 6cea5e8754fc34e53850289e18f8a8bd, type: 3}
+  _alarm: {fileID: 8300000, guid: 879e88b10fc504c27883d83fbabbdba4, type: 3}
+  _uiClick: {fileID: 8300000, guid: 4c566d51676d94bb3a4024aebfe21866, type: 3}
+  _shotPitchMin: 0.92
+  _shotPitchMax: 1.08
   _musicVolume: 0.45
   _sfxVolume: 0.8
   _fadeTime: 0.3

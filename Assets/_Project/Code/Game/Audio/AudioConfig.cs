@@ -23,6 +23,40 @@ namespace ConvoyPrototype.Game.Audio
         private AudioClip? _music;
 
         [SerializeField]
+        [Tooltip("Plays when the turret fires; its pitch varies per shot within the shot pitch range.")]
+        private AudioClip? _shot;
+
+        [SerializeField]
+        [Tooltip("Plays when a bullet hits a module.")]
+        private AudioClip? _hit;
+
+        [SerializeField]
+        [Tooltip("Plays when a module is destroyed.")]
+        private AudioClip? _moduleDestroy;
+
+        [SerializeField]
+        [Tooltip("Plays when an explosive core blows up.")]
+        private AudioClip? _coreBlast;
+
+        [SerializeField]
+        [Tooltip("Beeps while a module nears the reactor.")]
+        private AudioClip? _alarm;
+
+        [SerializeField]
+        [Tooltip("Plays when a button is pressed.")]
+        private AudioClip? _uiClick;
+
+        [SerializeField]
+        [Range(0.5f, 1f)]
+        [Tooltip("Lowest pitch a shot plays at.")]
+        private float _shotPitchMin = 0.92f;
+
+        [SerializeField]
+        [Range(1f, 2f)]
+        [Tooltip("Highest pitch a shot plays at.")]
+        private float _shotPitchMax = 1.08f;
+
+        [SerializeField]
         [Range(0f, 1f)]
         [Tooltip("Music volume while the run is on or about to start.")]
         private float _musicVolume = 0.45f;
@@ -50,5 +84,23 @@ namespace ConvoyPrototype.Game.Audio
         public float SfxVolume => _sfxVolume;
 
         public float FadeTime => _fadeTime;
+
+        public float ShotPitchMin => _shotPitchMin;
+
+        public float ShotPitchMax => _shotPitchMax;
+
+        public AudioClip? Clip(AudioCue cue)
+        {
+            return cue switch
+            {
+                AudioCue.Shot => _shot,
+                AudioCue.Hit => _hit,
+                AudioCue.ModuleDestroy => _moduleDestroy,
+                AudioCue.CoreBlast => _coreBlast,
+                AudioCue.Alarm => _alarm,
+                AudioCue.UiClick => _uiClick,
+                _ => null,
+            };
+        }
     }
 }
