@@ -38,6 +38,8 @@ namespace ConvoyPrototype.App.Tests
         private IRunClock _clock;
         private VisualElement _hint;
         private VisualElement _hud;
+        private VisualElement _end;
+        private VisualElement _veil;
         private VisualElement _finger;
         private DigitText _timer;
 
@@ -46,7 +48,8 @@ namespace ConvoyPrototype.App.Tests
             + "hint is shown and its finger's scale moves; in Playing it is hidden and the HUD is shown. The HUD "
             + "timer reads the start time at the press, counts while the run is played (game time stepped a second a "
             + "frame), shows the run clock's time once the run is lost, and reads the start time again after the "
-            + "restart. The hint shown in Ready also pins the screens' registration order: a presenter ticked before "
+            + "restart. On the loss the end screen and its veil fade in with the loss look while the hint stays "
+            + "hidden, and the restart press hides them. The hint shown in Ready also pins the screens' registration order: a presenter ticked before "
             + "the router finds no layer, and the router then hides every layer. Whether the pulse starts again after "
             + "a leg the hiding cut short is not checked here (the second check can pass on the leg already running): "
             + "a capture checks it, as it needs a real-time wait.")]
@@ -80,10 +83,20 @@ namespace ConvoyPrototype.App.Tests
             Assert.That(_timer.Text, Is.EqualTo(HudText.Timer(_clock.Elapsed)),
                 "The timer doesn't show the run's time.");
 
+            yield return WaitUntil(() => !_end.ClassListContains(HiddenClass) && !_veil.ClassListContains(HiddenClass));
+            Assert.That(_end.ClassListContains(HiddenClass), Is.False, "The end screen didn't fade in after the loss.");
+            Assert.That(_veil.ClassListContains(HiddenClass), Is.False, "The end veil didn't fade in after the loss.");
+            Assert.That(_end.ClassListContains(EndScreenView.LossClass), Is.True, "The end screen hasn't the loss look.");
+            Assert.That(_end.ClassListContains(EndScreenView.WinClass), Is.False, "The end screen keeps the win look.");
+            Assert.That(_veil.ClassListContains(EndScreenView.VeilLossClass), Is.True, "The veil hasn't the loss tint.");
+            Assert.That(_hint.ClassListContains(HiddenClass), Is.True, "The hint shows over the end screen.");
+
             // The guard counts real time, which a test can't speed up: the session is ticked past it by hand.
             _session.UnscaledTick(RestartGuard());
             yield return PressAndRelease();
             Assert.That(_session.State, Is.EqualTo(SessionState.Ready));
+            Assert.That(_end.ClassListContains(HiddenClass), Is.True, "The end screen stays after the restart.");
+            Assert.That(_veil.ClassListContains(HiddenClass), Is.True, "The end veil stays after the restart.");
             Assert.That(_timer.Text, Is.EqualTo(s_startTime), "The timer doesn't start again from zero.");
             yield return ExpectHintShownAndPulsing();
         }
@@ -129,6 +142,8 @@ namespace ConvoyPrototype.App.Tests
             _clock = container.Resolve<IRunClock>();
             _hint = document.rootVisualElement.Q(StartHintView.LayerName);
             _hud = document.rootVisualElement.Q(HudView.LayerName);
+            _end = document.rootVisualElement.Q(EndScreenView.LayerName);
+            _veil = document.rootVisualElement.Q(EndScreenView.VeilLayerName);
             _finger = _hint.Q(StartHintView.FingerName);
             _timer = document.rootVisualElement.Q<DigitText>(HudView.TimerName);
         }

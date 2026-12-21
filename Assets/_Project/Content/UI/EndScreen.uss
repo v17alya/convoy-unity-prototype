@@ -1,0 +1,146 @@
+/* The end screen after a win or a loss: a veil over the whole screen under the HUD, and a column with the title, the
+   stats card, the button and the caption. The column's centre sits at a fraction of the safe area's height (the
+   mockup's 398 / 844), and its parts keep the mockup's gaps in px of a panel 1080 wide, so a shorter phone moves the
+   column, not its parts into each other. Gaps go from one text's baseline to the next box, with the font's ascent
+   1.011 and descent 0.243 of its size. A win or a loss is a modifier on the layer (and on the veil). */
+.end-veil {
+    background-color: var(--color-veil-end);
+}
+
+.end-veil--loss {
+    background-color: var(--color-veil-loss);
+}
+
+.end-screen__column {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 47.1%;
+    translate: 0 -50%;
+    align-items: center;
+}
+
+.end-screen__title {
+    margin: 0;
+    padding: 0;
+    color: var(--color-title);
+    font-size: var(--text-end-title);
+    letter-spacing: var(--tracking-end-title);
+    -unity-font-definition: var(--font-black);
+    -unity-text-align: middle-center;
+    text-shadow: 0 0 var(--glow-l) var(--color-title);
+    white-space: nowrap;
+}
+
+.end-screen--loss > .end-screen__column > .end-screen__title {
+    font-size: var(--text-end-title-long);
+    letter-spacing: var(--tracking-end-title-long);
+}
+
+.end-screen__subtitle {
+    margin: 42px 0 0 0;
+    padding: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--text-label);
+    letter-spacing: var(--tracking-label);
+    -unity-font-definition: var(--font-semibold);
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+}
+
+/* Rows start 69 px inside the card's outer edges (its border and padding), 116 px apart. */
+.end-screen__card {
+    margin-top: 92px;
+    width: 776px;
+    height: 543px;
+    padding: 48px 65px 0 65px;
+    background-color: var(--color-card);
+    border-width: var(--stroke-m);
+    border-radius: var(--radius-m);
+}
+
+.end-screen--win > .end-screen__column > .end-screen__card {
+    border-color: var(--color-card-border-player);
+}
+
+.end-screen--loss > .end-screen__column > .end-screen__card {
+    border-color: var(--color-card-border-danger);
+}
+
+/* The separator is the row's bottom border, 44 px under the value's baseline; the last row has none to show. */
+.end-screen__row {
+    height: 116px;
+    flex-shrink: 0;
+    padding-bottom: 31px;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom-width: var(--stroke-s);
+    border-bottom-color: var(--color-track);
+}
+
+.end-screen__row--last {
+    border-bottom-color: transparent;
+}
+
+/* Raised so its baseline meets the larger value's. */
+.end-screen__label {
+    margin: 0 0 4.6px 0;
+    padding: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--text-label);
+    letter-spacing: var(--tracking-label);
+    -unity-font-definition: var(--font-semibold);
+    white-space: nowrap;
+}
+
+.end-screen__value {
+    margin: 0;
+    padding: 0;
+    color: var(--color-text);
+    font-size: var(--text-stat-value);
+    letter-spacing: var(--tracking-stat-value);
+    -unity-font-definition: var(--font-extrabold);
+    -unity-text-align: lower-right;
+    white-space: nowrap;
+}
+
+/* A picture of a button: the whole screen takes the tap. */
+.end-screen__button {
+    margin-top: 105px;
+    width: 609px;
+    height: 160px;
+    justify-content: center;
+    align-items: center;
+    border-radius: var(--radius-button);
+}
+
+.end-screen--win > .end-screen__column > .end-screen__button {
+    background-color: var(--color-player);
+}
+
+.end-screen--loss > .end-screen__column > .end-screen__button {
+    background-color: var(--color-danger);
+}
+
+.end-screen__button-text {
+    margin: 0;
+    padding: 0;
+    color: var(--color-button-text);
+    font-size: var(--text-button);
+    letter-spacing: var(--tracking-button);
+    -unity-font-definition: var(--font-black);
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+}
+
+.end-screen__caption {
+    margin: 58px 0 0 0;
+    padding: 0;
+    color: var(--color-caption);
+    font-size: var(--text-caption);
+    letter-spacing: var(--tracking-caption);
+    -unity-font-definition: var(--font-semibold);
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+}

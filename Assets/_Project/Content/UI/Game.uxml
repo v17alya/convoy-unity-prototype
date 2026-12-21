@@ -3,6 +3,8 @@
     <Style src="project://database/Assets/_Project/Content/UI/StartHint.uss" />
     <Style src="project://database/Assets/_Project/Content/UI/Controls.uss" />
     <Style src="project://database/Assets/_Project/Content/UI/Hud.uss" />
+    <Style src="project://database/Assets/_Project/Content/UI/EndScreen.uss" />
+    <ui:VisualElement name="end-veil" class="screen end-veil" picking-mode="Ignore" />
     <ui:VisualElement name="safe-area" class="layer" picking-mode="Ignore">
         <ui:VisualElement name="hint" class="screen start-hint" picking-mode="Ignore">
             <ui:VisualElement name="hint-finger" class="start-hint__finger" picking-mode="Ignore" usage-hints="DynamicTransform">
@@ -26,6 +28,34 @@
                     <ConvoyPrototype.UI.Controls.DigitText name="hud-timer" text="0:00" class="hud__timer" picking-mode="Ignore" />
                 </ui:VisualElement>
                 <ui:VisualElement name="hud-gear-slot" class="hud__gear-slot" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="end" class="screen end-screen end-screen--win" picking-mode="Ignore">
+            <ui:VisualElement class="end-screen__column" picking-mode="Ignore">
+                <ui:Label name="end-title" text="CONVOY STOPPED" class="end-screen__title" picking-mode="Ignore" />
+                <ui:Label name="end-subtitle" text="ALL MODULES DESTROYED" class="end-screen__subtitle" picking-mode="Ignore" />
+                <ui:VisualElement name="end-card" class="end-screen__card" picking-mode="Ignore">
+                    <ui:VisualElement class="end-screen__row" picking-mode="Ignore">
+                        <ui:Label text="TIME" class="end-screen__label" picking-mode="Ignore" />
+                        <ui:Label name="end-time" text="0:00" class="end-screen__value" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="end-screen__row" picking-mode="Ignore">
+                        <ui:Label text="ACCURACY" class="end-screen__label" picking-mode="Ignore" />
+                        <ui:Label name="end-accuracy" text="0%" class="end-screen__value" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="end-screen__row" picking-mode="Ignore">
+                        <ui:Label text="DESTROYED" class="end-screen__label" picking-mode="Ignore" />
+                        <ui:Label name="end-destroyed" text="0 / 0" class="end-screen__value" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="end-screen__row end-screen__row--last" picking-mode="Ignore">
+                        <ui:Label text="BY EXPLOSION" class="end-screen__label" picking-mode="Ignore" />
+                        <ui:Label name="end-by-explosion" text="0" class="end-screen__value" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="end-button" class="end-screen__button" picking-mode="Ignore">
+                    <ui:Label name="end-button-text" text="PLAY AGAIN" class="end-screen__button-text" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:Label text="OR TAP ANYWHERE" class="end-screen__caption" picking-mode="Ignore" />
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>

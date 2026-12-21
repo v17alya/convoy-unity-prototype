@@ -2,8 +2,8 @@ using System;
 
 namespace ConvoyPrototype.Game.Run
 {
-    // Stands in for the convoy until the game has one: no modules, and nothing ever changes.
-    public sealed class NoConvoy : IModuleRoster
+    // Stands in for the convoy until the game has one: no modules, no shots, and nothing ever changes.
+    public sealed class NoConvoy : IModuleRoster, IShotStats
     {
         public event Action? Changed
         {
@@ -14,6 +14,10 @@ namespace ConvoyPrototype.Game.Run
         public int Total => 0;
 
         public int DestroyedByExplosion => 0;
+
+        public int Fired => 0;
+
+        public int Hits => 0;
 
         public bool IsExplosive(int index)
         {

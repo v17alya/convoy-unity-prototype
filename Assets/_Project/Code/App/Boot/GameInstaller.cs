@@ -99,7 +99,7 @@ namespace ConvoyPrototype.App.Boot
             containerBuilder.RegisterType(typeof(RunClock), new[] { typeof(IRunClock), typeof(ITickable) }, Lifetime.Singleton, Resolution.Lazy);
 
             // No convoy yet: the screens read an empty one.
-            containerBuilder.RegisterType(typeof(NoConvoy), new[] { typeof(IModuleRoster) }, Lifetime.Singleton, Resolution.Lazy);
+            containerBuilder.RegisterType(typeof(NoConvoy), new[] { typeof(IModuleRoster), typeof(IShotStats) }, Lifetime.Singleton, Resolution.Lazy);
 
             containerBuilder.RegisterType(typeof(ConvoyComposer), new[] { typeof(ConvoyComposer) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(ConvoyChain), new[] { typeof(ConvoyChain), typeof(ITickable) }, Lifetime.Singleton, Resolution.Lazy);
@@ -110,6 +110,7 @@ namespace ConvoyPrototype.App.Boot
             containerBuilder.RegisterType(typeof(ConvoyPresenter), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(StartHintPresenter), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(HudPresenter), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
+            containerBuilder.RegisterType(typeof(EndScreenPresenter), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
         }
     }
 }

@@ -14,7 +14,7 @@
     --color-track: #1d2a48;
     --color-button-text: #04121a;
     --color-veil: rgba(2, 4, 10, 0.62);
-    --color-veil-end: rgba(2, 4, 10, 0.45);
+    --color-veil-end: rgba(2, 4, 10, 0.505);
     --color-toggle-track: #0f1b33;
     --color-impact-label: #ffb3b3;
     /* The panel blends in linear space: these alphas render the mockup's sRGB blend over --color-bg
@@ -29,6 +29,13 @@
     /* Over the plate, not the background; matched to the mockup's glow-brightened pixel, not its 90 % blend. */
     --color-hud-module-robot: rgba(255, 61, 242, 0.98);
     --color-hud-module-explosive: rgba(255, 210, 63, 0.98);
+    --color-veil-loss: rgba(58, 0, 8, 0.334);
+    --color-card: rgba(11, 20, 40, 0.91);
+    /* Over the card, not the background. */
+    --color-card-border-player: rgba(29, 233, 255, 0.37);
+    --color-card-border-danger: rgba(255, 77, 77, 0.35);
+    --color-caption: rgba(169, 196, 230, 0.63);
+    --color-title: #ffffff;
 
     --font-semibold: url("Fonts/ConvoyDisplay-SemiBold SDF.asset");
     --font-bold: url("Fonts/ConvoyDisplay-Bold SDF.asset");
@@ -93,6 +100,9 @@
     /* A dashed outline: dash, then gap. */
     --dash-s: 8px;
     --dash-gap-s: 6px;
+
+    /* A text's glow: the blur of a shadow without offset. */
+    --glow-l: 17px;
 
     --hit-min: 122px;
     --press-margin: 24px;

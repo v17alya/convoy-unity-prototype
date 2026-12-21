@@ -9,8 +9,9 @@ using UnityEngine.UIElements;
 namespace ConvoyPrototype.UI.Screens
 {
     // Shows and hides the screen layers of the game's document by name. A layer fades in and out (the timing is in
-    // the style sheet) and leaves the layout once faded out. The layers sit inside the safe area. Every layer lets
-    // touches through to the game's input, except on its buttons: a press there is not a tap on the game.
+    // the style sheet) and leaves the layout once faded out. The layers sit inside the safe area, except full-bleed
+    // ones such as a veil, which are found the same way outside it. Every layer lets touches through to the game's
+    // input, except on its buttons: a press there is not a tap on the game.
     public sealed class ScreenRouter : ILateTickable, IPressFilter
     {
         public const string HudLayer = "hud";
