@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28576bffdee654436a466b39e170ea18, type: 3}
+  m_Name: Light
+  m_EditorClassIdentifier: ConvoyPrototype.Game::ConvoyPrototype.Game.Convoy.RobotConfig
+  _hp: 3
+  _radius: 0.16587678
+  _viewPrefab: {fileID: 3331605092887810868, guid: eec3182f56a1d42c4ad70049687e0955, type: 3}
+  _isExplosive: 0

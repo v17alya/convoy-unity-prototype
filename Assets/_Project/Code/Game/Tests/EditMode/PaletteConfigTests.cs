@@ -36,15 +36,20 @@ namespace ConvoyPrototype.Game.Tests
             Assert.That(vertex.a, Is.EqualTo(authored.a));
         }
 
-        [TestCase(0.25f, Description = "A linear blend over the background gives the sRGB blend at the design alpha on every channel.")]
-        public void ABlendedVertexColourOverTheBackgroundMatchesAnSrgbBlend(float designAlpha)
+        // Every role at a neutral alpha: the linear blend over the background gives the sRGB blend at the design alpha
+        // on every channel, and no channel goes above 1, so a faint stroke never blooms.
+        [Test]
+        public void ABlendedVertexColourOverTheBackgroundMatchesAnSrgbBlend([Values] PaletteRole role)
         {
+            const float DesignAlpha = 0.25f;
             Assume.That(QualitySettings.activeColorSpace, Is.EqualTo(ColorSpace.Linear));
-            Color authored = _palette.Get(PaletteRole.Player);
-            Color normalised = authored / MaxChannel(authored);
+            Color authored = _palette.Get(role);
+            float authoredMax = MaxChannel(authored);
+            Color normalised = authoredMax > 1f ? authored / authoredMax : authored;
             Color background = _palette.Get(PaletteRole.Background);
+            float designAlpha = DesignAlpha * authored.a;
 
-            Color vertex = _palette.GetBlendedVertexColor(PaletteRole.Player, designAlpha);
+            Color vertex = _palette.GetBlendedVertexColor(role, DesignAlpha);
 
             for (int channel = 0; channel < 3; channel++)
             {
@@ -54,7 +59,7 @@ namespace ConvoyPrototype.Game.Tests
                 Assert.That(composite, Is.EqualTo(expected).Within(1f / 255f), $"channel {channel}");
             }
 
-            Assert.That(MaxChannel(vertex), Is.LessThanOrEqualTo(1f));
+            Assert.That(MaxChannel(vertex), Is.LessThanOrEqualTo(1f + 1e-5f));
         }
 
         [TestCase(0f, 0f, Description = "No design alpha draws nothing.")]

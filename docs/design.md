@@ -9,6 +9,9 @@ The look of Stop the Convoy: neon shapes on a dark grid. I drew the mockups in a
 | World colours (HDR where they glow) | `Assets/_Project/Content/Configs/Palette/PaletteConfig.asset` (`PaletteConfig`) | world views |
 | Design frame size, grid step, line width and extent, route samples | `Assets/_Project/Content/Configs/Field/FieldConfig.asset` (`FieldConfig`) | `CameraFit`, `GridView`, `RouteView` |
 | Route shape, stroke widths and alphas | `Field/Route` in `Assets/_Project/Content/Scenes/Main.unity` (`SplineContainer`, `RouteView`) | the route's logic and drawing |
+| Convoy size, armored share, spacing, speed, head start | `Assets/_Project/Content/Configs/Level/LevelConfig.asset` (`LevelConfig`) | `ConvoyComposer`, `ConvoyChain` |
+| Robot kinds: HP, hit radius, view prefab | `Assets/_Project/Content/Configs/Robots/{Light,Armored}.asset` (`RobotConfig`) | `ConvoyComposer`, `ConvoyView` |
+| Robot shapes | `Assets/_Project/Content/Prefabs/Robots/{RobotLight,RobotArmored}.prefab` | `ConvoyView` |
 | World shapes' shader and material | `Assets/_Project/Content/Art/Shaders/Shape.shader`, `Assets/_Project/Content/Art/Materials/Shape.mat` | `NeonShape`, `GridView` |
 | Sorting bands | `Assets/_Project/Code/Game/Shapes/SortingBands.cs` | world views |
 | Bloom | `Assets/_Project/Content/Settings/Volume/GlobalVolume.asset` | the global Volume in `Main.unity` |
@@ -64,6 +67,8 @@ World shapes are meshes drawn with one unlit material, `Shape.mat`. Each shape b
 
 The route is a Unity spline on `Field/Route`, which I edit in the Scene view. It is baked into a polyline of `FieldConfig`'s route samples (256), about 18.2 u long; the robots move along that polyline and the strokes follow it. The route has three strokes in the `Player` colour: a glow band 34 px wide (0.403 u) at alpha 0.08, a line 1.5 px wide (0.0178 u) at alpha 0.35, and dashes 2 px wide (0.0237 u), 7 px on and 9 px off (0.083 u of a 0.19 u period), at alpha 0.8. The mockup blends alpha in sRGB and Unity in Linear colour space blends in linear, so the same alpha comes out far brighter in the game. The glow band and the line therefore use the colour without its HDR intensity and an alpha solved so that their blend over the background matches the mockup's; both end in round caps, as the mockup's strokes do. The dashes keep the ×2 colour, so they feed Bloom.
 
+The convoy is a chain of 6 to 8 robots on the route. A light robot is a hexagon of radius 14 px (to its corners), an armored one 16 px with a second hexagon outline of radius 10 px inside it, a double outline; both have a 9 × 9 px square in the middle. Each robot has a dark `RobotBody` fill, a 2.5 px outline and 1.6 px inner strokes in the `Robot` colour, and one Sorting Group in the Robots band, so its body and strokes sort as one shape. Robots sit 34 px apart along the route, the head starts 300 px along it, and a corner of each hexagon points along the route. The speed, 0.365 u/s on the 18.16 u route, brings the head from its start to the reactor in about 40 s.
+
 Shapes draw back to front by their Order in Layer, in bands:
 
 | Band | Order |
@@ -107,7 +112,9 @@ The table's letter spacing is what renders: the mockup's SVG letter spacing × 2
 ## Glow
 The world glows through Bloom: a colour meant to glow is an HDR colour above the Bloom threshold (0.9), so the bright outline bleeds and the dark body doesn't. Bloom is on the camera's post-processing and in the global Volume, the only effect there for now. If Bloom costs too much in a mobile browser, the fallback is a soft sprite behind each glowing shape.
 
-UI text and plates glow with a coloured shadow, no offset: 4 px blur for small elements, 8 px for headings and buttons, 17 px for the end titles (mockup blurs of 1.6, 3 and 6 px). UI Toolkit in Unity 6000.3 has `text-shadow` but no `box-shadow` (it comes in 6000.7), so for now only text glows; plates, buttons and the start hint's finger don't.
+I keep the halo tight, like the mockup's blur: Bloom intensity 0.5, scatter 0.3, at most 2 iterations from a half-resolution start, high-quality filtering on, threshold 0.9. At 1080 × 2400 the haze fades into the background within about 7 px of a stroke, a robot's body stays dark (about (37, 7, 41) between its strokes), and the route's glow band keeps its colour. Wider settings (4 iterations from a quarter-resolution start, scatter 0.6) washed the robot bodies mauve and spread a haze about 70 px across the field.
+
+UI text and plates glow with a coloured shadow, no offset: 4 px blur for small elements, 8 px for headings and buttons, 17 px for the end titles (mockup blurs of 1.6, 3 and 6 px).
 
 ## Spacing, radii, hit size
 - Spacing steps: 22, 44, 88 px (8, 16, 32 in the mockup); the HUD sits 39 px (14) from the safe-area edges.

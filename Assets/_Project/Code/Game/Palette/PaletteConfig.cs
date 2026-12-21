@@ -172,6 +172,23 @@ namespace ConvoyPrototype.Game.Palette
                 alpha = Mathf.Clamp01((blended - linearBackground) / range);
             }
 
+            // A channel whose background sits higher than the brightest channel's would be solved above 1 at that
+            // alpha, an HDR value that blooms: raise the alpha until every channel fits.
+            for (int i = 0; i < 3; i++)
+            {
+                float channelBackground = Mathf.Clamp01(_background[i]);
+                float linearChannelBackground = Mathf.GammaToLinearSpace(channelBackground);
+                if (linearChannelBackground >= 1f)
+                {
+                    continue;
+                }
+
+                float channelTarget = channelBackground + designAlpha * (color[i] - channelBackground);
+                float needed = (Mathf.GammaToLinearSpace(channelTarget) - linearChannelBackground) / (1f - linearChannelBackground);
+                alpha = Mathf.Max(alpha, needed);
+            }
+
+            alpha = Mathf.Clamp01(alpha);
             Color linear = color.linear;
             if (alpha < 1e-6f)
             {
