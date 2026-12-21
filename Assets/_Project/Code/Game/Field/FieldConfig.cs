@@ -27,6 +27,11 @@ namespace ConvoyPrototype.Game.Field
         [Tooltip("Width and height the grid covers, centred at the origin; enough for the widest and tallest screen.")]
         private Vector2 _gridExtent = new Vector2(12f, 20f);
 
+        [SerializeField]
+        [Min(2)]
+        [Tooltip("Points the route's spline is baked into, start and end included: the robots move and the route draws along them.")]
+        private int _routeSamples = 256;
+
 #if UNITY_EDITOR
         // Raised when the asset is edited, so the camera fit and the grid apply the new sizes at once.
         public event System.Action? Changed;
@@ -39,6 +44,8 @@ namespace ConvoyPrototype.Game.Field
         public float GridLineWidth => _gridLineWidth;
 
         public Vector2 GridExtent => _gridExtent;
+
+        public int RouteSamples => _routeSamples;
 
 #if UNITY_EDITOR
         private void OnValidate()

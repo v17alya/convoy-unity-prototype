@@ -16,3 +16,4 @@ MonoBehaviour:
   _gridStep: 0.308
   _gridLineWidth: 0.0118
   _gridExtent: {x: 12, y: 20}
+  _routeSamples: 256

@@ -36,6 +36,36 @@ namespace ConvoyPrototype.Game.Tests
             Assert.That(vertex.a, Is.EqualTo(authored.a));
         }
 
+        [TestCase(0.25f, Description = "A linear blend over the background gives the sRGB blend at the design alpha on every channel.")]
+        public void ABlendedVertexColourOverTheBackgroundMatchesAnSrgbBlend(float designAlpha)
+        {
+            Assume.That(QualitySettings.activeColorSpace, Is.EqualTo(ColorSpace.Linear));
+            Color authored = _palette.Get(PaletteRole.Player);
+            Color normalised = authored / MaxChannel(authored);
+            Color background = _palette.Get(PaletteRole.Background);
+
+            Color vertex = _palette.GetBlendedVertexColor(PaletteRole.Player, designAlpha);
+
+            for (int channel = 0; channel < 3; channel++)
+            {
+                float linearBackground = Mathf.GammaToLinearSpace(background[channel]);
+                float composite = Mathf.LinearToGammaSpace(linearBackground + vertex.a * (vertex[channel] - linearBackground));
+                float expected = background[channel] + designAlpha * (normalised[channel] - background[channel]);
+                Assert.That(composite, Is.EqualTo(expected).Within(1f / 255f), $"channel {channel}");
+            }
+
+            Assert.That(MaxChannel(vertex), Is.LessThanOrEqualTo(1f));
+        }
+
+        [TestCase(0f, 0f, Description = "No design alpha draws nothing.")]
+        [TestCase(1f, 1f, Description = "A full design alpha stays opaque.")]
+        public void ABlendedVertexColourKeepsTheEndsOfTheAlphaRange(float designAlpha, float expectedAlpha)
+        {
+            Color vertex = _palette.GetBlendedVertexColor(PaletteRole.Player, designAlpha);
+
+            Assert.That(vertex.a, Is.EqualTo(expectedAlpha).Within(1e-4f));
+        }
+
         private static float MaxChannel(Color color)
         {
             return Mathf.Max(color.r, Mathf.Max(color.g, color.b));

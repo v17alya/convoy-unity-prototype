@@ -91,8 +91,9 @@ namespace ConvoyPrototype.Game.Shapes
             }
         }
 
-        // A stroke through the points with mitered corners; uv0.y is the distance from the first point.
-        public static void PolylineStrip(ShapeBuffer buffer, IReadOnlyList<Vector2> points, float width, bool closed, Color color, float dashPeriod = 0f, float dashOn = 0f)
+        // A stroke through the points with mitered corners; uv0.y is the distance from the first point. An open stroke
+        // may end in round caps: half discs whose rim fades through the same anti-aliasing as the stroke's edges.
+        public static void PolylineStrip(ShapeBuffer buffer, IReadOnlyList<Vector2> points, float width, bool closed, Color color, float dashPeriod = 0f, float dashOn = 0f, bool roundCaps = false)
         {
             int count = points.Count;
             if (count < 2)
@@ -134,6 +135,40 @@ namespace ConvoyPrototype.Game.Shapes
 
                 previousLeft = left;
                 previousRight = right;
+            }
+
+            if (closed || !roundCaps)
+            {
+                return;
+            }
+
+            // At an open end the miter offset is the end segment's left normal, so turning it gives the way out.
+            Vector2 startOffset = MiterOffset(points, 0, false, half);
+            Vector2 endOffset = MiterOffset(points, count - 1, false, half);
+            RoundCap(buffer, points[0], startOffset, Left(startOffset), color, new Vector4(1f, 0f, dashPeriod, dashOn));
+            RoundCap(buffer, points[count - 1], endOffset, -Left(endOffset), color, new Vector4(1f, along, dashPeriod, dashOn));
+        }
+
+        // A half disc from the left edge (offset) round through the outward side to the right edge, fanned from the
+        // end point. The rim is the stroke's edge (uv0.x 1), the centre its middle (0).
+        private static void RoundCap(ShapeBuffer buffer, Vector2 point, Vector2 offset, Vector2 outward, Color color, Vector4 rimUv)
+        {
+            float radius = offset.magnitude;
+            if (radius <= 0f)
+            {
+                return;
+            }
+
+            int segments = Mathf.Max(2, CircleSegments(radius) / 2);
+            int centre = buffer.AddVertex(point, color, new Vector4(0f, rimUv.y, rimUv.z, rimUv.w));
+            for (int i = 0; i <= segments; i++)
+            {
+                float angle = Mathf.PI * i / segments;
+                int rim = buffer.AddVertex(point + offset * Mathf.Cos(angle) + outward * Mathf.Sin(angle), color, rimUv);
+                if (i > 0)
+                {
+                    buffer.AddTriangle(centre, rim - 1, rim);
+                }
             }
         }
 

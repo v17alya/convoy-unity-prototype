@@ -137,9 +137,79 @@ namespace ConvoyPrototype.Game.Palette
             return QualitySettings.activeColorSpace == ColorSpace.Linear ? ToLinear(color) : color;
         }
 
+        // The role's colour for a faint stroke drawn at a mockup's alpha over the background. The mockup blends in
+        // sRGB, Unity in Linear colour space blends in linear, so the same alpha comes out much brighter: the alpha is
+        // solved on the colour's brightest channel, then every channel is solved for that alpha, so the linear blend
+        // over Background matches the sRGB blend on all three. The colour drops its HDR intensity, since a faint
+        // stroke never blooms.
+        public Color GetBlendedVertexColor(PaletteRole role, float designAlpha)
+        {
+            Color color = Get(role);
+            designAlpha = Mathf.Clamp01(designAlpha * color.a);
+            float intensity = MaxChannel(color);
+            if (intensity > 1f)
+            {
+                color /= intensity;
+            }
+
+            color.a = 1f;
+            if (QualitySettings.activeColorSpace != ColorSpace.Linear)
+            {
+                color.a = designAlpha;
+                return color;
+            }
+
+            int channel = BrightestChannel(color);
+            float target = color[channel];
+            float background = Mathf.Clamp01(_background[channel]);
+            float linearTarget = Mathf.GammaToLinearSpace(target);
+            float linearBackground = Mathf.GammaToLinearSpace(background);
+            float range = linearTarget - linearBackground;
+            float alpha = designAlpha;
+            if (Mathf.Abs(range) > 1e-6f)
+            {
+                float blended = Mathf.GammaToLinearSpace(background + designAlpha * (target - background));
+                alpha = Mathf.Clamp01((blended - linearBackground) / range);
+            }
+
+            Color linear = color.linear;
+            if (alpha < 1e-6f)
+            {
+                linear.a = 0f;
+                return linear;
+            }
+
+            for (int i = 0; i < 3; i++)
+            {
+                float channelBackground = Mathf.Clamp01(_background[i]);
+                float channelTarget = channelBackground + designAlpha * (color[i] - channelBackground);
+                float linearChannelBackground = Mathf.GammaToLinearSpace(channelBackground);
+                float solved = (Mathf.GammaToLinearSpace(channelTarget) - linearChannelBackground * (1f - alpha)) / alpha;
+                linear[i] = Mathf.Max(0f, solved);
+            }
+
+            linear.a = alpha;
+            return linear;
+        }
+
+        private static float MaxChannel(Color color)
+        {
+            return Mathf.Max(color.r, Mathf.Max(color.g, color.b));
+        }
+
+        private static int BrightestChannel(Color color)
+        {
+            if (color.r >= color.g && color.r >= color.b)
+            {
+                return 0;
+            }
+
+            return color.g >= color.b ? 1 : 2;
+        }
+
         private static Color ToLinear(Color color)
         {
-            float intensity = Mathf.Max(color.r, Mathf.Max(color.g, color.b));
+            float intensity = MaxChannel(color);
             if (intensity <= 1f)
             {
                 return color.linear;

@@ -3,6 +3,7 @@ using ConvoyPrototype.Game.Controls;
 using ConvoyPrototype.Game.Field;
 using ConvoyPrototype.Game.Haptics;
 using ConvoyPrototype.Game.Palette;
+using ConvoyPrototype.Game.Route;
 using ConvoyPrototype.Game.Session;
 using ConvoyPrototype.Shared.Ticking;
 using ConvoyPrototype.UI.Screens;
@@ -51,6 +52,9 @@ namespace ConvoyPrototype.App.Boot
         [SerializeField]
         private FieldConfig _fieldConfig = null!;
 
+        [SerializeField]
+        private RouteView _route = null!;
+
         public void InstallBindings(ContainerBuilder containerBuilder)
         {
             Application.targetFrameRate = TargetFrameRate;
@@ -63,6 +67,7 @@ namespace ConvoyPrototype.App.Boot
             containerBuilder.RegisterValue(_screens);
             containerBuilder.RegisterValue(_camera);
             containerBuilder.RegisterValue(_fieldConfig);
+            containerBuilder.RegisterValue(_route, new[] { typeof(IRoute) });
 
             // The ticker runs in registration order: input first, then the session that reads it.
             containerBuilder.RegisterType(typeof(PressFilters), new[] { typeof(PressFilters) }, Lifetime.Singleton, Resolution.Lazy);

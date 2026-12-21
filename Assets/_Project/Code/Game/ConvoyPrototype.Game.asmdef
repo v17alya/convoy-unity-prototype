@@ -4,7 +4,9 @@
   "references": [
     "ConvoyPrototype.Shared",
     "PrimeTween.Runtime",
-    "Unity.InputSystem"
+    "Unity.InputSystem",
+    "Unity.Mathematics",
+    "Unity.Splines"
   ],
   "includePlatforms": [],
   "autoReferenced": false

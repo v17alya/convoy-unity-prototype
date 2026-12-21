@@ -7,7 +7,8 @@ The look of Stop the Convoy: neon shapes on a dark grid. I drew the mockups in a
 | --- | --- | --- |
 | UI colours, type sizes, letter spacing, spacing, radii, hit size, UI timings | `Assets/_Project/Content/UI/Tokens.uss` | every USS file, through `var(--…)` |
 | World colours (HDR where they glow) | `Assets/_Project/Content/Configs/Palette/PaletteConfig.asset` (`PaletteConfig`) | world views |
-| Design frame size, grid step, line width and extent | `Assets/_Project/Content/Configs/Field/FieldConfig.asset` (`FieldConfig`) | `CameraFit`, `GridView` |
+| Design frame size, grid step, line width and extent, route samples | `Assets/_Project/Content/Configs/Field/FieldConfig.asset` (`FieldConfig`) | `CameraFit`, `GridView`, `RouteView` |
+| Route shape, stroke widths and alphas | `Field/Route` in `Assets/_Project/Content/Scenes/Main.unity` (`SplineContainer`, `RouteView`) | the route's logic and drawing |
 | World shapes' shader and material | `Assets/_Project/Content/Art/Shaders/Shape.shader`, `Assets/_Project/Content/Art/Materials/Shape.mat` | `NeonShape`, `GridView` |
 | Sorting bands | `Assets/_Project/Code/Game/Shapes/SortingBands.cs` | world views |
 | Bloom | `Assets/_Project/Content/Settings/Volume/GlobalVolume.asset` | the global Volume in `Main.unity` |
@@ -57,6 +58,8 @@ The mockup frame of 390 × 844 px is a design frame of 4.62 × 10 world units ce
 The grid has a line every 26 px (0.308 u), 1 px wide (0.0118 u), in the `Grid` colour. One vertical and one horizontal line pass through the frame's top-left corner, as in the mockup, and the lines cover 12 × 20 u, enough for any portrait screen.
 
 World shapes are meshes drawn with one unlit material, `Shape.mat`. Each shape bakes its `PaletteConfig` colour into its vertex colours. Unity passes vertex colours to the shader as they are, so I convert them to linear myself: a colour within 0..1 goes through the gamma curve, an HDR colour converts its hue and keeps its authored intensity, so a ×2 outline stays ×2 and glows as much as I set it to.
+
+The route is a Unity spline on `Field/Route`, which I edit in the Scene view. It is baked into a polyline of `FieldConfig`'s route samples (256), about 18.2 u long; the robots move along that polyline and the strokes follow it. The route has three strokes in the `Player` colour: a glow band 34 px wide (0.403 u) at alpha 0.08, a line 1.5 px wide (0.0178 u) at alpha 0.35, and dashes 2 px wide (0.0237 u), 7 px on and 9 px off (0.083 u of a 0.19 u period), at alpha 0.8. The mockup blends alpha in sRGB and Unity in Linear colour space blends in linear, so the same alpha comes out far brighter in the game. The glow band and the line therefore use the colour without its HDR intensity and an alpha solved so that their blend over the background matches the mockup's; both end in round caps, as the mockup's strokes do. The dashes keep the ×2 colour, so they feed Bloom.
 
 Shapes draw back to front by their Order in Layer, in bands:
 
