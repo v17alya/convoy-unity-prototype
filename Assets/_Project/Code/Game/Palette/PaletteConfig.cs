@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace ConvoyPrototype.Game.Palette
@@ -70,6 +71,11 @@ namespace ConvoyPrototype.Game.Palette
         [Tooltip("The turret's dark body inside its ring.")]
         private Color _turretBody = new Color32(0x06, 0x1a, 0x24, 0xff);
 
+#if UNITY_EDITOR
+        // Raised when the asset is edited, so shapes that baked its colours into their meshes rebuild them.
+        public event Action? Changed;
+#endif
+
         public Color Background => _background;
 
         public Color Grid => _grid;
@@ -97,5 +103,58 @@ namespace ConvoyPrototype.Game.Palette
         public Color ReactorBody => _reactorBody;
 
         public Color TurretBody => _turretBody;
+
+        // The role's colour as authored, for what Unity converts to the colour space itself: material colours, the
+        // camera background, UI.
+        public Color Get(PaletteRole role)
+        {
+            return role switch
+            {
+                PaletteRole.Background => _background,
+                PaletteRole.Grid => _grid,
+                PaletteRole.Player => _player,
+                PaletteRole.Robot => _robot,
+                PaletteRole.Explosive => _explosive,
+                PaletteRole.Danger => _danger,
+                PaletteRole.HitFlash => _hitFlash,
+                PaletteRole.AimDot => _aimDot,
+                PaletteRole.CoreHot => _coreHot,
+                PaletteRole.HpTrack => _hpTrack,
+                PaletteRole.Dim => _dim,
+                PaletteRole.RobotBody => _robotBody,
+                PaletteRole.ReactorBody => _reactorBody,
+                PaletteRole.TurretBody => _turretBody,
+                _ => throw new ArgumentOutOfRangeException(nameof(role), role, null),
+            };
+        }
+
+        // The role's colour for mesh vertex colours, which Unity passes to the shader unconverted: in Linear colour
+        // space they need the gamma-to-linear step a material colour gets. An HDR colour converts its normalised hue
+        // and keeps the authored intensity, as the HDR colour picker does, so ×2 stays ×2. Alpha stays as authored.
+        public Color GetVertexColor(PaletteRole role)
+        {
+            Color color = Get(role);
+            return QualitySettings.activeColorSpace == ColorSpace.Linear ? ToLinear(color) : color;
+        }
+
+        private static Color ToLinear(Color color)
+        {
+            float intensity = Mathf.Max(color.r, Mathf.Max(color.g, color.b));
+            if (intensity <= 1f)
+            {
+                return color.linear;
+            }
+
+            Color linear = (color / intensity).linear * intensity;
+            linear.a = color.a;
+            return linear;
+        }
+
+#if UNITY_EDITOR
+        private void OnValidate()
+        {
+            Changed?.Invoke();
+        }
+#endif
     }
 }
