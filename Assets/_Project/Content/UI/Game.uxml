@@ -1,6 +1,19 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="project://database/Assets/_Project/Content/UI/Game.uss" />
+    <Style src="project://database/Assets/_Project/Content/UI/StartHint.uss" />
     <ui:VisualElement name="safe-area" class="layer" picking-mode="Ignore">
+        <ui:VisualElement name="hint" class="screen start-hint" picking-mode="Ignore">
+            <ui:VisualElement name="hint-finger" class="start-hint__finger" picking-mode="Ignore" usage-hints="DynamicTransform">
+                <ui:VisualElement class="start-hint__ring start-hint__ring--outer" picking-mode="Ignore">
+                    <ui:VisualElement class="start-hint__ring start-hint__ring--inner" picking-mode="Ignore">
+                        <ui:VisualElement class="start-hint__dot" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="hint-pill" class="start-hint__pill" picking-mode="Ignore">
+                <ui:Label name="hint-text" text="TOUCH &amp; HOLD TO FIRE" class="start-hint__text" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
         <ui:VisualElement name="hud" class="screen" picking-mode="Ignore" />
     </ui:VisualElement>
 </ui:UXML>

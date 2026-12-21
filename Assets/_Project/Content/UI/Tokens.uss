@@ -19,6 +19,13 @@
     --color-veil-end: rgba(2, 4, 10, 0.45);
     --color-toggle-track: #0f1b33;
     --color-impact-label: #ffb3b3;
+    /* The panel blends in linear space: these alphas render the mockup's sRGB blend over --color-bg
+       (mockup alphas in docs/design.md). */
+    --color-hint-plate: rgba(11, 20, 40, 0.878);
+    --color-hint-ring-outer: rgba(255, 255, 255, 0.063);
+    --color-hint-ring-inner: rgba(255, 255, 255, 0.191);
+    --color-hint-finger: rgba(255, 255, 255, 0.104);
+    --color-hint-finger-edge: #ffffff;
 
     --font-semibold: url("Fonts/ConvoyDisplay-SemiBold SDF.asset");
     --font-bold: url("Fonts/ConvoyDisplay-Bold SDF.asset");
@@ -44,13 +51,26 @@
     --text-caption: 25px;
     --text-impact-label: 22px;
 
-    --tracking-s: 3px;
-    --tracking-m: 4px;
-    --tracking-l: 6px;
-    --tracking-xl: 8px;
-    /* Digits: one step wider than their style's letter spacing (3 → 4, 4 → 6). */
-    --tracking-number: 4px;
-    --tracking-timer: 6px;
+    /* One per text style, named like its --text-* size. UI Toolkit reads letter-spacing as hundredths of the font
+       size, not px: each value is 100 × the px to render / the style's size (docs/design.md, "Type"). */
+    --tracking-end-title: 6.3px;
+    --tracking-end-title-long: 7.2px;
+    --tracking-settings-title: 15.1px;
+    --tracking-hud-timer: 12.2px;
+    --tracking-stat-value: 8.2px;
+    --tracking-impact-value: 8.2px;
+    --tracking-button: 12.6px;
+    --tracking-hud-counter: 9.8px;
+    --tracking-hint: 8.5px;
+    --tracking-settings-value: 10.5px;
+    --tracking-hit: 10.5px;
+    --tracking-button-secondary: 15.4px;
+    --tracking-lead-mark: 3.8px;
+    --tracking-button-small: 10.1px;
+    --tracking-label: 13.8px;
+    --tracking-link: 14.8px;
+    --tracking-caption: 22.2px;
+    --tracking-impact-label: 12.6px;
 
     --space-1: 22px;
     --space-2: 44px;
@@ -63,8 +83,14 @@
     --radius-pill: 64px;
     --radius-button: 80px;
 
+    --stroke-m: 4px;
+    --stroke-l: 5.5px;
+
     --hit-min: 122px;
     --press-margin: 24px;
 
     --duration-screen-fade: 0.3s;
+    /* One way of the start hint's pulse: grow, then shrink back in the same time. */
+    --duration-hint-pulse: 0.6s;
+    --scale-hint-pulse: 1.12 1.12;
 }

@@ -1,0 +1,72 @@
+/* The start hint over the game before a run. Vertical places are fractions of the safe area's height, measured on
+   the 390 × 844 mockup; sizes are for a panel 1080 wide. Each part is centred on its place by translate. */
+.start-hint__pill {
+    position: absolute;
+    left: 50%;
+    top: 82.3%;
+    width: 692px;
+    height: 127px;
+    translate: -50% -50%;
+    justify-content: center;
+    align-items: center;
+    background-color: var(--color-hint-plate);
+    border-width: var(--stroke-m);
+    border-color: var(--color-player);
+    border-radius: var(--radius-pill);
+}
+
+.start-hint__text {
+    margin: 0;
+    padding: 0;
+    color: var(--color-text);
+    font-size: var(--text-hint);
+    letter-spacing: var(--tracking-hint);
+    -unity-font-definition: var(--font-bold);
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+}
+
+/* The finger where a press aims the turret. It pulses by scale only: the view flips the modifier when a transition
+   ends, never mid-way, and restarts one a hidden layer cancelled. */
+.start-hint__finger {
+    position: absolute;
+    left: 43.1%;
+    top: 52.1%;
+    translate: -50% -50%;
+    transition-property: scale;
+    transition-duration: var(--duration-hint-pulse);
+    transition-timing-function: ease-in-out;
+}
+
+.start-hint__finger--grown {
+    scale: var(--scale-hint-pulse);
+}
+
+/* Rings sized so their border's middle lies on the mockup's radius (111, 83, 55). */
+.start-hint__ring {
+    justify-content: center;
+    align-items: center;
+    border-width: var(--stroke-m);
+    border-radius: 50%;
+}
+
+.start-hint__ring--outer {
+    width: 226px;
+    height: 226px;
+    border-color: var(--color-hint-ring-outer);
+}
+
+.start-hint__ring--inner {
+    width: 170px;
+    height: 170px;
+    border-color: var(--color-hint-ring-inner);
+}
+
+.start-hint__dot {
+    width: 115.5px;
+    height: 115.5px;
+    background-color: var(--color-hint-finger);
+    border-width: var(--stroke-l);
+    border-color: var(--color-hint-finger-edge);
+    border-radius: 50%;
+}

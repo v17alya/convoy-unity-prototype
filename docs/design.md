@@ -40,11 +40,16 @@ Code and USS refer to a colour or size by its name. A few values have copies the
 | Slider and bar tracks, separators | `#1d2a48` | `--color-track` | — |
 | Settings toggle track | `#0f1b33` | `--color-toggle-track` | — |
 | Text on a filled button | `#04121a` | `--color-button-text` | — |
+| Start hint pill | `#0b1428` at 90 % (token 87.8 %) | `--color-hint-plate` | — |
+| Start hint finger: outer ring, inner ring | `#ffffff` at 25 %, 45 % (tokens 6.3 %, 19.1 %) | `--color-hint-ring-outer`, `--color-hint-ring-inner` | — |
+| Start hint finger: disc, its edge | `#ffffff` at 18 % (token 10.4 %), `#ffffff` | `--color-hint-finger`, `--color-hint-finger-edge` | — |
 | Hit flash | `#ffffff` | — | `HitFlash` |
 
 The aim dots, the HP bar and the explosive core move with the world, so their colours are in `PaletteConfig`; the "IMPACT" label is text, so it is a UI token. Glowing world colours are stored at twice their mockup value with alpha 1, so they pass the Bloom threshold.
 
 Shapes have a dark body and a bright outline: robot body `#12051c`, reactor body `#1a0610`, turret body `#061a24` (`PaletteConfig` body fields). Plates and panels sit at 85–92 % opacity with a player-colour border at 45–60 %. The veil under Settings is `#02040a` at 62 % (`--color-veil`), under the end screens at 45 % (`--color-veil-end`).
+
+The game renders in linear colour space and UI Toolkit blends there, while the mockups blend in sRGB: white at 25 % over the background shows as (137, 138, 139) instead of (68, 71, 81). `PanelSettings.forceGammaRendering` doesn't help an overlay panel in 6000.3 (it works only for a panel drawn into a UNORM render texture). So a translucent token's alpha is tuned until the linear blend renders the mockup's colour over `--color-bg`; the table above gives the mockup's alpha next to the token's. One alpha can't match all three channels of white over a blue-black background, so the rendered colour is within 6 levels per channel. The disc is the exception: the mockup's glow filter brightens its 18 % fill to (88, 91, 99), so its token matches that visible colour, not the plain 18 % blend. Opaque colours need no tuning.
 
 ## World
 The mockup frame of 390 × 844 px is a design frame of 4.62 × 10 world units centred at the origin: a mockup point (x, y) sits at ((x − 195) / 84.4, (422 − y) / 84.4), so 1 mockup px is 1/84.4 u, about 2.77 px on a 1080 px wide screen. The camera fits the frame by "contain": its orthographic size is max(5, 2.31 / aspect), so every screen shows the whole frame. A screen narrower than the mockup (a 1080 × 2400 phone) shows more above and below, a wider one more grid at the sides.
@@ -64,39 +69,43 @@ Shapes draw back to front by their Order in Layer, in bands:
 | Robots | 0 |
 
 ## Type
-Convoy Display everywhere: my renamed and subset build of Orbitron (SIL OFL 1.1), four static weights cut from the variable font (SemiBold 600, Bold 700, ExtraBold 800, Black 900) and cut down to the game's characters. The licence reserves the name Orbitron, so the modified files carry their own name. Orbitron has no `·` or `±`, so I drew them into each weight: `·` is the period raised to half the cap height, `±` is the plus raised to cap height over a bar as thick as its crossbar. There are no arrows; text avoids `←` and `→`. Text is upper case. The font is wide and its small digits read worse than its letters, so every number is one step larger than the mockup (+2 px at 1080) and one letter-spacing step wider than its style (3 → 4, 4 → 6 px: `--tracking-number`, `--tracking-timer`).
+Convoy Display everywhere: my renamed and subset build of Orbitron (SIL OFL 1.1), four static weights cut from the variable font (SemiBold 600, Bold 700, ExtraBold 800, Black 900) and cut down to the game's characters. The licence reserves the name Orbitron, so the modified files carry their own name. Orbitron has no `·` or `±`, so I drew them into each weight: `·` is the period raised to half the cap height, `±` is the plus raised to cap height over a bar as thick as its crossbar. There are no arrows; text avoids `←` and `→`. Text is upper case. The font is wide and its small digits read worse than its letters, so every number is one step larger than the mockup (+2 px at 1080) and one letter-spacing step wider than the mockup's: on the steps 3, 4, 6, 8 px, the mockup's spacing rounded to a step (3 at least), then the next step up (3 → 4, 4 → 6 px).
 
-| Style | Mockup px | 1080 px | Weight | Letter spacing (px at 1080) |
-| --- | --- | --- | --- | --- |
-| End title | 24 (21 for a long title) | 66 (58) | Black | 4 |
-| Settings title | 20 | 55 | ExtraBold | 8 |
-| HUD timer (digits) | 17 | 49 | Bold | 6 |
-| Stat value (digits) | 17 | 49 | ExtraBold | 4 |
-| Reactor countdown, "6s" (digits) | 17 | 49 | ExtraBold | 4 |
-| Button | 16 | 44 | Black | 6 |
-| HUD counter (digits) | 14 | 41 | ExtraBold | 4 |
-| Start hint | 14 | 39 | Bold | 3 |
-| Settings value (digits) | 13 | 38 | ExtraBold | 4 |
-| Damage number, "-1" (digits) | 13 | 38 | ExtraBold | 4 |
-| Secondary button | 13 | 36 | Bold | 6 |
-| Lead mark, "!" | 13 | 36 | Black | 3 |
-| Small filled button, "OK · RESTART" | 12 | 33 | ExtraBold | 3 |
-| Stat label, subtitle | 11 | 30 | SemiBold | 4 |
-| Settings label | 11 | 30 | Bold | 4 |
-| Link | 10 | 28 | SemiBold | 4 |
-| Caption | 9 | 25 | SemiBold | 6 |
-| "IMPACT" label | 8 | 22 | Bold | 3 |
+| Style | Mockup px | 1080 px | Weight | Letter spacing (px at 1080) | Token |
+| --- | --- | --- | --- | --- | --- |
+| End title | 24 (21 for a long title) | 66 (58) | Black | 4.15 | `--tracking-end-title` (`-long`) |
+| Settings title | 20 | 55 | ExtraBold | 8.31 | `--tracking-settings-title` |
+| HUD timer (digits) | 17 | 49 | Bold | 6.00 | `--tracking-hud-timer` |
+| Stat value (digits) | 17 | 49 | ExtraBold | 4.00 | `--tracking-stat-value` |
+| Reactor countdown, "6s" (digits) | 17 | 49 | ExtraBold | 4.00 | `--tracking-impact-value` |
+| Button | 16 | 44 | Black | 5.54 | `--tracking-button` |
+| HUD counter (digits) | 14 | 41 | ExtraBold | 4.00 | `--tracking-hud-counter` |
+| Start hint | 14 | 39 | Bold | 3.32 | `--tracking-hint` |
+| Settings value (digits) | 13 | 38 | ExtraBold | 4.00 | `--tracking-settings-value` |
+| Damage number, "-1" (digits) | 13 | 38 | ExtraBold | 4.00 | `--tracking-hit` |
+| Secondary button | 13 | 36 | Bold | 5.54 | `--tracking-button-secondary` |
+| Lead mark, "!" | 13 | 36 | Black | 1.38 | `--tracking-lead-mark` |
+| Small filled button, "OK · RESTART" | 12 | 33 | ExtraBold | 3.32 | `--tracking-button-small` |
+| Stat label, subtitle | 11 | 30 | SemiBold | 4.15 | `--tracking-label` |
+| Settings label | 11 | 30 | Bold | 4.15 | `--tracking-label` |
+| Link | 10 | 28 | SemiBold | 4.15 | `--tracking-link` |
+| Caption | 9 | 25 | SemiBold | 5.54 | `--tracking-caption` |
+| "IMPACT" label | 8 | 22 | Bold | 2.77 | `--tracking-impact-label` |
 
-Sizes and spacing are the `--text-*` and `--tracking-*` tokens; the weights are the `--font-*` tokens' files.
+Sizes are the `--text-*` tokens and spacing the `--tracking-*` tokens, one of each per style; the weights are the `--font-*` tokens' files.
+
+The table's letter spacing is what renders: the mockup's SVG letter spacing × 2.769 (1080 / 390; 0.5 where the mockup sets none), to two decimals, and for digits the step above it. UI Toolkit in 6000.3 reads a USS `letter-spacing` as hundredths of the font size, not px: the gap between letters grows by value × size / 100 (measured on the start hint). So each `--tracking-*` token holds 100 × the table's px / the style's size, rounded to one decimal: the start hint's 3.32 px at 39 is 8.5, the HUD timer's 6 px at 49 is 12.2. A style's size and its spacing change together.
 
 ## Glow
 The world glows through Bloom: a colour meant to glow is an HDR colour above the Bloom threshold (0.9), so the bright outline bleeds and the dark body doesn't. Bloom is on the camera's post-processing and in the global Volume, the only effect there for now. If Bloom costs too much in a mobile browser, the fallback is a soft sprite behind each glowing shape.
 
-UI text and plates glow with a coloured shadow, no offset: 4 px blur for small elements, 8 px for headings and buttons, 17 px for the end titles (mockup blurs of 1.6, 3 and 6 px).
+UI text and plates glow with a coloured shadow, no offset: 4 px blur for small elements, 8 px for headings and buttons, 17 px for the end titles (mockup blurs of 1.6, 3 and 6 px). UI Toolkit in Unity 6000.3 has `text-shadow` but no `box-shadow` (it comes in 6000.7), so for now only text glows; plates, buttons and the start hint's finger don't.
 
 ## Spacing, radii, hit size
 - Spacing steps: 22, 44, 88 px (8, 16, 32 in the mockup); the HUD sits 39 px (14) from the safe-area edges.
 - Radii: 33 px for HUD plates and small buttons (12), 44 px for the stat card (16), 55 px for the Settings panel (20), 64 px for pills (23), 80 px for the 160 px high end-screen button (29 on a 58 high button: a full pill).
+- Strokes: 4 px for the borders of the start hint's pill, the stat card and the Settings panel and for the hint's rings (1.5 in the mockup), 5.5 px for icons and the hint's disc (2) (`--stroke-m`, `--stroke-l`). The HUD plates and the gear button have thinner borders: 3 px (1.2 in the mockup).
+- Screens sit inside the safe area. Phones differ in height, so a screen's vertical places are fractions of the safe area's height, measured on the 390 × 844 mockup (the start hint's pill centre at 695 / 844 = 82.3 %); horizontal places and sizes are px of the 1080 panel. These layout values stay literals in each screen's USS; only shared values (colours, type, spacing, radii, strokes, timings) are tokens.
 - Every touch target is at least 122 px (44 pt).
 - A press up to 24 px outside a button still counts as a press on it, and not as a tap on the game (`--press-margin`).
 
@@ -104,6 +113,7 @@ UI text and plates glow with a coloured shadow, no offset: 4 px blur for small e
 | What | Time |
 | --- | --- |
 | Screen fade in and out | 0.3 s |
+| Start hint finger pulse: grows to 112 % and back, each way | 0.6 s (`--duration-hint-pulse`, `--scale-hint-pulse`) |
 | End-screen Volume weight 0 → 1 | 0.3 s |
 | Hit-stop on a destroyed module | 40 ms (30–50) |
 | Restart guard: a press this soon after the end doesn't restart | 0.35 s (`SessionConfig`) |
