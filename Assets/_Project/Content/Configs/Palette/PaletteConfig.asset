@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0083dc3c88ad64b079307f540c2b9b46, type: 3}
+  m_Name: PaletteConfig
+  m_EditorClassIdentifier: ConvoyPrototype.Game::ConvoyPrototype.Game.Palette.PaletteConfig
+  _background: {r: 0.023529412, g: 0.039215688, b: 0.09019608, a: 1}
+  _grid: {r: 0.05490196, g: 0.09019608, b: 0.1882353, a: 1}
+  _player: {r: 0.228, g: 1.828, b: 2, a: 1}
+  _robot: {r: 2, g: 0.478, b: 1.898, a: 1}
+  _explosive: {r: 2, g: 1.648, b: 0.494, a: 1}
+  _danger: {r: 2, g: 0.604, b: 0.604, a: 1}
+  _hitFlash: {r: 2, g: 2, b: 2, a: 1}
+  _aimDot: {r: 1.576, g: 1.968, b: 2, a: 1}
+  _coreHot: {r: 2, g: 1.968, b: 1.756, a: 1}
+  _hpTrack: {r: 0.16470589, g: 0.05882353, b: 0.20784314, a: 1}
+  _dim: {r: 0.29411766, g: 0.3529412, b: 0.47058824, a: 1}
+  _robotBody: {r: 0.07058824, g: 0.019607844, b: 0.10980392, a: 1}
+  _reactorBody: {r: 0.101960786, g: 0.023529412, b: 0.0627451, a: 1}
+  _turretBody: {r: 0.023529412, g: 0.101960786, b: 0.14117648, a: 1}

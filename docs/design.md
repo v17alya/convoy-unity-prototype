@@ -1,0 +1,91 @@
+# Design
+
+The look of Stop the Convoy: neon shapes on a dark grid. I drew the mockups in a 390 × 844 phone frame; the game's UI is laid out for a panel 1080 px wide, so every mockup size is multiplied by 2.77 (1080 / 390) and rounded.
+
+## Where it lives
+| What | File | Used by |
+| --- | --- | --- |
+| UI colours, type sizes, letter spacing, spacing, radii, hit size, UI timings | `Assets/_Project/Content/UI/Tokens.uss` | every USS file, through `var(--…)` |
+| World colours (HDR where they glow) | `Assets/_Project/Content/Configs/Palette/PaletteConfig.asset` (`PaletteConfig`) | world views |
+| Bloom | `Assets/_Project/Content/Settings/Volume/GlobalVolume.asset` | the global Volume in `Main.unity` |
+| Fonts | `Assets/_Project/Content/UI/Fonts/` | USS `-unity-font-definition` |
+
+Code and USS refer to a colour or size by its name. A few values have copies the engine or the OS reads before any of these files loads; they change together with their source:
+
+| Value | Source | Copies |
+| --- | --- | --- |
+| Background `#060a17` | `--color-bg` | `PaletteConfig` `Background` (and its default in `PaletteConfig.cs`); the camera background in `Main.unity`; `convoy_launch_background` in `Assets/Plugins/Android/LaunchSplash.androidlib/res/values/dimens.xml` |
+| Every world colour | `PaletteConfig.asset` | the field defaults in `PaletteConfig.cs` |
+
+## Palette
+| Role | Colour | Token | Palette field |
+| --- | --- | --- | --- |
+| Background | `#060a17` | `--color-bg` | `Background` |
+| Grid lines | `#0e1730` | `--color-grid` | `Grid` |
+| Panels and plates | `#0b1428` | `--color-panel` | — |
+| Player: turret, route, aim line, buttons | `#1de9ff` | `--color-player` | `Player` |
+| Aim line dots | `#c9fbff` | — | `AimDot` |
+| Robots | `#ff3df2` | `--color-robot` | `Robot` |
+| Robot HP bar track | `#2a0f35` | — | `HpTrack` |
+| Explosive module | `#ffd23f` | `--color-explosive` | `Explosive` |
+| Explosive core, hot centre | `#fffbe0` | — | `CoreHot` |
+| Danger: lead robot, reactor, defeat | `#ff4d4d` | `--color-danger` | `Danger` |
+| "IMPACT" label over the reactor | `#ffb3b3` | `--color-impact-label` | — |
+| Text | `#e8f6ff` | `--color-text` | — |
+| Secondary text | `#a9c4e6` | `--color-text-secondary` | — |
+| Dim: destroyed slots, inactive | `#4b5a78` | `--color-dim` | `Dim` |
+| Slider and bar tracks, separators | `#1d2a48` | `--color-track` | — |
+| Settings toggle track | `#0f1b33` | `--color-toggle-track` | — |
+| Text on a filled button | `#04121a` | `--color-button-text` | — |
+| Hit flash | `#ffffff` | — | `HitFlash` |
+
+The aim dots, the HP bar and the explosive core move with the world, so their colours are in `PaletteConfig`; the "IMPACT" label is text, so it is a UI token. Glowing world colours are stored at twice their mockup value with alpha 1, so they pass the Bloom threshold.
+
+Shapes have a dark body and a bright outline: robot body `#12051c`, reactor body `#1a0610`, turret body `#061a24` (`PaletteConfig` body fields). Plates and panels sit at 85–92 % opacity with a player-colour border at 45–60 %. The veil under Settings is `#02040a` at 62 % (`--color-veil`), under the end screens at 45 % (`--color-veil-end`).
+
+## Type
+Orbitron everywhere (SIL OFL 1.1), as four static weights cut from the variable font: SemiBold 600, Bold 700, ExtraBold 800, Black 900. Text is upper case. Orbitron is wide and its small digits read worse than its letters, so every number is one step larger than the mockup (+2 px at 1080) and one letter-spacing step wider than its style (3 → 4, 4 → 6 px: `--tracking-number`, `--tracking-timer`).
+
+| Style | Mockup px | 1080 px | Weight | Letter spacing (px at 1080) |
+| --- | --- | --- | --- | --- |
+| End title | 24 (21 for a long title) | 66 (58) | Black | 4 |
+| Settings title | 20 | 55 | ExtraBold | 8 |
+| HUD timer (digits) | 17 | 49 | Bold | 6 |
+| Stat value (digits) | 17 | 49 | ExtraBold | 4 |
+| Reactor countdown, "6s" (digits) | 17 | 49 | ExtraBold | 4 |
+| Button | 16 | 44 | Black | 6 |
+| HUD counter (digits) | 14 | 41 | ExtraBold | 4 |
+| Start hint | 14 | 39 | Bold | 3 |
+| Settings value (digits) | 13 | 38 | ExtraBold | 4 |
+| Damage number, "-1" (digits) | 13 | 38 | ExtraBold | 4 |
+| Secondary button | 13 | 36 | Bold | 6 |
+| Lead mark, "!" | 13 | 36 | Black | 3 |
+| Small filled button, "OK · RESTART" | 12 | 33 | ExtraBold | 3 |
+| Stat label, subtitle | 11 | 30 | SemiBold | 4 |
+| Settings label | 11 | 30 | Bold | 4 |
+| Link | 10 | 28 | SemiBold | 4 |
+| Caption | 9 | 25 | SemiBold | 6 |
+| "IMPACT" label | 8 | 22 | Bold | 3 |
+
+Sizes and spacing are the `--text-*` and `--tracking-*` tokens; the weights are the `--font-*` tokens' files.
+
+## Glow
+The world glows through Bloom: a colour meant to glow is an HDR colour above the Bloom threshold (0.9), so the bright outline bleeds and the dark body doesn't. Bloom is on the camera's post-processing and in the global Volume, the only effect there for now. If Bloom costs too much in a mobile browser, the fallback is a soft sprite behind each glowing shape.
+
+UI text and plates glow with a coloured shadow, no offset: 4 px blur for small elements, 8 px for headings and buttons, 17 px for the end titles (mockup blurs of 1.6, 3 and 6 px).
+
+## Spacing, radii, hit size
+- Spacing steps: 22, 44, 88 px (8, 16, 32 in the mockup); the HUD sits 39 px (14) from the safe-area edges.
+- Radii: 33 px for HUD plates and small buttons (12), 44 px for the stat card (16), 55 px for the Settings panel (20), 64 px for pills (23), 80 px for the 160 px high end-screen button (29 on a 58 high button: a full pill).
+- Every touch target is at least 122 px (44 pt).
+- A press up to 24 px outside a button still counts as a press on it, and not as a tap on the game (`--press-margin`).
+
+## Motion
+| What | Time |
+| --- | --- |
+| Screen fade in and out | 0.3 s |
+| End-screen Volume weight 0 → 1 | 0.3 s |
+| Hit-stop on a destroyed module | 40 ms (30–50) |
+| Restart guard: a press this soon after the end doesn't restart | 0.35 s (`SessionConfig`) |
+
+A restart is instant: no transition between runs. Timings of the effects (hit flash, HP trail, shake) come with the effects and are added here then.
