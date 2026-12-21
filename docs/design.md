@@ -7,6 +7,9 @@ The look of Stop the Convoy: neon shapes on a dark grid. I drew the mockups in a
 | --- | --- | --- |
 | UI colours, type sizes, letter spacing, spacing, radii, hit size, UI timings | `Assets/_Project/Content/UI/Tokens.uss` | every USS file, through `var(--…)` |
 | World colours (HDR where they glow) | `Assets/_Project/Content/Configs/Palette/PaletteConfig.asset` (`PaletteConfig`) | world views |
+| Design frame size, grid step, line width and extent | `Assets/_Project/Content/Configs/Field/FieldConfig.asset` (`FieldConfig`) | `CameraFit`, `GridView` |
+| World shapes' shader and material | `Assets/_Project/Content/Art/Shaders/Shape.shader`, `Assets/_Project/Content/Art/Materials/Shape.mat` | `NeonShape`, `GridView` |
+| Sorting bands | `Assets/_Project/Code/Game/Shapes/SortingBands.cs` | world views |
 | Bloom | `Assets/_Project/Content/Settings/Volume/GlobalVolume.asset` | the global Volume in `Main.unity` |
 | Fonts | `Assets/_Project/Content/UI/Fonts/` | USS `-unity-font-definition` |
 
@@ -42,6 +45,23 @@ Code and USS refer to a colour or size by its name. A few values have copies the
 The aim dots, the HP bar and the explosive core move with the world, so their colours are in `PaletteConfig`; the "IMPACT" label is text, so it is a UI token. Glowing world colours are stored at twice their mockup value with alpha 1, so they pass the Bloom threshold.
 
 Shapes have a dark body and a bright outline: robot body `#12051c`, reactor body `#1a0610`, turret body `#061a24` (`PaletteConfig` body fields). Plates and panels sit at 85–92 % opacity with a player-colour border at 45–60 %. The veil under Settings is `#02040a` at 62 % (`--color-veil`), under the end screens at 45 % (`--color-veil-end`).
+
+## World
+The mockup frame of 390 × 844 px is a design frame of 4.62 × 10 world units centred at the origin: a mockup point (x, y) sits at ((x − 195) / 84.4, (422 − y) / 84.4), so 1 mockup px is 1/84.4 u, about 2.77 px on a 1080 px wide screen. The camera fits the frame by "contain": its orthographic size is max(5, 2.31 / aspect), so every screen shows the whole frame. A screen narrower than the mockup (a 1080 × 2400 phone) shows more above and below, a wider one more grid at the sides.
+
+The grid has a line every 26 px (0.308 u), 1 px wide (0.0118 u), in the `Grid` colour. One vertical and one horizontal line pass through the frame's top-left corner, as in the mockup, and the lines cover 12 × 20 u, enough for any portrait screen.
+
+World shapes are meshes drawn with one unlit material, `Shape.mat`. Each shape bakes its `PaletteConfig` colour into its vertex colours. Unity passes vertex colours to the shader as they are, so I convert them to linear myself: a colour within 0..1 goes through the gamma curve, an HDR colour converts its hue and keeps its authored intensity, so a ×2 outline stays ×2 and glows as much as I set it to.
+
+Shapes draw back to front by their Order in Layer, in bands:
+
+| Band | Order |
+| --- | --- |
+| Grid | −100 |
+| Route glow | −60 |
+| Route | −50 |
+| Reactor | −40 |
+| Robots | 0 |
 
 ## Type
 Convoy Display everywhere: my renamed and subset build of Orbitron (SIL OFL 1.1), four static weights cut from the variable font (SemiBold 600, Bold 700, ExtraBold 800, Black 900) and cut down to the game's characters. The licence reserves the name Orbitron, so the modified files carry their own name. Orbitron has no `·` or `±`, so I drew them into each weight: `·` is the period raised to half the cap height, `±` is the plus raised to cap height over a bar as thick as its crossbar. There are no arrows; text avoids `←` and `→`. Text is upper case. The font is wide and its small digits read worse than its letters, so every number is one step larger than the mockup (+2 px at 1080) and one letter-spacing step wider than its style (3 → 4, 4 → 6 px: `--tracking-number`, `--tracking-timer`).

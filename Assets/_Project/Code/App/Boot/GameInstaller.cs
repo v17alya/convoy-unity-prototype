@@ -1,5 +1,6 @@
 using ConvoyPrototype.Game.Audio;
 using ConvoyPrototype.Game.Controls;
+using ConvoyPrototype.Game.Field;
 using ConvoyPrototype.Game.Haptics;
 using ConvoyPrototype.Game.Palette;
 using ConvoyPrototype.Game.Session;
@@ -44,6 +45,12 @@ namespace ConvoyPrototype.App.Boot
         [SerializeField]
         private UIDocument _screens = null!;
 
+        [SerializeField]
+        private Camera _camera = null!;
+
+        [SerializeField]
+        private FieldConfig _fieldConfig = null!;
+
         public void InstallBindings(ContainerBuilder containerBuilder)
         {
             Application.targetFrameRate = TargetFrameRate;
@@ -54,6 +61,8 @@ namespace ConvoyPrototype.App.Boot
             containerBuilder.RegisterValue(_audioView, new[] { typeof(IAudioOutput) });
             containerBuilder.RegisterValue(_hapticsConfig);
             containerBuilder.RegisterValue(_screens);
+            containerBuilder.RegisterValue(_camera);
+            containerBuilder.RegisterValue(_fieldConfig);
 
             // The ticker runs in registration order: input first, then the session that reads it.
             containerBuilder.RegisterType(typeof(PressFilters), new[] { typeof(PressFilters) }, Lifetime.Singleton, Resolution.Lazy);
@@ -72,6 +81,7 @@ namespace ConvoyPrototype.App.Boot
 
             // Screens read the game after it has ticked.
             containerBuilder.RegisterType(typeof(ScreenRouter), new[] { typeof(ScreenRouter), typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
+            containerBuilder.RegisterType(typeof(CameraFit), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
         }
     }
 }
