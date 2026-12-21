@@ -13,6 +13,8 @@ namespace ConvoyPrototype.Game.Shapes
         public const int BlastRadius = -10;
         public const int Robots = 0;
         public const int RobotHud = 10;
+        public const int Lead = 12;
+        public const int Target = 14;
         public const int Turret = 20;
     }
 }

@@ -39,6 +39,25 @@ namespace ConvoyPrototype.Game.Convoy
 
         public IReadOnlyList<ConvoyModule> Modules => _modules;
 
+        // The living module furthest along the route, the one closest to the reactor; null when none is alive.
+        public ConvoyModule? Lead
+        {
+            get
+            {
+                ConvoyModule? lead = null;
+                for (int i = 0; i < _modules.Count; i++)
+                {
+                    ConvoyModule module = _modules[i];
+                    if (module.IsAlive && (lead == null || module.Distance > lead.Distance))
+                    {
+                        lead = module;
+                    }
+                }
+
+                return lead;
+            }
+        }
+
         public void Tick(float deltaTime)
         {
             ApplyLevelEdit();

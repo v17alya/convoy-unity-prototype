@@ -28,6 +28,17 @@ namespace ConvoyPrototype.Game.Convoy
         [Tooltip("The blast radius of an explosive robot; empty for the others.")]
         private BlastRadiusView? _blastRadius;
 
+        // The HP bar's box relative to the robot's centre; the bar stays level, so this holds at any heading.
+        public Rect HpBarBounds
+        {
+            get
+            {
+                Vector2 size = _hpBar.Size;
+                Vector2 centre = _hpBar.transform.localPosition;
+                return new Rect(centre - size * 0.5f, size);
+            }
+        }
+
         public void Place(Vector2 position, float angle)
         {
             transform.position = new Vector3(position.x, position.y, 0f);

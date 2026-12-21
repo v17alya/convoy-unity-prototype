@@ -93,6 +93,15 @@ namespace ConvoyPrototype.App.Boot
         [SerializeField]
         private TuningConfig _tuningConfig = null!;
 
+        [SerializeField]
+        private LeadMarkConfig _leadMarkConfig = null!;
+
+        [SerializeField]
+        private LeadMarkView _leadMarkView = null!;
+
+        [SerializeField]
+        private TargetMarkView _targetMarkView = null!;
+
         public void InstallBindings(ContainerBuilder containerBuilder)
         {
             Application.targetFrameRate = TargetFrameRate;
@@ -114,6 +123,9 @@ namespace ConvoyPrototype.App.Boot
             containerBuilder.RegisterValue(_turretView, new[] { typeof(ITurretView) });
             containerBuilder.RegisterValue(_aimLineView, new[] { typeof(IAimLineView) });
             containerBuilder.RegisterValue(_bulletsView, new[] { typeof(IBulletsView) });
+            containerBuilder.RegisterValue(_leadMarkConfig);
+            containerBuilder.RegisterValue(_leadMarkView, new[] { typeof(ILeadMarkView) });
+            containerBuilder.RegisterValue(_targetMarkView, new[] { typeof(ITargetMarkView) });
             containerBuilder.RegisterType(typeof(SystemRandom), new[] { typeof(IRandom) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(FieldSpace), new[] { typeof(IFieldSpace) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterValue(_screensConfig);
@@ -159,6 +171,7 @@ namespace ConvoyPrototype.App.Boot
             containerBuilder.RegisterType(typeof(ConvoyPresenter), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(TurretPresenter), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(BulletsPresenter), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
+            containerBuilder.RegisterType(typeof(MarksPresenter), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(StartHintPresenter), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(HudPresenter), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(EndScreenPresenter), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);

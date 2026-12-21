@@ -48,6 +48,9 @@ namespace ConvoyPrototype.Game.Convoy
         private Mesh? _trackMesh;
         private Mesh? _fillMesh;
 
+        // The box the bar fills, round ends included, around its own position.
+        public Vector2 Size => new Vector2(_length, _thickness);
+
         public void Show(float fraction, PaletteRole fillRole)
         {
             if (_fillMesh == null)

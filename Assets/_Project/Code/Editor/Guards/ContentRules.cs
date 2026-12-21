@@ -14,7 +14,8 @@ namespace ConvoyPrototype.Editor.Guards
 {
     // Game data the Inspector can't stop from being wrong: the convoy's configs within their ranges and with their
     // references set (the blast's too), the turret's values above 0, every robot view with its parts wired and its
-    // HP bar and blast radius in their bands, and every neon shape with the palette and the material it draws with.
+    // HP bar and blast radius in their bands, the lead and target marks in theirs, and every neon shape with the
+    // palette and the material it draws with.
     public static class ContentRules
     {
         private const string MissingReference = "{fileID: 0}";
@@ -73,6 +74,37 @@ namespace ConvoyPrototype.Editor.Guards
                 }
             }
 
+            var leadMarks = Load<LeadMarkConfig>().ToList();
+            if (leadMarks.Count == 0)
+            {
+                found.Add("no LeadMarkConfig asset");
+            }
+
+            foreach (LeadMarkConfig leadMark in leadMarks)
+            {
+                if (leadMark.BadgeOffset <= 0f || leadMark.BadgeRadius <= 0f || leadMark.SmoothTime <= 0f || leadMark.MaxAngularSpeed <= 0f
+                    || leadMark.CandidateCount < 2 || leadMark.ClearanceMargin < 0f || leadMark.ReturnDwell < 0f)
+                {
+                    found.Add($"{AssetDatabase.GetAssetPath(leadMark)}: badge offset, radius, smooth time and speed must be above 0, candidates at least 2, margin and return dwell not below 0");
+                }
+
+                // The arc must stay above the ring: within (0, 180) degrees, with the preferred angle on it.
+                if (leadMark.MinAngle <= 0f || leadMark.MaxAngle >= 180f || leadMark.PreferredAngle < leadMark.MinAngle || leadMark.PreferredAngle > leadMark.MaxAngle)
+                {
+                    found.Add($"{AssetDatabase.GetAssetPath(leadMark)}: the arc must lie within (0, 180) degrees and hold the preferred angle");
+                }
+
+                // The preferred spot must leave every robot's own HP bar uncovered.
+                foreach (RobotConfig robot in Load<RobotConfig>())
+                {
+                    if (robot.ViewPrefab != null
+                        && LeadBadge.BarClearance(robot.ViewPrefab.HpBarBounds, leadMark, leadMark.PreferredAngle) <= leadMark.ClearanceMargin)
+                    {
+                        found.Add($"{AssetDatabase.GetAssetPath(leadMark)}: the preferred angle puts the badge on the HP bar of {robot.name}");
+                    }
+                }
+            }
+
             foreach (RobotConfig robot in Load<RobotConfig>())
             {
                 string path = AssetDatabase.GetAssetPath(robot);
@@ -117,6 +149,20 @@ namespace ConvoyPrototype.Editor.Guards
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
                 GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                foreach (MarkView mark in prefab.GetComponentsInChildren<MarkView>(true))
+                {
+                    int band = mark is LeadMarkView ? SortingBands.Lead : SortingBands.Target;
+                    if (mark.GetComponent<SortingGroup>().sortingOrder != band)
+                    {
+                        found.Add($"{path}: {mark.name} must sort in its band ({band})");
+                    }
+
+                    if (mark is LeadMarkView)
+                    {
+                        found.AddRange(MissingReferences(path, mark.name, new SerializedObject(mark), "_badge"));
+                    }
+                }
+
                 foreach (RobotView view in prefab.GetComponentsInChildren<RobotView>(true))
                 {
                     var serialized = new SerializedObject(view);

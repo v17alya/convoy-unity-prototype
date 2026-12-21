@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b7156014d66b743c497c3e4fec406455, type: 3}
+  m_Name: LeadMarkConfig
+  m_EditorClassIdentifier: ConvoyPrototype.Game::ConvoyPrototype.Game.Convoy.LeadMarkConfig
+  _badgeOffset: 0.386
+  _badgeRadius: 0.1185
+  _preferredAngle: 30
+  _minAngle: 15
+  _maxAngle: 165
+  _candidateCount: 61
+  _clearanceMargin: 0.03
+  _returnDwell: 0.25
+  _smoothTime: 0.35
+  _maxAngularSpeed: 200
