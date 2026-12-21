@@ -11,15 +11,17 @@ namespace ConvoyPrototype.UI.Screens
     // Shows and hides the screen layers of the game's document by name. A layer fades in and out (the timing is in
     // the style sheet) and leaves the layout once faded out. The layers sit inside the safe area, except full-bleed
     // ones such as a veil, which are found the same way outside it. Every layer lets touches through to the game's
-    // input, except on its buttons: a press there is not a tap on the game.
+    // input, except on its buttons: a press there is not a tap on the game. A modal layer takes every press while it
+    // is in the layout, its fade-out included, so the game gets none.
     public sealed class ScreenRouter : ILateTickable, IPressFilter
     {
         public const string HudLayer = "hud";
 
         private const string LayerClass = "screen";
         private const string HiddenClass = "screen--hidden";
+        private const string ModalClass = "screen--modal";
         private const string ButtonClass = "screen__button";
-        private const string SafeAreaName = "safe-area";
+        private const string SafeAreaClass = "safe-area";
 
         // Presses this close to a button, in UI units, count as presses on it. A variable of the theme's :root, so it
         // reads as a string such as "24px".
@@ -28,7 +30,9 @@ namespace ConvoyPrototype.UI.Screens
         private readonly UIDocument _document;
         private readonly Dictionary<string, VisualElement> _layers = new Dictionary<string, VisualElement>();
         private readonly HashSet<VisualElement> _shownLayers = new HashSet<VisualElement>();
+        private readonly List<VisualElement> _modalLayers = new List<VisualElement>();
         private readonly List<VisualElement> _buttons = new List<VisualElement>();
+        private readonly List<VisualElement> _safeAreas = new List<VisualElement>();
         private VisualElement _root;
         private float _buttonMargin;
 
@@ -54,18 +58,24 @@ namespace ConvoyPrototype.UI.Screens
                 layer.AddToClassList(HiddenClass);
                 layer.RegisterCallback<TransitionEndEvent>(OnLayerFaded);
                 _layers[layer.name] = layer;
+                if (layer.ClassListContains(ModalClass))
+                {
+                    _modalLayers.Add(layer);
+                }
             });
             _root.Query(className: ButtonClass).ToList(_buttons);
 
-            VisualElement safeArea = _root.Q(SafeAreaName);
-            // The root's geometry refits the area. Setting the area's insets changes only the area, which doesn't fire
-            // the root's event, so this doesn't loop.
-            _root.RegisterCallback<GeometryChangedEvent>(_ => FitSafeArea(_root, safeArea));
+            // A layer over the HUD, such as a modal one with its veil, has a safe area of its own.
+            _root.Query(className: SafeAreaClass).ToList(_safeAreas);
+
+            // The root's geometry refits the areas. Setting an area's insets changes only the area, which doesn't
+            // fire the root's event, so this doesn't loop.
+            _root.RegisterCallback<GeometryChangedEvent>(_ => FitSafeAreas());
 
             // A first layout before this tick fired no event here, and a fixed screen fires no other.
             if (!float.IsNaN(_root.layout.width))
             {
-                FitSafeArea(_root, safeArea);
+                FitSafeAreas();
             }
 
             // The theme's :root rules match the panel's own root, above the document.
@@ -114,6 +124,15 @@ namespace ConvoyPrototype.UI.Screens
 
         public bool Ignores(Vector2 screenPosition)
         {
+            // A fading-out layer still looks like it takes the press; it leaves the layout once faded.
+            foreach (VisualElement layer in _modalLayers)
+            {
+                if (layer.style.display != DisplayStyle.None)
+                {
+                    return true;
+                }
+            }
+
             foreach (VisualElement button in _buttons)
             {
                 if (IsOnScreen(button) && Hits(button, screenPosition))
@@ -170,6 +189,14 @@ namespace ConvoyPrototype.UI.Screens
             area.style.top = insets.Top;
             area.style.right = insets.Right;
             area.style.bottom = insets.Bottom;
+        }
+
+        private void FitSafeAreas()
+        {
+            foreach (VisualElement area in _safeAreas)
+            {
+                FitSafeArea(_root, area);
+            }
         }
 
         private bool Hits(VisualElement element, Vector2 screenPosition)

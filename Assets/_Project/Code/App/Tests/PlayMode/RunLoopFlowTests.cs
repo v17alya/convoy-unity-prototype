@@ -31,6 +31,15 @@ namespace ConvoyPrototype.App.Tests
         // The game time a frame takes while the run is played, in seconds.
         private const float PlayedFrameTime = 1f;
 
+        private const string SettingsPanelName = "settings-panel";
+
+        // A press point near the screen's bottom-left corner, as a fraction of its size: on the settings' veil, off the
+        // panel and every button.
+        private const float VeilPointFraction = 0.02f;
+
+        // Real seconds a layer's fade-out may take before the test fails: a few times the style sheet's fade.
+        private const float FadeBound = 3f;
+
         private static readonly string s_startTime = HudText.Timer(0f);
 
         private Mouse _mouse;
@@ -43,6 +52,11 @@ namespace ConvoyPrototype.App.Tests
         private VisualElement _finger;
         private DigitText _timer;
         private EndBackdrop _backdrop;
+        private VisualElement _gear;
+        private VisualElement _settings;
+        private VisualElement _panel;
+        private VisualElement _cancel;
+        private VisualElement _ok;
 
         [UnityTest]
         [Description("Ready -> press -> Playing -> loss -> press after the restart guard -> Ready. In Ready the start "
@@ -55,7 +69,14 @@ namespace ConvoyPrototype.App.Tests
             + "still blending in drops it too, and it stays off. The hint shown in Ready also pins the screens' registration order: a presenter ticked before "
             + "the router finds no layer, and the router then hides every layer. Whether the pulse starts again after "
             + "a leg the hiding cut short is not checked here (the second check can pass on the leg already running): "
-            + "a capture checks it, as it needs a real-time wait.")]
+            + "a capture checks it, as it needs a real-time wait. Then, in Ready, the HUD's gear opens the settings and "
+            + "stops game time without starting the run, a press on their veil doesn't start it either, and CLOSE "
+            + "gives game time back, and a press on the settings while they fade out doesn't start the run; in Playing, "
+            + "with the timer counted on, OK · RESTART lands in Ready with game time back, the timer at the start time "
+            + "and the hint shown; after a loss, past the restart guard, the gear's press doesn't restart and OK · "
+            + "RESTART lands in Ready with the end screen hidden, both backdrops off and the timer at the start time. "
+            + "Every press is the test mouse's, through the game's input; a button's click is also sent to the panel "
+            + "as pointer events, so it lands with the Editor in the background.")]
         public IEnumerator TheRunLoopGoesFromTheStartHintToTheEndAndBack()
         {
             yield return Boot();
@@ -127,6 +148,62 @@ namespace ConvoyPrototype.App.Tests
             Time.captureDeltaTime = 0f;
             Assert.That(_backdrop.Weight(EndKind.Win), Is.Zero, "The win backdrop goes on blending in after the restart.");
             Assert.That(_backdrop.Weight(EndKind.Loss), Is.Zero);
+
+            // The gear opens the settings over the start hint and freezes game time; the veil takes a press, and the
+            // run doesn't start; CLOSE gives game time back.
+            yield return TapOnButton(_gear);
+            Assert.That(_session.State, Is.EqualTo(SessionState.Ready), "The gear's press started the run.");
+            yield return WaitUntil(() => !_settings.ClassListContains(HiddenClass));
+            Assert.That(_settings.ClassListContains(HiddenClass), Is.False, "The gear didn't open the settings.");
+            Assert.That(Time.timeScale, Is.Zero, "The settings don't pause the game.");
+
+            var onVeil = new Vector2(Screen.width * VeilPointFraction, Screen.height * VeilPointFraction);
+            Assert.That(_panel.worldBound.Contains(PanelPoint(onVeil)), Is.False, "The veil's press point is on the panel.");
+            yield return TapAt(onVeil);
+            Assert.That(_session.State, Is.EqualTo(SessionState.Ready), "A press on the settings' veil started the run.");
+
+            yield return TapOnButton(_cancel);
+            Assert.That(Time.timeScale, Is.EqualTo(1f), "CLOSE doesn't give game time back.");
+            Assert.That(_session.State, Is.EqualTo(SessionState.Ready), "CLOSE changed the run's state.");
+
+            // The panel fades out still looking like it takes presses, and it does: the game gets none until it is gone.
+            Assert.That(_settings.resolvedStyle.display, Is.Not.EqualTo(DisplayStyle.None), "The settings left the layout before the press, so this step proves nothing.");
+            yield return TapAt(ScreenPoint(_cancel));
+            Assert.That(_session.State, Is.EqualTo(SessionState.Ready), "A press on the fading settings started the run.");
+            yield return WaitUntilSettingsGone();
+
+            // OK · RESTART while the run is played restarts it from the start hint, with game time back.
+            yield return PressAndRelease();
+            Assert.That(_session.State, Is.EqualTo(SessionState.Playing));
+            Time.captureDeltaTime = PlayedFrameTime;
+            yield return WaitUntil(() => _timer.Text != s_startTime);
+            Time.captureDeltaTime = 0f;
+            Assert.That(_timer.Text, Is.Not.EqualTo(s_startTime), "The timer didn't count before the restart, so this step proves nothing.");
+            yield return TapOnButton(_gear);
+            Assert.That(_session.State, Is.EqualTo(SessionState.Playing), "The gear's press changed the run's state.");
+            yield return TapOnButton(_ok);
+            Assert.That(_session.State, Is.EqualTo(SessionState.Ready), "OK · RESTART didn't restart the run.");
+            Assert.That(Time.timeScale, Is.EqualTo(1f), "OK · RESTART doesn't give game time back.");
+            yield return null;
+            Assert.That(_timer.Text, Is.EqualTo(s_startTime), "The timer doesn't start again from zero after OK · RESTART.");
+            yield return ExpectHintShownAndPulsing();
+
+            // OK · RESTART after a loss, past the restart guard, lands in Ready with the end screen and its look gone.
+            yield return WaitUntilSettingsGone();
+            yield return PressAndRelease();
+            Assert.That(_session.State, Is.EqualTo(SessionState.Playing));
+            _session.Lose();
+            yield return WaitUntil(() => !_end.ClassListContains(HiddenClass));
+            _session.UnscaledTick(RestartGuard());
+            yield return TapOnButton(_gear);
+            Assert.That(_session.State, Is.EqualTo(SessionState.Lost), "The gear's press restarted the lost run.");
+            yield return TapOnButton(_ok);
+            Assert.That(_session.State, Is.EqualTo(SessionState.Ready), "OK · RESTART didn't restart the lost run.");
+            Assert.That(_end.ClassListContains(HiddenClass), Is.True, "The end screen stays after OK · RESTART.");
+            Assert.That(_backdrop.Weight(EndKind.Loss), Is.Zero, "The loss backdrop stays after OK · RESTART.");
+            Assert.That(_backdrop.Weight(EndKind.Win), Is.Zero);
+            yield return null;
+            Assert.That(_timer.Text, Is.EqualTo(s_startTime), "The timer doesn't start again from zero after OK · RESTART.");
         }
 
         [UnityTearDown]
@@ -176,6 +253,11 @@ namespace ConvoyPrototype.App.Tests
             _finger = _hint.Q(StartHintView.FingerName);
             _timer = document.rootVisualElement.Q<DigitText>(HudView.TimerName);
             _backdrop = container.Resolve<EndBackdrop>();
+            _gear = document.rootVisualElement.Q(SettingsView.GearName);
+            _settings = document.rootVisualElement.Q(SettingsView.LayerName);
+            _panel = _settings.Q(SettingsPanelName);
+            _cancel = _settings.Q(SettingsView.CancelName);
+            _ok = _settings.Q(SettingsView.OkName);
         }
 
         private float RestartGuard()
@@ -197,13 +279,71 @@ namespace ConvoyPrototype.App.Tests
 
         private IEnumerator PressAndRelease()
         {
-            Set(_mouse.position, new Vector2(Screen.width * 0.5f, Screen.height * 0.5f));
+            return TapAt(new Vector2(Screen.width * 0.5f, Screen.height * 0.5f));
+        }
+
+        private static Vector2 ScreenPoint(VisualElement element)
+        {
+            Rect root = element.panel.visualTree.worldBound;
+            Vector2 centre = element.worldBound.center;
+            return new Vector2(
+                (centre.x - root.x) / root.width * Screen.width,
+                (1f - ((centre.y - root.y) / root.height)) * Screen.height);
+        }
+
+        // The panel's own input reads no device while the Editor is in the background, so the click goes to the panel
+        // as pointer events. The test mouse presses the same point meanwhile, through the game's input, which must not
+        // take it; with the Editor in front the panel may click again on the mouse's lift, which the screens ignore.
+        private static void Click(VisualElement element)
+        {
+            Vector2 point = element.worldBound.center;
+            using (PointerDownEvent down = PointerDownEvent.GetPooled(new Event { type = EventType.MouseDown, mousePosition = point }))
+            {
+                element.panel.visualTree.SendEvent(down);
+            }
+
+            using (PointerUpEvent up = PointerUpEvent.GetPooled(new Event { type = EventType.MouseUp, mousePosition = point }))
+            {
+                element.panel.visualTree.SendEvent(up);
+            }
+        }
+
+        // A bound on real time: the fade runs on it, and frames in the Editor come faster than a fade's length.
+        private IEnumerator WaitUntilSettingsGone()
+        {
+            float end = Time.realtimeSinceStartup + FadeBound;
+            while (_settings.resolvedStyle.display != DisplayStyle.None && Time.realtimeSinceStartup < end)
+            {
+                yield return null;
+            }
+
+            Assert.That(_settings.resolvedStyle.display, Is.EqualTo(DisplayStyle.None), "The settings didn't leave the layout after their fade.");
+        }
+
+        private IEnumerator TapOnButton(VisualElement button)
+        {
+            Set(_mouse.position, ScreenPoint(button));
+            Press(_mouse.leftButton);
+            yield return null;
+            Click(button);
+            Release(_mouse.leftButton);
+            yield return null;
+        }
+
+        private IEnumerator TapAt(Vector2 screenPosition)
+        {
+            Set(_mouse.position, screenPosition);
             Press(_mouse.leftButton);
             yield return null;
             Release(_mouse.leftButton);
 
             // The input sees the lift in the next frame; until then a new press would continue this one.
             yield return null;
+        }
+
+        private Vector2 PanelPoint(Vector2 screenPosition)
+        {
+            return RuntimePanelUtils.ScreenToPanel(_panel.panel, new Vector2(screenPosition.x, Screen.height - screenPosition.y));
         }
     }
 }

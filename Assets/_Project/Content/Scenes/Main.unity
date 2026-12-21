@@ -1349,6 +1349,7 @@ MonoBehaviour:
   _screens: {fileID: 1005843293}
   _screensConfig: {fileID: 11400000, guid: 2d57e1c41c6c644f98719861d824e0c0, type: 2}
   _endBackdrop: {fileID: 1993948287}
+  _tuningConfig: {fileID: 11400000, guid: 185a7267dfbf3417eab63f03da20f727, type: 2}
   _camera: {fileID: 519420031}
   _fieldConfig: {fileID: 11400000, guid: 7f10b05caf618416f901728190e9ce6e, type: 2}
   _route: {fileID: 961515227}

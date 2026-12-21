@@ -47,3 +47,45 @@
 .module-icon--destroyed {
     --module-icon-stroke: var(--color-dim);
 }
+
+/* The settings gear, drawn by code at the element's centre: a ring of radius 17 and 8 ticks from 22 to 30. */
+.gear-icon {
+    --gear-icon-color: var(--color-text);
+    --gear-icon-stroke-width: var(--stroke-l);
+    --gear-icon-ring-radius: 17px;
+    --gear-icon-tick-from: 22px;
+    --gear-icon-tick-to: 30px;
+}
+
+/* A close cross, drawn by code at the element's centre. */
+.cross-icon {
+    --cross-icon-color: var(--color-text);
+    --cross-icon-stroke-width: var(--stroke-l);
+    --cross-icon-size: 39px;
+}
+
+/* A settings slider, drawn by code across the element's middle; the element's height is its touch area. */
+.tuning-slider {
+    --tuning-slider-track-color: var(--color-track);
+    --tuning-slider-fill-color: var(--color-player);
+    --tuning-slider-knob-color: var(--color-text);
+    --tuning-slider-knob-border-color: var(--color-player);
+    --tuning-slider-track-width: var(--stroke-track);
+    --tuning-slider-knob-size: var(--size-knob);
+    --tuning-slider-knob-border-width: var(--stroke-l);
+}
+
+/* The dial hint's dashed track with an arrow beyond each end, drawn by code; distances from its centre. */
+.dial-track {
+    --dial-track-color: var(--color-hint-track);
+    --dial-track-arrow-color: var(--color-hint-arrow);
+    --dial-track-arrow-head-color: var(--color-hint-arrow-head);
+    --dial-track-stroke-width: var(--stroke-l);
+    --dial-track-half-length: 185.5px;
+    --dial-track-dash: var(--dash-m);
+    --dial-track-dash-gap: var(--dash-gap-m);
+    --dial-track-arrow-from: 213px;
+    --dial-track-arrow-tip: 252px;
+    --dial-track-arrow-head-length: 25px;
+    --dial-track-arrow-head-half-height: 16.6px;
+}

@@ -57,15 +57,19 @@ Code and USS refer to a colour or size by its name. A few values have copies the
 | End title | `#ffffff` | `--color-title` | — |
 | Veil under the loss screen | `#3a0008` at 50 % (token 33.4 %) | `--color-veil-loss` | — |
 | Stats card | `#0b1428` at 92 % (token 91 %) | `--color-card` | — |
-| Stats card border, win and loss | `#1de9ff`, `#ff4d4d` at 60 % over the card (tokens 37 %, 35 %) | `--color-card-border-player`, `--color-card-border-danger` | — |
+| Stats card border, win and loss; the Settings panel's border | `#1de9ff`, `#ff4d4d` at 60 % over the card or panel (tokens 37 %, 35 %) | `--color-card-border-player`, `--color-card-border-danger` | — |
 | End screen caption, "OR TAP ANYWHERE" | `#a9c4e6` at 80 % (token 63 %) | `--color-caption` | — |
+| Dial hint: dashed track, arrow shafts, arrow heads | `#ffffff` at 25 %, 60 %, 70 % (tokens 6.3 %, 33 %, 46 %) | `--color-hint-track`, `--color-hint-arrow`, `--color-hint-arrow-head` | — |
+| Settings: CLOSE button outline | `#ffffff` at 55 % over the panel (token 28 %) | `--color-button-outline` | — |
+| Settings: "RESET TO DEFAULTS" link | `#1de9ff` at 85 % over the panel (token 72 %) | `--color-link` | — |
+| Settings: toggle border | `#1de9ff` at 50 % over the toggle's track (token 28 %) | `--color-toggle-border` | — |
 | Hit flash | `#ffffff` | — | `HitFlash` |
 
 The aim dots, the HP bar and the explosive core move with the world, so their colours are in `PaletteConfig`; the "IMPACT" label is text, so it is a UI token. Glowing world colours are stored at twice their mockup value with alpha 1, so they pass the Bloom threshold.
 
-Shapes have a dark body and a bright outline: robot body `#12051c`, reactor body `#1a0610`, turret body `#061a24` (`PaletteConfig` body fields). Plates and panels sit at 85–92 % opacity with a player-colour border at 45–60 %. The veil under Settings is `#02040a` at 62 % (`--color-veil`), under the end screens at 45 % after a win (`--color-veil-end`, token 50.5 %) and `#3a0008` at 50 % after a loss (`--color-veil-loss`, token 33.4 %).
+Shapes have a dark body and a bright outline: robot body `#12051c`, reactor body `#1a0610`, turret body `#061a24` (`PaletteConfig` body fields). Plates and panels sit at 85–92 % opacity with a player-colour border at 45–60 %. The veil under Settings is `#02040a` at 62 % (`--color-veil`, token 67 %, worked out over the background, not yet measured), under the end screens at 45 % after a win (`--color-veil-end`, token 50.5 %) and `#3a0008` at 50 % after a loss (`--color-veil-loss`, token 33.4 %).
 
-The game renders in linear colour space and UI Toolkit blends there, while the mockups blend in sRGB: white at 25 % over the background shows as (137, 138, 139) instead of (68, 71, 81). `PanelSettings.forceGammaRendering` doesn't help an overlay panel in 6000.3 (it works only for a panel drawn into a UNORM render texture). So a translucent token's alpha is tuned until the linear blend renders the mockup's colour over `--color-bg`; the table above gives the mockup's alpha next to the token's. One alpha can't match all three channels of white over a blue-black background, so the rendered colour is within 6 levels per channel. The disc is the exception: the mockup's glow filter brightens its 18 % fill to (88, 91, 99), so its token matches that visible colour, not the plain 18 % blend. The HUD's module icons sit on the plate, so their alpha is tuned over the plate's colour; their glow brightens them too, so they match the visible (253, 61, 240) and (253, 208, 64), not the plain 90 % blend. The end screen's card and caption are tuned over the veiled background, and the card's border over the card. Opaque colours need no tuning.
+The game renders in linear colour space and UI Toolkit blends there, while the mockups blend in sRGB: white at 25 % over the background shows as (137, 138, 139) instead of (68, 71, 81). `PanelSettings.forceGammaRendering` doesn't help an overlay panel in 6000.3 (it works only for a panel drawn into a UNORM render texture). So a translucent token's alpha is tuned until the linear blend renders the mockup's colour over `--color-bg`; the table above gives the mockup's alpha next to the token's. One alpha can't match all three channels of white over a blue-black background, so the rendered colour is within 6 levels per channel. The disc is the exception: the mockup's glow filter brightens its 18 % fill to (88, 91, 99), so its token matches that visible colour, not the plain 18 % blend. The HUD's module icons sit on the plate, so their alpha is tuned over the plate's colour; their glow brightens them too, so they match the visible (253, 61, 240) and (253, 208, 64), not the plain 90 % blend. The end screen's card and caption are tuned over the veiled background, and the card's border over the card. The Settings panel is opaque, so the colours on it are worked out over its fill. Opaque colours need no tuning.
 
 ## World
 The mockup frame of 390 × 844 px is a design frame of 4.62 × 10 world units centred at the origin: a mockup point (x, y) sits at ((x − 195) / 84.4, (422 − y) / 84.4), so 1 mockup px is 1/84.4 u, about 2.77 px on a 1080 px wide screen. The camera fits the frame by "contain": its orthographic size is max(5, 2.31 / aspect), so every screen shows the whole frame. A screen narrower than the mockup (a 1080 × 2400 phone) shows more above and below, a wider one more grid at the sides.
@@ -137,16 +141,18 @@ The world glows through Bloom: a colour meant to glow is an HDR colour above the
 
 I keep the halo tight, like the mockup's blur: Bloom intensity 0.5, scatter 0.3, at most 2 iterations from a half-resolution start, threshold 0.9. High-quality filtering is off: in a mobile browser it cost about 15 fps on average and about 20 fps in the 1 % lows. At 1080 × 2400 the haze fades into the background within about 7 px of a stroke, a robot's body stays dark (about (37, 7, 41) between its strokes), and the route's glow band keeps its colour. Wider settings (4 iterations from a quarter-resolution start, scatter 0.6) washed the robot bodies mauve and spread a haze about 70 px across the field.
 
-UI text and plates glow with a coloured shadow, no offset: 4 px blur for small elements, 8 px for headings and buttons, 17 px for the end titles (mockup blurs of 1.6, 3 and 6 px; `--glow-l` holds the 17). UI Toolkit in Unity 6000.3 has `text-shadow` but no `box-shadow` (it comes in 6000.7), so for now only text glows; plates, buttons and the start hint's finger don't.
+UI text and plates glow with a coloured shadow, no offset: 4 px blur for small elements, 8 px for headings and buttons, 17 px for the end titles (mockup blurs of 1.6, 3 and 6 px; `--glow-m` holds the 8, `--glow-l` the 17). The Settings title takes 8 px. UI Toolkit in Unity 6000.3 has `text-shadow` but no `box-shadow` (it comes in 6000.7), so for now only text glows; plates, buttons and the start hint's finger don't.
 
 ## Spacing, radii, hit size
 - Spacing steps: 22, 44, 88 px (8, 16, 32 in the mockup); the HUD sits 39 px (14) from the safe-area edges.
 - Radii: 8 px for the HUD's module icons (3, `--radius-xs`), 33 px for HUD plates and small buttons (12), 44 px for the stat card (16), 55 px for the Settings panel (20), 64 px for pills (23), 80 px for the 160 px high end-screen button (29 on a 58 high button: a full pill).
-- Strokes: 4 px for the borders of the start hint's pill, the stat card and the Settings panel and for the hint's rings (1.5 in the mockup), 5.5 px for icons and the hint's disc (2) (`--stroke-m`, `--stroke-l`). The HUD plates and the gear button have thinner borders: 3 px (1.2 in the mockup, `--stroke-s`), as do the stats card's separators (1). The HUD's module icons have a 4 px outline (1.3); a destroyed module's is dashed, 8 px dashes with 6 px gaps (3 and 2, `--dash-s`, `--dash-gap-s`).
+- Strokes: 4 px for the borders of the start hint's pill, the stat card and the Settings panel and for the hint's rings (1.5 in the mockup), 5.5 px for icons and the hint's disc (2) (`--stroke-m`, `--stroke-l`). The HUD plates and the gear button have thinner borders: 3 px (1.2 in the mockup, `--stroke-s`), as do the stats card's separators (1). The HUD's module icons have a 4 px outline (1.3); a destroyed module's is dashed, 8 px dashes with 6 px gaps (3 and 2, `--dash-s`, `--dash-gap-s`). The dial hint's track is dashed 11 px with 14 px gaps (4 and 5, `--dash-m`, `--dash-gap-m`), 5.5 px thick.
+- Sliders: an 11 px track (4, `--stroke-track`) with round ends, the knob's border middle on a 50 px circle (r 9, `--size-knob`) with a 5.5 px border.
 - Screens sit inside the safe area. Phones differ in height, so a screen's vertical places are fractions of the safe area's height, measured on the 390 × 844 mockup (the start hint's pill centre at 695 / 844 = 82.3 %); horizontal places and sizes are px of the 1080 panel. These layout values stay literals in each screen's USS; only shared values (colours, type, spacing, radii, strokes, timings) are tokens.
 - A screen whose parts stack, such as the end screen's title, card and button, places one column by a fraction (its centre at 398 / 844 = 47.1 %) and keeps the mockup's gaps inside it in px, so on a shorter phone the parts don't run into each other.
 - I set the `safe-area` element's insets to the safe rect, and every layer inside it fills it. A part of a screen that bleeds to the screen's edges, such as a veil, I put in a layer outside `safe-area`, before it in the document so it draws under the HUD.
-- Every touch target is at least 122 px (44 pt).
+- A layer that has to draw over the HUD, such as Settings with its veil, comes after `safe-area` and has a `safe-area` of its own inside it for its content.
+- Every touch target is at least 122 px (44 pt). The one exception is the Settings "RESET TO DEFAULTS" link: 107 px high, all the room between the toggle's row and the buttons.
 - A press up to 24 px outside a button still counts as a press on it, and not as a tap on the game (`--press-margin`).
 
 ## Motion
@@ -154,6 +160,8 @@ UI text and plates glow with a coloured shadow, no offset: 4 px blur for small e
 | --- | --- |
 | Screen fade in and out | 0.3 s |
 | Start hint finger pulse: grows to 112 % and back, each way | 0.6 s (`--duration-hint-pulse`, `--scale-hint-pulse`) |
+| Dial hint finger slides along its track, each way | 1.2 s (`--duration-hint-slide`) |
+| Settings toggle thumb moves to the picked mode | 0.15 s (`--duration-toggle`) |
 | End-screen Volume weight 0 → 1, on real time | 0.3 s (`ScreensConfig`) |
 | Hit flash on a robot | 0.08 s (`LevelConfig`) |
 | Hit-stop on a destroyed module | 40 ms (30–50) |

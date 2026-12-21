@@ -1,0 +1,238 @@
+/* The settings over the game: a veil over the whole screen, HUD included, and a panel centred in its own safe area.
+   Places inside the panel are px of a panel 1080 wide, measured on the 390 × 844 mockup from the panel's outer edge
+   less its 4 px border. A text's top is its baseline less the font's ascent (1.011 of its size). Every control's
+   element is its touch area: the sliders fill their 150 px rows, the cross and the toggle's halves are 122 px high. */
+.settings {
+    background-color: var(--color-veil);
+}
+
+.settings__panel {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 970px;
+    height: 1673px;
+    translate: -50% -50%;
+    background-color: var(--color-panel);
+    border-width: var(--stroke-m);
+    border-color: var(--color-card-border-player);
+    border-radius: var(--radius-l);
+}
+
+.settings__title {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 62.4px;
+    margin: 0;
+    padding: 0;
+    color: var(--color-text);
+    font-size: var(--text-settings-title);
+    letter-spacing: var(--tracking-settings-title);
+    -unity-font-definition: var(--font-extrabold);
+    -unity-text-align: middle-center;
+    text-shadow: 0 0 var(--glow-m) var(--color-text);
+    white-space: nowrap;
+}
+
+.settings__close {
+    position: absolute;
+    right: 1.5px;
+    top: 37.5px;
+    width: var(--hit-min);
+    height: var(--hit-min);
+}
+
+/* Rows 150 px apart; each slider's track runs through its row's middle. */
+.settings__rows {
+    position: absolute;
+    left: 57px;
+    right: 57px;
+    top: 204px;
+}
+
+.settings__row {
+    height: 150px;
+    flex-shrink: 0;
+}
+
+.settings__slider {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+}
+
+.settings__label {
+    position: absolute;
+    left: 0;
+    top: 0;
+    margin: 0;
+    padding: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--text-label);
+    letter-spacing: var(--tracking-label);
+    -unity-font-definition: var(--font-bold);
+    white-space: nowrap;
+}
+
+/* On the label's baseline. */
+.settings__value {
+    position: absolute;
+    right: 0;
+    top: -8.3px;
+    margin: 0;
+    padding: 0;
+    color: var(--color-text);
+    font-size: var(--text-settings-value);
+    letter-spacing: var(--tracking-settings-value);
+    -unity-font-definition: var(--font-extrabold);
+    -unity-text-align: upper-right;
+    white-space: nowrap;
+}
+
+/* The control mode: a 122 px row with the label, the toggle drawn in its middle and its two halves over it. */
+.settings__controls {
+    position: absolute;
+    left: 57px;
+    right: 57px;
+    top: 1256.5px;
+    height: 122px;
+}
+
+.settings__controls > .settings__label {
+    top: 38.2px;
+}
+
+.settings__toggle {
+    position: absolute;
+    right: 0;
+    top: 19.5px;
+    width: 499px;
+    height: 83px;
+    background-color: var(--color-toggle-track);
+    border-width: var(--stroke-s);
+    border-color: var(--color-toggle-border);
+    border-radius: 42px;
+}
+
+.settings__toggle-thumb {
+    position: absolute;
+    left: 2.5px;
+    top: 2.5px;
+    width: 244px;
+    height: 72px;
+    background-color: var(--color-player);
+    border-radius: 36px;
+    transition-property: translate;
+    transition-duration: var(--duration-toggle);
+    transition-timing-function: ease-in-out;
+}
+
+.settings__controls--dial > .settings__toggle > .settings__toggle-thumb {
+    translate: 244px 0;
+}
+
+.settings__toggle-options {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 499px;
+    flex-direction: row;
+}
+
+.settings__toggle-option {
+    flex-grow: 1;
+    flex-basis: 0;
+    justify-content: center;
+    align-items: center;
+}
+
+.settings__toggle-text {
+    margin: 0;
+    padding: 0;
+    color: var(--color-text);
+    font-size: var(--text-label);
+    letter-spacing: var(--tracking-label);
+    -unity-font-definition: var(--font-bold);
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+}
+
+/* The picked option's text sits on the thumb. */
+.settings__controls > .settings__toggle-options > .settings__toggle-option--point > .settings__toggle-text,
+.settings__controls--dial > .settings__toggle-options > .settings__toggle-option--dial > .settings__toggle-text {
+    color: var(--color-button-text);
+    -unity-font-definition: var(--font-extrabold);
+}
+
+.settings__controls--dial > .settings__toggle-options > .settings__toggle-option--point > .settings__toggle-text {
+    color: var(--color-text);
+    -unity-font-definition: var(--font-bold);
+}
+
+/* The link's touch area fills the room between the toggle's row and the buttons. */
+.settings__link {
+    position: absolute;
+    left: 57px;
+    top: 1378.5px;
+    height: 107.5px;
+}
+
+.settings__link-text {
+    margin: 34.6px 0 0 0;
+    padding: 0;
+    color: var(--color-link);
+    font-size: var(--text-link);
+    letter-spacing: var(--tracking-link);
+    -unity-font-definition: var(--font-semibold);
+    white-space: nowrap;
+}
+
+.settings__buttons {
+    position: absolute;
+    left: 57px;
+    right: 57px;
+    top: 1485.8px;
+    height: 127px;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.settings__button {
+    height: 127px;
+    justify-content: center;
+    align-items: center;
+    border-radius: var(--radius-pill);
+}
+
+.settings__button--secondary {
+    width: 388px;
+    border-width: var(--stroke-m);
+    border-color: var(--color-button-outline);
+}
+
+.settings__button--primary {
+    width: 416px;
+    background-color: var(--color-player);
+}
+
+.settings__button-text {
+    margin: 0;
+    padding: 0;
+    color: var(--color-text);
+    font-size: var(--text-button-secondary);
+    letter-spacing: var(--tracking-button-secondary);
+    -unity-font-definition: var(--font-bold);
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+}
+
+.settings__button--primary > .settings__button-text {
+    color: var(--color-button-text);
+    font-size: var(--text-button-small);
+    letter-spacing: var(--tracking-button-small);
+    -unity-font-definition: var(--font-extrabold);
+}

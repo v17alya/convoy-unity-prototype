@@ -19,11 +19,11 @@ namespace ConvoyPrototype.Game.Controls
 
         private readonly DragTracker _tracker = new DragTracker();
         private readonly MouseGate _mouseGate = new MouseGate(MouseQuietTime);
-        private readonly PressFilters _filters;
+        private readonly Predicate<Vector2> _ignoresPress;
 
         public PointerDrag(PressFilters filters)
         {
-            _filters = filters;
+            _ignoresPress = filters.Ignores;
             EnhancedTouchSupport.Enable();
         }
 
@@ -48,14 +48,14 @@ namespace ConvoyPrototype.Game.Controls
                     continue;
                 }
 
-                isPressed |= _tracker.Sample(touch.finger.index, touch.screenPosition) && !_filters.Ignores(touch.screenPosition);
+                isPressed |= _tracker.Sample(touch.finger.index, touch.screenPosition, _ignoresPress);
             }
 
             Mouse? mouse = Mouse.current;
             if (_mouseGate.Allows(isTouched, unscaledDeltaTime) && mouse != null && mouse.leftButton.isPressed)
             {
                 Vector2 position = mouse.position.ReadValue();
-                isPressed |= _tracker.Sample(MouseFingerId, position) && !_filters.Ignores(position);
+                isPressed |= _tracker.Sample(MouseFingerId, position, _ignoresPress);
             }
 
             _tracker.EndFrame();

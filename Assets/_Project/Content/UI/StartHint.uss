@@ -70,3 +70,55 @@
     border-color: var(--color-hint-finger-edge);
     border-radius: 50%;
 }
+
+/* The Dial variant: a finger sliding left and right on a dashed track near the bottom, in place of the pulsing
+   one. The control mode's modifier on the layer picks the variant. */
+.start-hint__dial {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+}
+
+.start-hint--dial > .start-hint__dial {
+    display: flex;
+}
+
+.start-hint--dial > .start-hint__finger {
+    display: none;
+}
+
+.start-hint__dial-track {
+    position: absolute;
+    left: 50%;
+    top: 90%;
+    width: 504px;
+    height: 40px;
+    translate: -50% -50%;
+}
+
+/* A disc whose border's middle lies on the mockup's radius 50, centred on the track by its margins, so translate is
+   left to the slide. */
+.start-hint__dial-finger {
+    position: absolute;
+    left: 50%;
+    top: 90%;
+    width: 105.5px;
+    height: 105.5px;
+    margin-left: -52.75px;
+    margin-top: -52.75px;
+    translate: -130px 0;
+    background-color: var(--color-hint-finger);
+    border-width: var(--stroke-l);
+    border-color: var(--color-hint-finger-edge);
+    border-radius: 50%;
+    transition-property: translate;
+    transition-duration: var(--duration-hint-slide);
+    transition-timing-function: ease-in-out;
+}
+
+.start-hint__dial-finger--slid {
+    translate: 130px 0;
+}

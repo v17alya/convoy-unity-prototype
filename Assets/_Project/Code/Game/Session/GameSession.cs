@@ -47,6 +47,17 @@ namespace ConvoyPrototype.Game.Session
             End(SessionState.Lost);
         }
 
+        // Every part of the run goes back to its start and the start hint shows again, from any state.
+        public void Restart()
+        {
+            for (int i = 0; i < _restartables.Length; i++)
+            {
+                _restartables[i].Restart();
+            }
+
+            SetState(SessionState.Ready);
+        }
+
         public void Dispose()
         {
             _input.Pressed -= OnInputPressed;
@@ -73,16 +84,6 @@ namespace ConvoyPrototype.Game.Session
 
             _endedFor = 0f;
             SetState(state);
-        }
-
-        private void Restart()
-        {
-            for (int i = 0; i < _restartables.Length; i++)
-            {
-                _restartables[i].Restart();
-            }
-
-            SetState(SessionState.Ready);
         }
 
         private void SetState(SessionState state)

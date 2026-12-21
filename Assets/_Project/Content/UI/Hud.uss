@@ -1,4 +1,4 @@
-/* The HUD over the game in every state: the modules plate with its counter, the run timer, and the gear's slot. The
+/* The HUD over the game in every state: the modules plate with its counter, the run timer, and the settings gear. The
    row sits --space-edge inside the safe area; sizes and places are for a panel 1080 wide, measured on the 390 × 844
    mockup. Offsets inside the plate count from the inside of its border. */
 .hud__row {
@@ -64,8 +64,24 @@
     -unity-font-definition: var(--font-bold);
 }
 
-.hud__gear-slot {
+/* The settings button takes presses on the full --hit-min square; the negative margins let that square reach 5.5 px
+   past the plate it shows, so the plate lines up with the row's edge and the timer stays centred between the plates. */
+.hud__gear {
     width: var(--hit-min);
     height: var(--hit-min);
+    margin-left: -5.5px;
+    margin-right: -5.5px;
     flex-shrink: 0;
+    justify-content: center;
+    align-items: center;
+}
+
+/* The plate it shows: as tall as the modules' plate, with the gear drawn at its centre. */
+.hud__gear-plate {
+    width: 111px;
+    height: 111px;
+    background-color: var(--color-plate);
+    border-width: var(--stroke-s);
+    border-color: var(--color-plate-border);
+    border-radius: var(--radius-s);
 }

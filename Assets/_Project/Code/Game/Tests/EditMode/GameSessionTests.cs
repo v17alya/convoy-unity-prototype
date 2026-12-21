@@ -117,6 +117,19 @@ namespace ConvoyPrototype.Game.Tests
             Assert.That(_session.State, Is.EqualTo(SessionState.Ready));
         }
 
+        [Test]
+        [Description("The settings' OK restarts a run being played, with no end and no guard before it.")]
+        public void ARestartDuringTheRunRestartsEveryPartOnceAndShowsTheStartHint()
+        {
+            _input.Press();
+
+            _session.Restart();
+
+            Assert.That(_first.Count, Is.EqualTo(1));
+            Assert.That(_second.Count, Is.EqualTo(1));
+            Assert.That(_session.State, Is.EqualTo(SessionState.Ready));
+        }
+
         private void Finish(End end)
         {
             if (end == End.Win)

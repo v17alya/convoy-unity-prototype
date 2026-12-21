@@ -13,7 +13,7 @@
     --color-dim: #4b5a78;
     --color-track: #1d2a48;
     --color-button-text: #04121a;
-    --color-veil: rgba(2, 4, 10, 0.62);
+    --color-veil: rgba(2, 4, 10, 0.67);
     --color-veil-end: rgba(2, 4, 10, 0.505);
     --color-toggle-track: #0f1b33;
     --color-impact-label: #ffb3b3;
@@ -36,6 +36,14 @@
     --color-card-border-danger: rgba(255, 77, 77, 0.35);
     --color-caption: rgba(169, 196, 230, 0.63);
     --color-title: #ffffff;
+    --color-hint-track: rgba(255, 255, 255, 0.063);
+    --color-hint-arrow: rgba(255, 255, 255, 0.33);
+    --color-hint-arrow-head: rgba(255, 255, 255, 0.46);
+    /* Over the Settings panel, not the background. */
+    --color-button-outline: rgba(255, 255, 255, 0.28);
+    --color-link: rgba(29, 233, 255, 0.72);
+    /* Over the toggle's track. */
+    --color-toggle-border: rgba(29, 233, 255, 0.28);
 
     --font-semibold: url("Fonts/ConvoyDisplay-SemiBold SDF.asset");
     --font-bold: url("Fonts/ConvoyDisplay-Bold SDF.asset");
@@ -97,11 +105,17 @@
     --stroke-s: 3px;
     --stroke-m: 4px;
     --stroke-l: 5.5px;
+    --stroke-track: 11px;
+    /* A slider knob: the diameter of its border's middle line. */
+    --size-knob: 50px;
     /* A dashed outline: dash, then gap. */
     --dash-s: 8px;
     --dash-gap-s: 6px;
+    --dash-m: 11px;
+    --dash-gap-m: 14px;
 
     /* A text's glow: the blur of a shadow without offset. */
+    --glow-m: 8px;
     --glow-l: 17px;
 
     --hit-min: 122px;
@@ -111,4 +125,7 @@
     /* One way of the start hint's pulse: grow, then shrink back in the same time. */
     --duration-hint-pulse: 0.6s;
     --scale-hint-pulse: 1.12 1.12;
+    /* One way of the dial hint's finger along its track. */
+    --duration-hint-slide: 1.2s;
+    --duration-toggle: 0.15s;
 }

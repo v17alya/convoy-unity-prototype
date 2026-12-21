@@ -4,8 +4,9 @@
     <Style src="project://database/Assets/_Project/Content/UI/Controls.uss" />
     <Style src="project://database/Assets/_Project/Content/UI/Hud.uss" />
     <Style src="project://database/Assets/_Project/Content/UI/EndScreen.uss" />
+    <Style src="project://database/Assets/_Project/Content/UI/Settings.uss" />
     <ui:VisualElement name="end-veil" class="screen end-veil" picking-mode="Ignore" />
-    <ui:VisualElement name="safe-area" class="layer" picking-mode="Ignore">
+    <ui:VisualElement name="safe-area" class="layer safe-area" picking-mode="Ignore">
         <ui:VisualElement name="hint" class="screen start-hint" picking-mode="Ignore">
             <ui:VisualElement name="hint-finger" class="start-hint__finger" picking-mode="Ignore" usage-hints="DynamicTransform">
                 <ui:VisualElement class="start-hint__ring start-hint__ring--outer" picking-mode="Ignore">
@@ -13,6 +14,10 @@
                         <ui:VisualElement class="start-hint__dot" picking-mode="Ignore" />
                     </ui:VisualElement>
                 </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="start-hint__dial" picking-mode="Ignore">
+                <ConvoyPrototype.UI.Controls.DialTrack class="start-hint__dial-track" picking-mode="Ignore" />
+                <ui:VisualElement name="hint-dial-finger" class="start-hint__dial-finger" picking-mode="Ignore" usage-hints="DynamicTransform" />
             </ui:VisualElement>
             <ui:VisualElement name="hint-pill" class="start-hint__pill" picking-mode="Ignore">
                 <ui:Label name="hint-text" text="TOUCH &amp; HOLD TO FIRE" class="start-hint__text" picking-mode="Ignore" />
@@ -27,7 +32,9 @@
                 <ui:VisualElement class="hud__timer-slot" picking-mode="Ignore">
                     <ConvoyPrototype.UI.Controls.DigitText name="hud-timer" text="0:00" class="hud__timer" picking-mode="Ignore" />
                 </ui:VisualElement>
-                <ui:VisualElement name="hud-gear-slot" class="hud__gear-slot" picking-mode="Ignore" />
+                <ui:VisualElement name="hud-gear" class="hud__gear screen__button">
+                    <ConvoyPrototype.UI.Controls.GearIcon class="hud__gear-plate" picking-mode="Ignore" />
+                </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="end" class="screen end-screen end-screen--win" picking-mode="Ignore">
@@ -56,6 +63,76 @@
                     <ui:Label name="end-button-text" text="PLAY AGAIN" class="end-screen__button-text" picking-mode="Ignore" />
                 </ui:VisualElement>
                 <ui:Label text="OR TAP ANYWHERE" class="end-screen__caption" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement name="settings" class="screen screen--modal settings">
+        <ui:VisualElement name="settings-area" class="layer safe-area" picking-mode="Ignore">
+            <ui:VisualElement name="settings-panel" class="settings__panel">
+                <ui:Label text="SETTINGS" class="settings__title" picking-mode="Ignore" />
+                <ConvoyPrototype.UI.Controls.CrossIcon name="settings-close" class="settings__close screen__button" />
+                <ui:VisualElement class="settings__rows" picking-mode="Ignore">
+                    <ui:VisualElement class="settings__row" picking-mode="Ignore">
+                        <ConvoyPrototype.UI.Controls.TuningSlider name="settings-robots" is-range="true" class="settings__slider screen__button" />
+                        <ui:Label text="ROBOTS" class="settings__label" picking-mode="Ignore" />
+                        <ui:Label name="settings-robots-value" text="6 – 8" class="settings__value" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="settings__row" picking-mode="Ignore">
+                        <ConvoyPrototype.UI.Controls.TuningSlider name="settings-explosives" class="settings__slider screen__button" />
+                        <ui:Label text="EXPLOSIVE" class="settings__label" picking-mode="Ignore" />
+                        <ui:Label name="settings-explosives-value" text="1" class="settings__value" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="settings__row" picking-mode="Ignore">
+                        <ConvoyPrototype.UI.Controls.TuningSlider name="settings-chain-speed" class="settings__slider screen__button" />
+                        <ui:Label text="CHAIN SPEED" class="settings__label" picking-mode="Ignore" />
+                        <ui:Label name="settings-chain-speed-value" text="1.0×" class="settings__value" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="settings__row" picking-mode="Ignore">
+                        <ConvoyPrototype.UI.Controls.TuningSlider name="settings-robot-hp" class="settings__slider screen__button" />
+                        <ui:Label text="ROBOT HP" class="settings__label" picking-mode="Ignore" />
+                        <ui:Label name="settings-robot-hp-value" text="1.0×" class="settings__value" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="settings__row" picking-mode="Ignore">
+                        <ConvoyPrototype.UI.Controls.TuningSlider name="settings-blast-damage" class="settings__slider screen__button" />
+                        <ui:Label text="BLAST DAMAGE" class="settings__label" picking-mode="Ignore" />
+                        <ui:Label name="settings-blast-damage-value" text="2" class="settings__value" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="settings__row" picking-mode="Ignore">
+                        <ConvoyPrototype.UI.Controls.TuningSlider name="settings-blast-reach" class="settings__slider screen__button" />
+                        <ui:Label text="BLAST REACH" class="settings__label" picking-mode="Ignore" />
+                        <ui:Label name="settings-blast-reach-value" text="±1" class="settings__value" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="settings__row" picking-mode="Ignore">
+                        <ConvoyPrototype.UI.Controls.TuningSlider name="settings-fire-rate" class="settings__slider screen__button" />
+                        <ui:Label text="FIRE RATE" class="settings__label" picking-mode="Ignore" />
+                        <ui:Label name="settings-fire-rate-value" text="8/s" class="settings__value" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="settings-controls" class="settings__controls" picking-mode="Ignore">
+                    <ui:Label text="CONTROLS" class="settings__label" picking-mode="Ignore" />
+                    <ui:VisualElement class="settings__toggle" picking-mode="Ignore">
+                        <ui:VisualElement class="settings__toggle-thumb" picking-mode="Ignore" usage-hints="DynamicTransform" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="settings__toggle-options" picking-mode="Ignore">
+                        <ui:VisualElement name="settings-mode-point" class="settings__toggle-option settings__toggle-option--point screen__button">
+                            <ui:Label text="POINT" class="settings__toggle-text" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="settings-mode-dial" class="settings__toggle-option settings__toggle-option--dial screen__button">
+                            <ui:Label text="DIAL" class="settings__toggle-text" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="settings-reset" class="settings__link screen__button">
+                    <ui:Label text="RESET TO DEFAULTS" class="settings__link-text" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement class="settings__buttons" picking-mode="Ignore">
+                    <ui:VisualElement name="settings-cancel" class="settings__button settings__button--secondary screen__button">
+                        <ui:Label text="CLOSE" class="settings__button-text" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="settings-ok" class="settings__button settings__button--primary screen__button">
+                        <ui:Label text="OK · RESTART" class="settings__button-text" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>

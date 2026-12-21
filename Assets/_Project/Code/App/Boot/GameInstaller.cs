@@ -7,6 +7,7 @@ using ConvoyPrototype.Game.Palette;
 using ConvoyPrototype.Game.Route;
 using ConvoyPrototype.Game.Run;
 using ConvoyPrototype.Game.Session;
+using ConvoyPrototype.Game.Settings;
 using ConvoyPrototype.Game.Turret;
 using ConvoyPrototype.Shared.Randomness;
 using ConvoyPrototype.Shared.Ticking;
@@ -83,6 +84,9 @@ namespace ConvoyPrototype.App.Boot
         [SerializeField]
         private EndBackdrop _endBackdrop = null!;
 
+        [SerializeField]
+        private TuningConfig _tuningConfig = null!;
+
         public void InstallBindings(ContainerBuilder containerBuilder)
         {
             Application.targetFrameRate = TargetFrameRate;
@@ -107,10 +111,15 @@ namespace ConvoyPrototype.App.Boot
             containerBuilder.RegisterValue(_screensConfig);
             containerBuilder.RegisterValue(_endBackdrop);
 
+            // Placeholder defaults until the gameplay configs give their own.
+            containerBuilder.RegisterValue(_tuningConfig, new[] { typeof(TuningConfig), typeof(ITuningDefaults) });
+
             // The ticker runs in registration order: input first, then the session that reads it.
             containerBuilder.RegisterType(typeof(PressFilters), new[] { typeof(PressFilters) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(PointerDrag), new[] { typeof(IDragInput), typeof(IUnscaledTickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(GameSession), new[] { typeof(GameSession), typeof(IUnscaledTickable) }, Lifetime.Singleton, Resolution.Eager);
+            containerBuilder.RegisterType(typeof(GamePause), new[] { typeof(GamePause) }, Lifetime.Singleton, Resolution.Lazy);
+            containerBuilder.RegisterType(typeof(RunTuning), new[] { typeof(RunTuning) }, Lifetime.Singleton, Resolution.Lazy);
 #if UNITY_ANDROID && !UNITY_EDITOR
             containerBuilder.RegisterType(typeof(AndroidHaptics), new[] { typeof(IHaptics) }, Lifetime.Singleton, Resolution.Lazy);
 #elif UNITY_WEBGL && !UNITY_EDITOR
@@ -142,6 +151,7 @@ namespace ConvoyPrototype.App.Boot
             containerBuilder.RegisterType(typeof(StartHintPresenter), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(HudPresenter), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(EndScreenPresenter), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
+            containerBuilder.RegisterType(typeof(SettingsPresenter), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(EndBackdropPresenter), new[] { typeof(EndBackdropPresenter) }, Lifetime.Singleton, Resolution.Eager);
         }
     }
