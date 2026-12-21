@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 843dc1e25795c4ec49232b5aa1fd2b88, type: 3}
+  m_Name: AudioConfig
+  m_EditorClassIdentifier: ConvoyPrototype.Game::ConvoyPrototype.Game.Audio.AudioConfig
+  _start: {fileID: 0}
+  _win: {fileID: 0}
+  _lose: {fileID: 0}
+  _music: {fileID: 0}
+  _musicVolume: 0.45
+  _sfxVolume: 0.8
+  _fadeTime: 0.3
