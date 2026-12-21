@@ -1,0 +1,141 @@
+using System.Collections.Generic;
+using ConvoyPrototype.Game.Convoy;
+using NUnit.Framework;
+using UnityEditor;
+using SessionState = ConvoyPrototype.Game.Session.SessionState;
+
+namespace ConvoyPrototype.Game.Tests
+{
+    // The fixture's chain has six light robots of 3 HP at places 0..5, the explosives at places 1, 2, ...
+    public sealed class ConvoyBlastTests
+    {
+        private ConvoyFixture _fixture = null!;
+        private ConvoyBlast _blast = null!;
+        private ConvoyRoster _roster = null!;
+
+        [TearDown]
+        public void TearDown()
+        {
+            _roster.Dispose();
+            _blast.Dispose();
+            _fixture.Dispose();
+        }
+
+        [TestCase(1)]
+        [TestCase(2)]
+        public void ADeadExplosiveHitsEveryModuleWithinReachAndNoOneBeyond(int reach)
+        {
+            Start(explosives: 1, explosiveHp: 3, reach: reach, damage: 1, chain: true);
+            IReadOnlyList<ConvoyModule> modules = _fixture.Convoy.Modules;
+
+            Kill(1);
+
+            for (int i = 0; i < modules.Count; i++)
+            {
+                if (i == 1)
+                {
+                    continue;
+                }
+
+                int expected = System.Math.Abs(i - 1) <= reach ? modules[i].Robot.Hp - 1 : modules[i].Robot.Hp;
+                Assert.That(modules[i].Hp, Is.EqualTo(expected), $"module {i}");
+            }
+        }
+
+        [Test]
+        public void AGapInsideTheReachUsesUpReachLikeAModule()
+        {
+            Start(explosives: 1, explosiveHp: 3, reach: 2, damage: 1, chain: true);
+            IReadOnlyList<ConvoyModule> modules = _fixture.Convoy.Modules;
+            Kill(2);
+
+            Kill(1);
+
+            Assert.That(modules[3].Hp, Is.EqualTo(modules[3].Robot.Hp - 1), "two places away, the gap between");
+            Assert.That(modules[4].Hp, Is.EqualTo(modules[4].Robot.Hp), "three places away: the gap doesn't extend the reach");
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void AnExplosiveDestroyedByABlastExplodesOnlyWithTheChainOn(bool chain)
+        {
+            Start(explosives: 2, explosiveHp: 3, reach: 1, damage: 3, chain: chain);
+            IReadOnlyList<ConvoyModule> modules = _fixture.Convoy.Modules;
+
+            Kill(1);
+
+            Assert.That(modules[2].IsAlive, Is.False, "the explosive neighbour is destroyed by the first blast");
+            Assert.That(modules[3].IsAlive, Is.EqualTo(!chain));
+        }
+
+        [Test]
+        public void TwoExplosivesSideBySideEachExplodeOnce()
+        {
+            Start(explosives: 2, explosiveHp: 1, reach: 1, damage: 1, chain: true);
+            IReadOnlyList<ConvoyModule> modules = _fixture.Convoy.Modules;
+
+            Kill(1);
+
+            Assert.That(modules[2].IsAlive, Is.False, "the second explosive is destroyed by the first");
+            Assert.That(modules[0].Hp, Is.EqualTo(modules[0].Robot.Hp - 1), "hit by the first blast only");
+            Assert.That(modules[3].Hp, Is.EqualTo(modules[3].Robot.Hp - 1), "hit by the second blast only");
+            Assert.That(modules[4].Hp, Is.EqualTo(modules[4].Robot.Hp));
+        }
+
+        [Test]
+        public void ModulesABlastDestroysCountAsDestroyedByExplosion()
+        {
+            Start(explosives: 1, explosiveHp: 3, reach: 1, damage: 3, chain: true);
+
+            Kill(1);
+
+            Assert.That(_roster.DestroyedByExplosion, Is.EqualTo(2), "both neighbours; the shot kill doesn't count");
+        }
+
+        [Test]
+        public void TheLastModulesDyingInABlastWinOnceAfterTheBlastHasResolved()
+        {
+            Start(explosives: 1, explosiveHp: 3, reach: 1, damage: 3, chain: true);
+            IReadOnlyList<ConvoyModule> modules = _fixture.Convoy.Modules;
+            int destroyed = 0;
+            var destroyedAtWins = new List<int>();
+            _fixture.Damage.Destroyed += (_, _) => destroyed++;
+            _fixture.Session.StateChanged += state =>
+            {
+                if (state == SessionState.Won)
+                {
+                    destroyedAtWins.Add(destroyed);
+                }
+            };
+            Kill(3);
+            Kill(4);
+            Kill(5);
+
+            Kill(1);
+
+            Assert.That(_fixture.Session.State, Is.EqualTo(SessionState.Won));
+            Assert.That(destroyedAtWins, Is.EqualTo(new[] { modules.Count }), "one win, after every destruction was raised");
+        }
+
+        // The blast subscribes before the test's listeners, as it is made before them in the game.
+        private void Start(int explosives, int explosiveHp, int reach, int damage, bool chain)
+        {
+            _fixture = new ConvoyFixture(explosives, explosiveHp);
+            var blast = new SerializedObject(_fixture.Blast);
+            blast.FindProperty("_reach").intValue = reach;
+            blast.FindProperty("_damage").intValue = damage;
+            blast.FindProperty("_chain").boolValue = chain;
+            blast.ApplyModifiedPropertiesWithoutUndo();
+            _blast = new ConvoyBlast(_fixture.Convoy, _fixture.Damage, _fixture.Blast);
+            _roster = new ConvoyRoster(_fixture.Convoy, _fixture.Damage);
+            _fixture.Input.Press();
+            Assert.That(_fixture.Convoy.Modules[1].Robot.IsExplosive, Is.True, "the fixture placed an explosive at 1");
+        }
+
+        private void Kill(int index)
+        {
+            ConvoyModule module = _fixture.Convoy.Modules[index];
+            _fixture.Damage.Hit(module, module.Hp, DamageCause.Shot);
+        }
+    }
+}

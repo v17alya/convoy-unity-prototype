@@ -5,9 +5,9 @@ using UnityEngine.Rendering;
 namespace ConvoyPrototype.Game.Convoy
 {
     // The root of a robot prefab. The root only moves; its Body child turns, and a hex corner of the body's shapes
-    // points along +X, the way the robot faces. The HP bar stays level above it. The Sorting Group keeps the shapes
-    // together, so two robots never interleave. The hit flash is shapes under the body whose renderers are switched
-    // on and off, so their meshes are never rebuilt.
+    // points along +X, the way the robot faces. The HP bar and an explosive's blast radius stay level. The Sorting
+    // Group keeps the shapes together, so two robots never interleave. The hit flash is shapes under the body whose
+    // renderers are switched on and off, so their meshes are never rebuilt.
     [DisallowMultipleComponent]
     [RequireComponent(typeof(SortingGroup))]
     [AddComponentMenu(GameMenus.Root + "Robot View")]
@@ -23,6 +23,10 @@ namespace ConvoyPrototype.Game.Convoy
         [SerializeField]
         [Tooltip("Renderers of the hit flash, off until a hit.")]
         private Renderer[] _flash = System.Array.Empty<Renderer>();
+
+        [SerializeField]
+        [Tooltip("The blast radius of an explosive robot; empty for the others.")]
+        private BlastRadiusView? _blastRadius;
 
         public void Place(Vector2 position, float angle)
         {
@@ -40,6 +44,15 @@ namespace ConvoyPrototype.Game.Convoy
             for (int i = 0; i < _flash.Length; i++)
             {
                 _flash[i].enabled = isOn;
+            }
+        }
+
+        // radius: world units. Robots without a blast radius ignore it.
+        public void ShowBlastRadius(float radius)
+        {
+            if (_blastRadius != null)
+            {
+                _blastRadius.Show(radius);
             }
         }
 

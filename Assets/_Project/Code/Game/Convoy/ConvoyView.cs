@@ -66,6 +66,11 @@ namespace ConvoyPrototype.Game.Convoy
             _shown[index].ShowHp(fraction, fillRole);
         }
 
+        public void ShowBlastRadius(int index, float radius)
+        {
+            _shown[index].ShowBlastRadius(radius);
+        }
+
         public void SetFlash(int index, bool isOn)
         {
             _shown[index].SetFlash(isOn);

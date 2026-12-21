@@ -20,5 +20,8 @@ namespace ConvoyPrototype.Game.Convoy
         void ShowHp(int index, float fraction, PaletteRole fillRole);
 
         void SetFlash(int index, bool isOn);
+
+        // Shows an explosive robot's blast radius, world units; it hides with the robot.
+        void ShowBlastRadius(int index, float radius);
     }
 }

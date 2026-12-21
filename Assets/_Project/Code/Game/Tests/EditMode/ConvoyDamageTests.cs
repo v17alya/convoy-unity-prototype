@@ -18,7 +18,7 @@ namespace ConvoyPrototype.Game.Tests
             _damaged = new List<ConvoyModule>();
             _destroyed = new List<ConvoyModule>();
             _fixture.Damage.Damaged += _damaged.Add;
-            _fixture.Damage.Destroyed += _destroyed.Add;
+            _fixture.Damage.Destroyed += (module, _) => _destroyed.Add(module);
         }
 
         [TearDown]

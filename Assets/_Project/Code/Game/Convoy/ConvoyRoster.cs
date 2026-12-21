@@ -5,6 +5,7 @@ using ConvoyPrototype.Game.Run;
 namespace ConvoyPrototype.Game.Convoy
 {
     // The convoy's modules as the screens read them. Changes on every destroyed module and on every new chain.
+    // Modules destroyed by a blast count as destroyed by explosion.
     public sealed class ConvoyRoster : IModuleRoster, IDisposable
     {
         private readonly ConvoyChain _convoy;
@@ -22,8 +23,7 @@ namespace ConvoyPrototype.Game.Convoy
 
         public int Total => _convoy.Modules.Count;
 
-        // No module explodes yet.
-        public int DestroyedByExplosion => 0;
+        public int DestroyedByExplosion { get; private set; }
 
         public bool IsExplosive(int index)
         {
@@ -43,12 +43,18 @@ namespace ConvoyPrototype.Game.Convoy
 
         private void OnConvoyRebuilt()
         {
+            DestroyedByExplosion = 0;
             Changed?.Invoke();
         }
 
         [SuppressMessage("Style", "IDE0060", Justification = "The signature of ConvoyDamage.Destroyed.")]
-        private void OnModuleDestroyed(ConvoyModule module)
+        private void OnModuleDestroyed(ConvoyModule module, DamageCause cause)
         {
+            if (cause == DamageCause.Blast)
+            {
+                DestroyedByExplosion++;
+            }
+
             Changed?.Invoke();
         }
     }

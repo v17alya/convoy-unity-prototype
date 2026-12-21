@@ -17,6 +17,8 @@ MonoBehaviour:
   _armoredShare: 0.4
   _light: {fileID: 11400000, guid: 146fc8becbd864aa3a5e141238b16eed, type: 2}
   _armored: {fileID: 11400000, guid: 7675463fc817c48d6abb7fe4ed76c717, type: 2}
+  _explosive: {fileID: 11400000, guid: bf40726aade3a405893ddc0364037450, type: 2}
+  _explosiveCount: 1
   _spacing: 0.403
   _speed: 0.365
   _headStart: 3.55

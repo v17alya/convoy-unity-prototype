@@ -45,5 +45,9 @@ namespace ConvoyPrototype.Game.Tests
         {
             Flashes[index] = isOn;
         }
+
+        public void ShowBlastRadius(int index, float radius)
+        {
+        }
     }
 }

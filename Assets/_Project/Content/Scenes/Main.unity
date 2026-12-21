@@ -1354,6 +1354,7 @@ MonoBehaviour:
   _fieldConfig: {fileID: 11400000, guid: 7f10b05caf618416f901728190e9ce6e, type: 2}
   _route: {fileID: 961515227}
   _levelConfig: {fileID: 11400000, guid: 12f8055ad9d3248188c06ef61391a31f, type: 2}
+  _blastConfig: {fileID: 11400000, guid: 1227519409c96417186c1463742a5e53, type: 2}
   _convoyView: {fileID: 266790835}
   _turretConfig: {fileID: 11400000, guid: 3d9141117232044c2aea31890b5621b6, type: 2}
   _aimConfig: {fileID: 11400000, guid: 098849a0ca5a74be3bf2da0ff9a39780, type: 2}

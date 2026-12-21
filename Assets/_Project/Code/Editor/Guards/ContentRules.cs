@@ -13,8 +13,8 @@ using UnityEngine.Rendering;
 namespace ConvoyPrototype.Editor.Guards
 {
     // Game data the Inspector can't stop from being wrong: the convoy's configs within their ranges and with their
-    // references set, the turret's values above 0, every robot view with its parts wired and its HP bar in the
-    // RobotHud band, and every neon shape with the palette and the material it draws with.
+    // references set (the blast's too), the turret's values above 0, every robot view with its parts wired and its
+    // HP bar and blast radius in their bands, and every neon shape with the palette and the material it draws with.
     public static class ContentRules
     {
         private const string MissingReference = "{fileID: 0}";
@@ -46,6 +46,30 @@ namespace ConvoyPrototype.Editor.Guards
                 if (level.Light == null || level.Armored == null)
                 {
                     found.Add($"{path}: the light and the armored robot must be set");
+                }
+
+                if (level.ExplosiveCount > 0 && (level.Explosive == null || !level.Explosive.IsExplosive))
+                {
+                    found.Add($"{path}: the explosive robot must be set and explosive");
+                }
+
+                if (level.ExplosiveCount < 0 || level.ExplosiveCount > level.MinRobots - 1)
+                {
+                    found.Add($"{path}: {level.ExplosiveCount} explosives, wanted 0..{level.MinRobots - 1} (behind the head of the shortest convoy)");
+                }
+            }
+
+            var blasts = Load<BlastConfig>().ToList();
+            if (blasts.Count == 0)
+            {
+                found.Add("no BlastConfig asset");
+            }
+
+            foreach (BlastConfig blast in blasts)
+            {
+                if (blast.Damage < 1 || blast.Reach < 1 || blast.RadiusMargin < 0f)
+                {
+                    found.Add($"{AssetDatabase.GetAssetPath(blast)}: damage and reach must be at least 1 and the radius margin not below 0");
                 }
             }
 
@@ -106,6 +130,15 @@ namespace ConvoyPrototype.Editor.Guards
                         }
                     }
 
+                    if (serialized.FindProperty("_blastRadius").objectReferenceValue is BlastRadiusView radius)
+                    {
+                        found.AddRange(MissingReferences(path, radius.name, new SerializedObject(radius), "_palette", "_material", "_fill", "_ring"));
+                        if (radius.GetComponent<SortingGroup>().sortingOrder != SortingBands.BlastRadius)
+                        {
+                            found.Add($"{path}: {radius.name} must sort in the BlastRadius band ({SortingBands.BlastRadius})");
+                        }
+                    }
+
                     if (serialized.FindProperty("_hpBar").objectReferenceValue is not HpBarView bar)
                     {
                         continue;
@@ -116,6 +149,14 @@ namespace ConvoyPrototype.Editor.Guards
                     {
                         found.Add($"{path}: {bar.name} must sort in the RobotHud band ({SortingBands.RobotHud})");
                     }
+                }
+            }
+
+            foreach (RobotConfig robot in Load<RobotConfig>())
+            {
+                if (robot.IsExplosive && robot.ViewPrefab != null && new SerializedObject(robot.ViewPrefab).FindProperty("_blastRadius").objectReferenceValue == null)
+                {
+                    found.Add($"{AssetDatabase.GetAssetPath(robot)}: an explosive robot's view must show its blast radius");
                 }
             }
 

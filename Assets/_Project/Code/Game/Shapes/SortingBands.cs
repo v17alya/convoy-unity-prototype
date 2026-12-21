@@ -10,6 +10,7 @@ namespace ConvoyPrototype.Game.Shapes
         public const int Reactor = -40;
         public const int AimLine = -30;
         public const int Bullets = -20;
+        public const int BlastRadius = -10;
         public const int Robots = 0;
         public const int RobotHud = 10;
         public const int Turret = 20;

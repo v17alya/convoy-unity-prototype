@@ -64,6 +64,9 @@ namespace ConvoyPrototype.App.Boot
         private LevelConfig _levelConfig = null!;
 
         [SerializeField]
+        private BlastConfig _blastConfig = null!;
+
+        [SerializeField]
         private ConvoyView _convoyView = null!;
 
         [SerializeField]
@@ -104,6 +107,7 @@ namespace ConvoyPrototype.App.Boot
             containerBuilder.RegisterValue(_fieldConfig);
             containerBuilder.RegisterValue(_route, new[] { typeof(IRoute) });
             containerBuilder.RegisterValue(_levelConfig);
+            containerBuilder.RegisterValue(_blastConfig);
             containerBuilder.RegisterValue(_convoyView, new[] { typeof(IConvoyView) });
             containerBuilder.RegisterValue(_turretConfig);
             containerBuilder.RegisterValue(_aimConfig);
@@ -141,6 +145,9 @@ namespace ConvoyPrototype.App.Boot
             containerBuilder.RegisterType(typeof(ConvoyChain), new[] { typeof(ConvoyChain), typeof(ITickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(ConvoyDamage), new[] { typeof(ConvoyDamage) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(ConvoyRoster), new[] { typeof(IModuleRoster) }, Lifetime.Singleton, Resolution.Lazy);
+
+            // Nothing asks for the blast; it only listens to the damage, so it is made up front.
+            containerBuilder.RegisterType(typeof(ConvoyBlast), new[] { typeof(ConvoyBlast) }, Lifetime.Singleton, Resolution.Eager);
 
             // Bullets in flight move before the turret fires, so a new shot moves only for its age in this frame.
             containerBuilder.RegisterType(typeof(Bullets), new[] { typeof(Bullets), typeof(IBulletSink), typeof(IShotStats), typeof(ITickable) }, Lifetime.Singleton, Resolution.Lazy);

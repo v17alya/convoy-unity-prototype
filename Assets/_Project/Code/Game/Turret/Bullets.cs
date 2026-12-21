@@ -123,7 +123,7 @@ namespace ConvoyPrototype.Game.Turret
             if (target != null)
             {
                 Hits++;
-                _damage.Hit(target, _config.Damage);
+                _damage.Hit(target, _config.Damage, DamageCause.Shot);
                 return false;
             }
 

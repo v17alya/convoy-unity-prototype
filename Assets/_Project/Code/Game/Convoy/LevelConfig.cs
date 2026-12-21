@@ -2,8 +2,8 @@ using UnityEngine;
 
 namespace ConvoyPrototype.Game.Convoy
 {
-    // The convoy of a run: how many robots, which kinds, how far apart, how fast, how far along the route the
-    // head starts, and how long a hit robot flashes.
+    // The convoy of a run: how many robots, which kinds and how many explosives, how far apart, how fast, how far
+    // along the route the head starts, and how long a hit robot flashes.
     [CreateAssetMenu(menuName = GameMenus.Root + "Level Config", fileName = nameof(LevelConfig))]
     public sealed class LevelConfig : ScriptableObject
     {
@@ -27,6 +27,14 @@ namespace ConvoyPrototype.Game.Convoy
 
         [SerializeField]
         private RobotConfig _armored = null!;
+
+        [SerializeField]
+        private RobotConfig _explosive = null!;
+
+        [SerializeField]
+        [Min(0)]
+        [Tooltip("Explosive modules in a convoy, never the head; a short convoy gets at most one fewer than its robots.")]
+        private int _explosiveCount = 1;
 
         [SerializeField]
         [Min(0.01f)]
@@ -61,6 +69,10 @@ namespace ConvoyPrototype.Game.Convoy
         public RobotConfig Light => _light;
 
         public RobotConfig Armored => _armored;
+
+        public RobotConfig Explosive => _explosive;
+
+        public int ExplosiveCount => _explosiveCount;
 
         public float Spacing => _spacing;
 
