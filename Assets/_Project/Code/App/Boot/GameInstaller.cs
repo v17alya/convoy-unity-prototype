@@ -70,6 +70,9 @@ namespace ConvoyPrototype.App.Boot
         private TurretConfig _turretConfig = null!;
 
         [SerializeField]
+        private AimConfig _aimConfig = null!;
+
+        [SerializeField]
         private TurretView _turretView = null!;
 
         [SerializeField]
@@ -103,6 +106,7 @@ namespace ConvoyPrototype.App.Boot
             containerBuilder.RegisterValue(_levelConfig);
             containerBuilder.RegisterValue(_convoyView, new[] { typeof(IConvoyView) });
             containerBuilder.RegisterValue(_turretConfig);
+            containerBuilder.RegisterValue(_aimConfig);
             containerBuilder.RegisterValue(_turretView, new[] { typeof(ITurretView) });
             containerBuilder.RegisterValue(_aimLineView, new[] { typeof(IAimLineView) });
             containerBuilder.RegisterValue(_bulletsView, new[] { typeof(IBulletsView) });

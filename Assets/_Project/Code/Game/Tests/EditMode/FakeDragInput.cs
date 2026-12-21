@@ -10,7 +10,7 @@ namespace ConvoyPrototype.Game.Tests
 
         public bool IsHeld { get; set; }
 
-        public Vector2 Delta => Vector2.zero;
+        public Vector2 Delta { get; set; }
 
         public Vector2 Position { get; set; }
 

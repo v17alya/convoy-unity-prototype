@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using ConvoyPrototype.Game.Convoy;
 using ConvoyPrototype.Game.Field;
+using ConvoyPrototype.Game.Settings;
 using ConvoyPrototype.Game.Turret;
 using NUnit.Framework;
 using UnityEditor;
@@ -108,7 +109,9 @@ namespace ConvoyPrototype.Game.Tests
         public void ShotsOfOneLongFrameFlyOneIntervalApart()
         {
             // The turret below the chain's left end, aiming straight up, clear of every robot.
-            var turret = new TurretGun(_fixture.Session, _fixture.Input, new FixedFieldSpace(), _config, _bullets);
+            AimConfig aim = ScriptableObject.CreateInstance<AimConfig>();
+            TuningConfig tuning = ScriptableObject.CreateInstance<TuningConfig>();
+            var turret = new TurretGun(_fixture.Session, _fixture.Input, new FixedFieldSpace(), _config, aim, new RunTuning(tuning), _bullets);
             _fixture.Input.IsHeld = true;
             _fixture.Input.Position = new Vector2(0f, 5f);
 
@@ -118,6 +121,8 @@ namespace ConvoyPrototype.Game.Tests
             _bullets.Tick(0.45f);
             turret.Tick(0.45f);
             turret.Dispose();
+            Object.DestroyImmediate(tuning);
+            Object.DestroyImmediate(aim);
 
             Assert.That(_bullets.Count, Is.EqualTo(3));
             var heights = new List<float>();

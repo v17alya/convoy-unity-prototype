@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using ConvoyPrototype.Game.Field;
 using ConvoyPrototype.Game.Session;
+using ConvoyPrototype.Game.Settings;
 using ConvoyPrototype.Game.Turret;
 using NUnit.Framework;
 using UnityEditor;
@@ -17,11 +18,15 @@ namespace ConvoyPrototype.Game.Tests
         private const float TurnSpeed = 90f;
         private const float FireRate = 6f;
         private const float BarrelLength = 0.5f;
+        private const float DegreesPerScreenHeight = 100f;
 
         private static readonly Vector2 s_turretPosition = new Vector2(1f, -2f);
 
         private SessionConfig _sessionConfig = null!;
         private TurretConfig _config = null!;
+        private AimConfig _aimConfig = null!;
+        private TuningConfig _tuningConfig = null!;
+        private RunTuning _tuning = null!;
         private FakeDragInput _input = null!;
         private RecordingSink _sink = null!;
         private GameSession _session = null!;
@@ -46,10 +51,17 @@ namespace ConvoyPrototype.Game.Tests
             config.FindProperty("_barrelLength").floatValue = BarrelLength;
             config.ApplyModifiedPropertiesWithoutUndo();
 
+            _aimConfig = ScriptableObject.CreateInstance<AimConfig>();
+            var aimConfig = new SerializedObject(_aimConfig);
+            aimConfig.FindProperty("_degreesPerScreenHeight").floatValue = DegreesPerScreenHeight;
+            aimConfig.ApplyModifiedPropertiesWithoutUndo();
+            _tuningConfig = ScriptableObject.CreateInstance<TuningConfig>();
+            _tuning = new RunTuning(_tuningConfig);
+
             _input = new FakeDragInput();
             _sink = new RecordingSink();
             _session = new GameSession(_input, _sessionConfig, Array.Empty<IRestartable>());
-            _turret = new TurretGun(_session, _input, new IdentityFieldSpace(), _config, _sink);
+            _turret = new TurretGun(_session, _input, new IdentityFieldSpace(), _config, _aimConfig, _tuning, _sink);
             _sink.Turret = _turret;
         }
 
@@ -58,6 +70,8 @@ namespace ConvoyPrototype.Game.Tests
         {
             _turret.Dispose();
             _session.Dispose();
+            Object.DestroyImmediate(_tuningConfig);
+            Object.DestroyImmediate(_aimConfig);
             Object.DestroyImmediate(_config);
             Object.DestroyImmediate(_sessionConfig);
         }
@@ -165,10 +179,48 @@ namespace ConvoyPrototype.Game.Tests
             Assert.That(_sink.Shots.Count, Is.EqualTo(1), "the cooldown of the last run is gone");
         }
 
+        [Test]
+        public void InDialModeTheBarrelFollowsTheDragNotTheFinger()
+        {
+            ApplyDialMode();
+            StartHolding(s_turretPosition + (Vector2.right * 5f));
+
+            _turret.Tick(0.5f);
+            Assert.That(_turret.Angle, Is.EqualTo(90f), "a finger held still far right turned the barrel");
+            Assert.That(_sink.Shots, Is.Not.Empty, "the hold doesn't fire");
+
+            // A tenth of a screen height right turns 10 degrees at once, more than the turn speed allows in the frame.
+            _input.Delta = new Vector2(0.1f, 0f);
+            _turret.Tick(0.01f);
+            Assert.That(_turret.Angle, Is.EqualTo(80f).Within(1e-3f), "the drag right didn't turn the barrel clockwise");
+        }
+
+        [Test]
+        public void InDialModeTheAimRunsAlongTheBarrelPastTheTipAndTheField()
+        {
+            ApplyDialMode();
+            StartHolding(s_turretPosition + Vector2.right);
+            _input.Delta = new Vector2(-0.5f, 0f);
+
+            _turret.Tick(0.01f);
+
+            Vector2 toTarget = _turret.AimTarget - s_turretPosition;
+            Assert.That(_turret.Angle, Is.EqualTo(140f).Within(1e-3f), "the drag left didn't turn the barrel");
+            Assert.That(Vector2.Distance(toTarget.normalized, Direction(_turret.Angle)), Is.LessThan(Tolerance), "the aim isn't along the barrel");
+            Assert.That(toTarget.magnitude, Is.GreaterThan(BarrelLength), "the aim ends before the tip");
+            Assert.That(new IdentityFieldSpace().VisibleRect.Contains(_turret.AimTarget), Is.False, "the aim ends inside the field");
+        }
+
         private static Vector2 Direction(float degrees)
         {
             float radians = degrees * Mathf.Deg2Rad;
             return new Vector2(Mathf.Cos(radians), Mathf.Sin(radians));
+        }
+
+        private void ApplyDialMode()
+        {
+            _tuning.Pending.Mode = ControlMode.Dial;
+            _tuning.Apply();
         }
 
         private void StartHolding(Vector2 finger)

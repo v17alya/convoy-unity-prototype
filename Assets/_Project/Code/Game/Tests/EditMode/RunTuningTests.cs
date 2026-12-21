@@ -72,6 +72,19 @@ namespace ConvoyPrototype.Game.Tests
             Assert.That(_changes, Is.Zero, "Changed");
         }
 
+        private static void AssertSame(TuningValues actual, TuningValues expected, string which)
+        {
+            Assert.That(actual.Mode, Is.EqualTo(expected.Mode), which + " mode");
+            Assert.That(actual.RobotsMin, Is.EqualTo(expected.RobotsMin), which + " robots min");
+            Assert.That(actual.RobotsMax, Is.EqualTo(expected.RobotsMax), which + " robots max");
+            Assert.That(actual.Explosives, Is.EqualTo(expected.Explosives), which + " explosives");
+            Assert.That(actual.ChainSpeed, Is.EqualTo(expected.ChainSpeed), which + " chain speed");
+            Assert.That(actual.RobotHp, Is.EqualTo(expected.RobotHp), which + " robot HP");
+            Assert.That(actual.BlastDamage, Is.EqualTo(expected.BlastDamage), which + " blast damage");
+            Assert.That(actual.BlastReach, Is.EqualTo(expected.BlastReach), which + " blast reach");
+            Assert.That(actual.FireRate, Is.EqualTo(expected.FireRate), which + " fire rate");
+        }
+
         // Every value other than the defaults'.
         private TuningValues Edited()
         {
@@ -103,19 +116,6 @@ namespace ConvoyPrototype.Game.Tests
                 BlastReach = _tuning.BlastReach,
                 FireRate = _tuning.FireRate,
             };
-        }
-
-        private static void AssertSame(TuningValues actual, TuningValues expected, string which)
-        {
-            Assert.That(actual.Mode, Is.EqualTo(expected.Mode), which + " mode");
-            Assert.That(actual.RobotsMin, Is.EqualTo(expected.RobotsMin), which + " robots min");
-            Assert.That(actual.RobotsMax, Is.EqualTo(expected.RobotsMax), which + " robots max");
-            Assert.That(actual.Explosives, Is.EqualTo(expected.Explosives), which + " explosives");
-            Assert.That(actual.ChainSpeed, Is.EqualTo(expected.ChainSpeed), which + " chain speed");
-            Assert.That(actual.RobotHp, Is.EqualTo(expected.RobotHp), which + " robot HP");
-            Assert.That(actual.BlastDamage, Is.EqualTo(expected.BlastDamage), which + " blast damage");
-            Assert.That(actual.BlastReach, Is.EqualTo(expected.BlastReach), which + " blast reach");
-            Assert.That(actual.FireRate, Is.EqualTo(expected.FireRate), which + " fire rate");
         }
     }
 }

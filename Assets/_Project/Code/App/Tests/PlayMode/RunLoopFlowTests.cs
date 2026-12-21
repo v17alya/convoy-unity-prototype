@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using ConvoyPrototype.Game.Run;
 using ConvoyPrototype.Game.Session;
+using ConvoyPrototype.Game.Turret;
 using ConvoyPrototype.UI.Controls;
 using ConvoyPrototype.UI.Screens;
 using NUnit.Framework;
@@ -40,6 +41,11 @@ namespace ConvoyPrototype.App.Tests
         // Real seconds a layer's fade-out may take before the test fails: a few times the style sheet's fade.
         private const float FadeBound = 3f;
 
+        // Where the Dial step's press starts and its drag right ends, as fractions of the screen's width: both left of
+        // the turret, which stands at the middle.
+        private const float DialPressFraction = 0.1f;
+        private const float DialDragEndFraction = 0.3f;
+
         private static readonly string s_startTime = HudText.Timer(0f);
 
         private Mouse _mouse;
@@ -57,6 +63,7 @@ namespace ConvoyPrototype.App.Tests
         private VisualElement _panel;
         private VisualElement _cancel;
         private VisualElement _ok;
+        private VisualElement _dial;
 
         [UnityTest]
         [Description("Ready -> press -> Playing -> loss -> press after the restart guard -> Ready. In Ready the start "
@@ -75,6 +82,8 @@ namespace ConvoyPrototype.App.Tests
             + "with the timer counted on, OK · RESTART lands in Ready with game time back, the timer at the start time "
             + "and the hint shown; after a loss, past the restart guard, the gear's press doesn't restart and OK · "
             + "RESTART lands in Ready with the end screen hidden, both backdrops off and the timer at the start time. "
+            + "Last, with DIAL applied through the settings, a press left of the turret and a drag right that stays left "
+            + "of it turn the barrel clockwise, which Point mode wouldn't. "
             + "Every press is the test mouse's, through the game's input; a button's click is also sent to the panel "
             + "as pointer events, so it lands with the Editor in the background.")]
         public IEnumerator TheRunLoopGoesFromTheStartHintToTheEndAndBack()
@@ -204,6 +213,26 @@ namespace ConvoyPrototype.App.Tests
             Assert.That(_backdrop.Weight(EndKind.Win), Is.Zero);
             yield return null;
             Assert.That(_timer.Text, Is.EqualTo(s_startTime), "The timer doesn't start again from zero after OK · RESTART.");
+
+            // With DIAL applied, the finger's place doesn't aim: a press on the left and a short drag right, still left
+            // of the turret, turn the barrel clockwise, where Point would turn it toward the finger, counter-clockwise.
+            yield return WaitUntilSettingsGone();
+            yield return TapOnButton(_gear);
+            yield return WaitUntil(() => !_settings.ClassListContains(HiddenClass));
+            yield return TapOnButton(_dial);
+            yield return TapOnButton(_ok);
+            Assert.That(_session.State, Is.EqualTo(SessionState.Ready), "OK · RESTART didn't restart the run.");
+            yield return WaitUntilSettingsGone();
+            TurretGun turret = SceneManager.GetActiveScene().GetSceneContainer().Resolve<TurretGun>();
+            Set(_mouse.position, new Vector2(Screen.width * DialPressFraction, Screen.height * 0.5f));
+            Press(_mouse.leftButton);
+            yield return null;
+            Assert.That(_session.State, Is.EqualTo(SessionState.Playing), "The press didn't start the run.");
+            Set(_mouse.position, new Vector2(Screen.width * DialDragEndFraction, Screen.height * 0.5f));
+            yield return null;
+            Assert.That(turret.Angle, Is.LessThan(90f), "The drag right didn't turn the barrel clockwise in Dial mode.");
+            Release(_mouse.leftButton);
+            yield return null;
         }
 
         [UnityTearDown]
@@ -236,6 +265,32 @@ namespace ConvoyPrototype.App.Tests
             }
         }
 
+        private static Vector2 ScreenPoint(VisualElement element)
+        {
+            Rect root = element.panel.visualTree.worldBound;
+            Vector2 centre = element.worldBound.center;
+            return new Vector2(
+                (centre.x - root.x) / root.width * Screen.width,
+                (1f - ((centre.y - root.y) / root.height)) * Screen.height);
+        }
+
+        // The panel's own input reads no device while the Editor is in the background, so the click goes to the panel
+        // as pointer events. The test mouse presses the same point meanwhile, through the game's input, which must not
+        // take it; with the Editor in front the panel may click again on the mouse's lift, which the screens ignore.
+        private static void Click(VisualElement element)
+        {
+            Vector2 point = element.worldBound.center;
+            using (var down = PointerDownEvent.GetPooled(new Event { type = EventType.MouseDown, mousePosition = point }))
+            {
+                element.panel.visualTree.SendEvent(down);
+            }
+
+            using (var up = PointerUpEvent.GetPooled(new Event { type = EventType.MouseUp, mousePosition = point }))
+            {
+                element.panel.visualTree.SendEvent(up);
+            }
+        }
+
         private IEnumerator Boot()
         {
             _mouse = InputSystem.AddDevice<Mouse>();
@@ -258,6 +313,7 @@ namespace ConvoyPrototype.App.Tests
             _panel = _settings.Q(SettingsPanelName);
             _cancel = _settings.Q(SettingsView.CancelName);
             _ok = _settings.Q(SettingsView.OkName);
+            _dial = _settings.Q(SettingsView.DialName);
         }
 
         private float RestartGuard()
@@ -280,32 +336,6 @@ namespace ConvoyPrototype.App.Tests
         private IEnumerator PressAndRelease()
         {
             return TapAt(new Vector2(Screen.width * 0.5f, Screen.height * 0.5f));
-        }
-
-        private static Vector2 ScreenPoint(VisualElement element)
-        {
-            Rect root = element.panel.visualTree.worldBound;
-            Vector2 centre = element.worldBound.center;
-            return new Vector2(
-                (centre.x - root.x) / root.width * Screen.width,
-                (1f - ((centre.y - root.y) / root.height)) * Screen.height);
-        }
-
-        // The panel's own input reads no device while the Editor is in the background, so the click goes to the panel
-        // as pointer events. The test mouse presses the same point meanwhile, through the game's input, which must not
-        // take it; with the Editor in front the panel may click again on the mouse's lift, which the screens ignore.
-        private static void Click(VisualElement element)
-        {
-            Vector2 point = element.worldBound.center;
-            using (PointerDownEvent down = PointerDownEvent.GetPooled(new Event { type = EventType.MouseDown, mousePosition = point }))
-            {
-                element.panel.visualTree.SendEvent(down);
-            }
-
-            using (PointerUpEvent up = PointerUpEvent.GetPooled(new Event { type = EventType.MouseUp, mousePosition = point }))
-            {
-                element.panel.visualTree.SendEvent(up);
-            }
         }
 
         // A bound on real time: the fade runs on it, and frames in the Editor come faster than a fade's length.

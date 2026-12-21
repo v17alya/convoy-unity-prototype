@@ -13,6 +13,7 @@ The look of Stop the Convoy: neon shapes on a dark grid. I drew the mockups in a
 | Robot kinds: HP, hit radius, view prefab | `Assets/_Project/Content/Configs/Robots/{Light,Armored}.asset` (`RobotConfig`) | `ConvoyComposer`, `ConvoyView` |
 | Robot shapes, HP bar, hit flash | `Assets/_Project/Content/Prefabs/Robots/{RobotLight,RobotArmored}.prefab` | `ConvoyView` |
 | Turret place, turn speed, barrel length, fire rate, bullet speed, hit radius and damage | `Assets/_Project/Content/Configs/Turret/TurretConfig.asset` (`TurretConfig`) | `TurretGun`, `Bullets`, `TurretPresenter` |
+| Dial mode sensitivity: degrees per screen height of a horizontal drag | `Assets/_Project/Content/Configs/Turret/AimConfig.asset` (`AimConfig`) | `DialAim` |
 | Turret and bullet shapes | `Assets/_Project/Content/Prefabs/{Turret,Bullet}.prefab` | `TurretView`, `BulletsView` |
 | Aim line stroke and dashes | `Dynamic/AimLine` in `Main.unity` (`AimLineView`) | `TurretPresenter` |
 | World shapes' shader and material | `Assets/_Project/Content/Art/Shaders/Shape.shader`, `Assets/_Project/Content/Art/Materials/Shape.mat` | `NeonShape`, `GridView` |
