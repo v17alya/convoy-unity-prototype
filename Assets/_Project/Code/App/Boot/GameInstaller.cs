@@ -68,6 +68,7 @@ namespace ConvoyPrototype.App.Boot
 #endif
             containerBuilder.RegisterType(typeof(HapticsPresenter), new[] { typeof(HapticsPresenter) }, Lifetime.Singleton, Resolution.Eager);
             containerBuilder.RegisterType(typeof(AudioPresenter), new[] { typeof(ITickable) }, Lifetime.Singleton, Resolution.Lazy);
+            containerBuilder.RegisterType(typeof(LaunchSplashRelease), new[] { typeof(ITickable) }, Lifetime.Singleton, Resolution.Lazy);
 
             // Screens read the game after it has ticked.
             containerBuilder.RegisterType(typeof(ScreenRouter), new[] { typeof(ScreenRouter), typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);

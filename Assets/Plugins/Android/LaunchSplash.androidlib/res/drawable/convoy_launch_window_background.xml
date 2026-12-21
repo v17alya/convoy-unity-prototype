@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The launch screen of Android 8-11, which have no system splash: the game's background with the icon centred at its
+     launch size. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+  <item>
+    <color android:color="@color/convoy_launch_background" />
+  </item>
+  <item
+      android:width="@dimen/convoy_launch_icon_size"
+      android:height="@dimen/convoy_launch_icon_size"
+      android:gravity="center">
+    <bitmap
+        android:gravity="fill"
+        android:src="@drawable/convoy_launch_splash_art" />
+  </item>
+</layer-list>
