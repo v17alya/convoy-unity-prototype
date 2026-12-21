@@ -2,8 +2,8 @@ using UnityEngine;
 
 namespace ConvoyPrototype.Game.Convoy
 {
-    // The convoy of a run: how many robots, which kinds, how far apart, how fast, and how far along the route the
-    // head starts.
+    // The convoy of a run: how many robots, which kinds, how far apart, how fast, how far along the route the
+    // head starts, and how long a hit robot flashes.
     [CreateAssetMenu(menuName = GameMenus.Root + "Level Config", fileName = nameof(LevelConfig))]
     public sealed class LevelConfig : ScriptableObject
     {
@@ -42,6 +42,11 @@ namespace ConvoyPrototype.Game.Convoy
         [Tooltip("Distance along the route where the head starts, world units; the rest of the chain trails behind it.")]
         private float _headStart = 3.55f;
 
+        [SerializeField]
+        [Min(0.01f)]
+        [Tooltip("Seconds a hit robot flashes white.")]
+        private float _hitFlashTime = 0.08f;
+
 #if UNITY_EDITOR
         // Raised when the asset is edited, so the chain waiting for the first press is rolled again with the new values.
         public event System.Action? Changed;
@@ -62,6 +67,8 @@ namespace ConvoyPrototype.Game.Convoy
         public float Speed => _speed;
 
         public float HeadStart => _headStart;
+
+        public float HitFlashTime => _hitFlashTime;
 
         private void OnValidate()
         {

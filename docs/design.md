@@ -9,9 +9,12 @@ The look of Stop the Convoy: neon shapes on a dark grid. I drew the mockups in a
 | World colours (HDR where they glow) | `Assets/_Project/Content/Configs/Palette/PaletteConfig.asset` (`PaletteConfig`) | world views |
 | Design frame size, grid step, line width and extent, route samples | `Assets/_Project/Content/Configs/Field/FieldConfig.asset` (`FieldConfig`) | `CameraFit`, `GridView`, `RouteView` |
 | Route shape, stroke widths and alphas | `Field/Route` in `Assets/_Project/Content/Scenes/Main.unity` (`SplineContainer`, `RouteView`) | the route's logic and drawing |
-| Convoy size, armored share, spacing, speed, head start | `Assets/_Project/Content/Configs/Level/LevelConfig.asset` (`LevelConfig`) | `ConvoyComposer`, `ConvoyChain` |
+| Convoy size, armored share, spacing, speed, head start, hit flash time | `Assets/_Project/Content/Configs/Level/LevelConfig.asset` (`LevelConfig`) | `ConvoyComposer`, `ConvoyChain`, `ConvoyPresenter` |
 | Robot kinds: HP, hit radius, view prefab | `Assets/_Project/Content/Configs/Robots/{Light,Armored}.asset` (`RobotConfig`) | `ConvoyComposer`, `ConvoyView` |
-| Robot shapes | `Assets/_Project/Content/Prefabs/Robots/{RobotLight,RobotArmored}.prefab` | `ConvoyView` |
+| Robot shapes, HP bar, hit flash | `Assets/_Project/Content/Prefabs/Robots/{RobotLight,RobotArmored}.prefab` | `ConvoyView` |
+| Turret place, turn speed, barrel length, fire rate, bullet speed, hit radius and damage | `Assets/_Project/Content/Configs/Turret/TurretConfig.asset` (`TurretConfig`) | `TurretGun`, `Bullets`, `TurretPresenter` |
+| Turret and bullet shapes | `Assets/_Project/Content/Prefabs/{Turret,Bullet}.prefab` | `TurretView`, `BulletsView` |
+| Aim line stroke and dashes | `Dynamic/AimLine` in `Main.unity` (`AimLineView`) | `TurretPresenter` |
 | World shapes' shader and material | `Assets/_Project/Content/Art/Shaders/Shape.shader`, `Assets/_Project/Content/Art/Materials/Shape.mat` | `NeonShape`, `GridView` |
 | Sorting bands | `Assets/_Project/Code/Game/Shapes/SortingBands.cs` | world views |
 | Bloom | `Assets/_Project/Content/Settings/Volume/GlobalVolume.asset` | the global Volume in `Main.unity` |
@@ -76,6 +79,14 @@ The convoy is a chain of 6 to 8 robots on the route. A light robot is a hexagon 
 
 The reactor sits at mockup (58, 758), (−1.62, −3.98) u, on `Field/Reactor`, where the route ends at the top edge of its core; a robot that reaches the end loses the run. I draw its calm state from the mockup: a `Danger` radial glow of radius 62 px fading from alpha 0.25 at the centre to 0, a 34 px core filled with `ReactorBody` and outlined 2.5 px in `Danger`, an inner `Danger` ring of radius 22 px, 1.5 px wide at alpha 0.5, and a `Danger` dot of radius 7 px. The glow and the inner ring take the solved sRGB-matching alpha, as the route's faint strokes do; the outline and the dot keep the ×2 colour and glow. The reactor's shapes share one Sorting Group in the Reactor band.
 
+The turret sits at (0, −2.5) u, on `Field/Turret`. From the back: a `Player` ring of radius 28 px, 1 px wide at alpha 0.25 (the solved sRGB-matching alpha), the barrel, a body of radius 18 px filled with `TurretBody` and outlined 2.5 px in `Player`, and a `Player` dot of radius 6 px. The barrel is a `Player` bar 30 × 9 px with 3 px round corners that starts 6 px from the centre, so its tip is 36 px out; it turns, the rest doesn't. The turret's shapes share one Sorting Group in the Turret band, over everything else in the world.
+
+While a finger is down, the aim line runs from the barrel's tip through the finger to the edge of the screen: a `Player` stroke 1.5 px wide, dashed 6 px on and 7 px off, at alpha 0.55 as the mockup's sRGB blend, so it doesn't glow. It draws in the AimLine band, under the robots.
+
+A bullet is an `AimDot` dot of radius 3 px, the same radius it hits with. It draws in the Bullets band, under the robots, so a hit looks like the robot swallowing the dot.
+
+A hit robot shows its HP bar from the first hit until it is destroyed: a track 36 × 4 px with round ends in `HpTrack`, and over it a fill in the robot's colour (`Robot`, or `Explosive` for an explosive module) that keeps its left end and shrinks from the right as the HP goes. The bar's top edge is 33 px above the robot's centre, and it stays level whatever way the robot turns. Each bar has its own Sorting Group in the RobotHud band, so no robot draws over another robot's bar. Each hit also flashes the robot white for 0.08 s (`LevelConfig`): a `HitFlash` hexagon over the robot at alpha 0.85, with a 2.5 px `HitFlash` outline over its own outline.
+
 Shapes draw back to front by their Order in Layer, in bands:
 
 | Band | Order |
@@ -84,7 +95,11 @@ Shapes draw back to front by their Order in Layer, in bands:
 | Route glow | −60 |
 | Route | −50 |
 | Reactor | −40 |
+| Aim line | −30 |
+| Bullets | −20 |
 | Robots | 0 |
+| Robot HP bars | 10 |
+| Turret | 20 |
 
 ## Type
 Convoy Display everywhere: my renamed and subset build of Orbitron (SIL OFL 1.1), four static weights cut from the variable font (SemiBold 600, Bold 700, ExtraBold 800, Black 900) and cut down to the game's characters. The licence reserves the name Orbitron, so the modified files carry their own name. Orbitron has no `·` or `±`, so I drew them into each weight: `·` is the period raised to half the cap height, `±` is the plus raised to cap height over a bar as thick as its crossbar. There are no arrows; text avoids `←` and `→`. Text is upper case. The font is wide and its small digits read worse than its letters, so every number is one step larger than the mockup (+2 px at 1080) and one letter-spacing step wider than the mockup's: on the steps 3, 4, 6, 8 px, the mockup's spacing rounded to a step (3 at least), then the next step up (3 → 4, 4 → 6 px).
@@ -139,7 +154,8 @@ UI text and plates glow with a coloured shadow, no offset: 4 px blur for small e
 | Screen fade in and out | 0.3 s |
 | Start hint finger pulse: grows to 112 % and back, each way | 0.6 s (`--duration-hint-pulse`, `--scale-hint-pulse`) |
 | End-screen Volume weight 0 → 1 | 0.3 s |
+| Hit flash on a robot | 0.08 s (`LevelConfig`) |
 | Hit-stop on a destroyed module | 40 ms (30–50) |
 | Restart guard: a press this soon after the end doesn't restart | 0.35 s (`SessionConfig`) |
 
-A restart is instant: no transition between runs. Timings of the effects (hit flash, HP trail, shake) come with the effects and are added here then.
+A restart is instant: no transition between runs. Timings of the other effects (HP trail, shake) come with the effects and are added here then.

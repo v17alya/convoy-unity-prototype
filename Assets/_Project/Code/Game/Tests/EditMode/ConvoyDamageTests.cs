@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using ConvoyPrototype.Game.Convoy;
 using NUnit.Framework;
+using SessionState = ConvoyPrototype.Game.Session.SessionState;
 
 namespace ConvoyPrototype.Game.Tests
 {
@@ -56,6 +57,52 @@ namespace ConvoyPrototype.Game.Tests
             Assert.That(module.Hp, Is.EqualTo(0), "a hit on a destroyed module takes nothing");
             Assert.That(_damaged, Has.Count.EqualTo(2));
             Assert.That(_destroyed, Has.Count.EqualTo(1));
+        }
+
+        [Test]
+        public void TheKillOfTheLastLivingModuleWinsTheRun()
+        {
+            _fixture.Input.Press();
+            IReadOnlyList<ConvoyModule> modules = _fixture.Convoy.Modules;
+            for (int i = 1; i < modules.Count; i++)
+            {
+                _fixture.Damage.Hit(modules[i], modules[i].Hp);
+            }
+
+            _fixture.Damage.Hit(modules[0], modules[0].Hp);
+
+            Assert.That(_fixture.Session.State, Is.EqualTo(SessionState.Won));
+        }
+
+        [Test]
+        public void AKillThatLeavesAModuleAliveKeepsTheRunGoing()
+        {
+            _fixture.Input.Press();
+            IReadOnlyList<ConvoyModule> modules = _fixture.Convoy.Modules;
+            for (int i = 1; i < modules.Count; i++)
+            {
+                _fixture.Damage.Hit(modules[i], modules[i].Hp);
+            }
+
+            Assert.That(_destroyed, Has.Count.EqualTo(modules.Count - 1), "every module but the head was destroyed");
+            Assert.That(_fixture.Session.State, Is.EqualTo(SessionState.Playing));
+        }
+
+        [Test]
+        public void AKillAfterTheRunIsLostDoesNotWin()
+        {
+            _fixture.Input.Press();
+            IReadOnlyList<ConvoyModule> modules = _fixture.Convoy.Modules;
+            for (int i = 1; i < modules.Count; i++)
+            {
+                _fixture.Damage.Hit(modules[i], modules[i].Hp);
+            }
+
+            _fixture.Session.Lose();
+            _fixture.Damage.Hit(modules[0], modules[0].Hp);
+
+            Assert.That(modules[0].IsAlive, Is.False, "the last kill landed");
+            Assert.That(_fixture.Session.State, Is.EqualTo(SessionState.Lost));
         }
 
         [Test]

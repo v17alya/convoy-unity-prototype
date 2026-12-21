@@ -20,3 +20,4 @@ MonoBehaviour:
   _spacing: 0.403
   _speed: 0.365
   _headStart: 3.55
+  _hitFlashTime: 0.08

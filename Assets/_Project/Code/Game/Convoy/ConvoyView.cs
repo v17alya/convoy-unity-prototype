@@ -1,10 +1,12 @@
 using System.Collections.Generic;
+using ConvoyPrototype.Game.Palette;
 using UnityEngine;
 
 namespace ConvoyPrototype.Game.Convoy
 {
     // Keeps the robots' views under this object. Views are made per robot prefab when a convoy needs more than ever
-    // before, and reused on every restart; the ones a shorter convoy doesn't need are hidden.
+    // before, and reused on every restart, cleared of the last run's hits; the ones a shorter convoy doesn't need
+    // are hidden.
     [DisallowMultipleComponent]
     [AddComponentMenu(GameMenus.Root + "Convoy View")]
     public sealed class ConvoyView : MonoBehaviour, IConvoyView
@@ -34,6 +36,7 @@ namespace ConvoyPrototype.Game.Convoy
 
                 RobotView view = pool[taken];
                 view.gameObject.SetActive(true);
+                view.ClearHits();
                 _shown.Add(view);
                 _taken[prefab] = taken + 1;
             }
@@ -56,6 +59,16 @@ namespace ConvoyPrototype.Game.Convoy
         public void Hide(int index)
         {
             _shown[index].gameObject.SetActive(false);
+        }
+
+        public void ShowHp(int index, float fraction, PaletteRole fillRole)
+        {
+            _shown[index].ShowHp(fraction, fillRole);
+        }
+
+        public void SetFlash(int index, bool isOn)
+        {
+            _shown[index].SetFlash(isOn);
         }
     }
 }

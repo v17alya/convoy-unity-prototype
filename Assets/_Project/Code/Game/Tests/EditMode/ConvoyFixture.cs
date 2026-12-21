@@ -29,7 +29,7 @@ namespace ConvoyPrototype.Game.Tests
             Session = new GameSession(Input, SessionConfig, Array.Empty<IRestartable>());
             var route = new PolylineRoute(new List<Vector2> { Vector2.zero, new Vector2(100f, 0f) });
             Convoy = new ConvoyChain(Session, route, Level, new ConvoyComposer(Random, Level));
-            Damage = new ConvoyDamage();
+            Damage = new ConvoyDamage(Session, Convoy);
         }
 
         public SessionConfig SessionConfig { get; }

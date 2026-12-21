@@ -1,18 +1,53 @@
+using ConvoyPrototype.Game.Palette;
 using UnityEngine;
 using UnityEngine.Rendering;
 
 namespace ConvoyPrototype.Game.Convoy
 {
-    // The root of a robot prefab. Its shapes are children; the Sorting Group keeps them together, so two robots
-    // never interleave. A hex corner of the shapes points along +X, the way the robot faces.
+    // The root of a robot prefab. The root only moves; its Body child turns, and a hex corner of the body's shapes
+    // points along +X, the way the robot faces. The HP bar stays level above it. The Sorting Group keeps the shapes
+    // together, so two robots never interleave. The hit flash is shapes under the body whose renderers are switched
+    // on and off, so their meshes are never rebuilt.
     [DisallowMultipleComponent]
     [RequireComponent(typeof(SortingGroup))]
     [AddComponentMenu(GameMenus.Root + "Robot View")]
     public sealed class RobotView : MonoBehaviour
     {
+        [SerializeField]
+        [Tooltip("The child that turns with the robot.")]
+        private Transform _body = null!;
+
+        [SerializeField]
+        private HpBarView _hpBar = null!;
+
+        [SerializeField]
+        [Tooltip("Renderers of the hit flash, off until a hit.")]
+        private Renderer[] _flash = System.Array.Empty<Renderer>();
+
         public void Place(Vector2 position, float angle)
         {
-            transform.SetPositionAndRotation(new Vector3(position.x, position.y, 0f), Quaternion.Euler(0f, 0f, angle));
+            transform.position = new Vector3(position.x, position.y, 0f);
+            _body.localRotation = Quaternion.Euler(0f, 0f, angle);
+        }
+
+        public void ShowHp(float fraction, PaletteRole fillRole)
+        {
+            _hpBar.Show(fraction, fillRole);
+        }
+
+        public void SetFlash(bool isOn)
+        {
+            for (int i = 0; i < _flash.Length; i++)
+            {
+                _flash[i].enabled = isOn;
+            }
+        }
+
+        // Back to an unhit robot, for a view reused by a new convoy.
+        public void ClearHits()
+        {
+            _hpBar.Hide();
+            SetFlash(false);
         }
     }
 }

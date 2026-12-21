@@ -1,11 +1,23 @@
 using System;
+using System.Collections.Generic;
+using ConvoyPrototype.Game.Session;
 
 namespace ConvoyPrototype.Game.Convoy
 {
     // Takes HP from the convoy's modules. A module at 0 HP or below is destroyed and keeps its place in the chain as a
-    // gap; hits on a destroyed module are ignored. A restart needs nothing here: the chain rolls new modules at full HP.
+    // gap; hits on a destroyed module are ignored. Destroying the last living module wins the run; the session
+    // ignores a win once the run has ended. A restart needs nothing here: the chain rolls new modules at full HP.
     public sealed class ConvoyDamage
     {
+        private readonly GameSession _session;
+        private readonly ConvoyChain _convoy;
+
+        public ConvoyDamage(GameSession session, ConvoyChain convoy)
+        {
+            _session = session;
+            _convoy = convoy;
+        }
+
         // Raised for every hit that counts, the destroying one too.
         public event Action<ConvoyModule>? Damaged;
 
@@ -28,6 +40,24 @@ namespace ConvoyPrototype.Game.Convoy
 
             module.IsAlive = false;
             Destroyed?.Invoke(module);
+            if (!HasLivingModule())
+            {
+                _session.Win();
+            }
+        }
+
+        private bool HasLivingModule()
+        {
+            IReadOnlyList<ConvoyModule> modules = _convoy.Modules;
+            for (int i = 0; i < modules.Count; i++)
+            {
+                if (modules[i].IsAlive)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
     }
 }

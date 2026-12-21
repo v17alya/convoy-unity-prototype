@@ -28,6 +28,9 @@ namespace ConvoyPrototype.Game.Convoy
         // Starts at the robot's HP; the module is destroyed at 0 or below.
         public int Hp { get; internal set; }
 
+        // The HP left as a share of the robot's full HP, 0..1.
+        public float HpFraction => Mathf.Clamp01((float)Hp / Mathf.Max(1, Robot.Hp));
+
         public bool IsAlive { get; internal set; } = true;
     }
 }

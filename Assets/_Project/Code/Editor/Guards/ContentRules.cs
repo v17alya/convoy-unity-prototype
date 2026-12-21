@@ -5,13 +5,16 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using ConvoyPrototype.Game.Convoy;
 using ConvoyPrototype.Game.Shapes;
+using ConvoyPrototype.Game.Turret;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace ConvoyPrototype.Editor.Guards
 {
     // Game data the Inspector can't stop from being wrong: the convoy's configs within their ranges and with their
-    // references set, and every neon shape with the palette and the material it draws with.
+    // references set, the turret's values above 0, every robot view with its parts wired and its HP bar in the
+    // RobotHud band, and every neon shape with the palette and the material it draws with.
     public static class ContentRules
     {
         private const string MissingReference = "{fileID: 0}";
@@ -35,9 +38,9 @@ namespace ConvoyPrototype.Editor.Guards
                     found.Add($"{path}: robots {level.MinRobots}..{level.MaxRobots}, wanted 1 <= min <= max");
                 }
 
-                if (level.Spacing <= 0f || level.Speed <= 0f)
+                if (level.Spacing <= 0f || level.Speed <= 0f || level.HitFlashTime <= 0f)
                 {
-                    found.Add($"{path}: spacing and speed must be above 0");
+                    found.Add($"{path}: spacing, speed and the hit flash time must be above 0");
                 }
 
                 if (level.Light == null || level.Armored == null)
@@ -57,6 +60,62 @@ namespace ConvoyPrototype.Editor.Guards
                 if (robot.ViewPrefab == null)
                 {
                     found.Add($"{path}: no view prefab");
+                }
+            }
+
+            return found;
+        }
+
+        public static List<string> CheckTurretConfigs()
+        {
+            var found = new List<string>();
+            var turrets = Load<TurretConfig>().ToList();
+            if (turrets.Count == 0)
+            {
+                found.Add("no TurretConfig asset");
+            }
+
+            foreach (TurretConfig turret in turrets)
+            {
+                if (turret.TurnSpeed <= 0f || turret.BarrelLength <= 0f || turret.FireRate <= 0f || turret.BulletSpeed <= 0f || turret.BulletRadius <= 0f || turret.Damage < 1)
+                {
+                    found.Add($"{AssetDatabase.GetAssetPath(turret)}: turn speed, barrel length, fire rate, bullet speed, bullet radius and damage must be above 0");
+                }
+            }
+
+            return found;
+        }
+
+        public static List<string> CheckRobotViews()
+        {
+            var found = new List<string>();
+            foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/_Project" }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                foreach (RobotView view in prefab.GetComponentsInChildren<RobotView>(true))
+                {
+                    var serialized = new SerializedObject(view);
+                    found.AddRange(MissingReferences(path, view.name, serialized, "_body", "_hpBar"));
+                    SerializedProperty flash = serialized.FindProperty("_flash");
+                    for (int i = 0; i < flash.arraySize; i++)
+                    {
+                        if (flash.GetArrayElementAtIndex(i).objectReferenceValue == null)
+                        {
+                            found.Add($"{path}: {view.name} has an empty flash renderer {i}");
+                        }
+                    }
+
+                    if (serialized.FindProperty("_hpBar").objectReferenceValue is not HpBarView bar)
+                    {
+                        continue;
+                    }
+
+                    found.AddRange(MissingReferences(path, bar.name, new SerializedObject(bar), "_palette", "_material", "_track", "_fill"));
+                    if (bar.GetComponent<SortingGroup>().sortingOrder != SortingBands.RobotHud)
+                    {
+                        found.Add($"{path}: {bar.name} must sort in the RobotHud band ({SortingBands.RobotHud})");
+                    }
                 }
             }
 
@@ -140,6 +199,17 @@ namespace ConvoyPrototype.Editor.Guards
         {
             return AssetDatabase.FindAssets("t:" + typeof(T).Name, new[] { "Assets/_Project" })
                 .Select(guid => AssetDatabase.LoadAssetAtPath<T>(AssetDatabase.GUIDToAssetPath(guid)));
+        }
+
+        private static IEnumerable<string> MissingReferences(string path, string objectName, SerializedObject serialized, params string[] fields)
+        {
+            foreach (string field in fields)
+            {
+                if (serialized.FindProperty(field).objectReferenceValue == null)
+                {
+                    yield return $"{path}: {objectName} has no {field.TrimStart('_')}";
+                }
+            }
         }
 
         private static string ScriptGuid(Type type)

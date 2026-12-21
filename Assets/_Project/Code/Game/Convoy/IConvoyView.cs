@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ConvoyPrototype.Game.Palette;
 using UnityEngine;
 
 namespace ConvoyPrototype.Game.Convoy
@@ -6,7 +7,7 @@ namespace ConvoyPrototype.Game.Convoy
     // Draws the convoy's robots.
     public interface IConvoyView
     {
-        // Shows one robot per module, in module order, and hides the rest.
+        // Shows one unhit robot per module, in module order, and hides the rest.
         void Show(IReadOnlyList<ConvoyModule> modules);
 
         // angle: degrees from +X, counter-clockwise.
@@ -14,5 +15,10 @@ namespace ConvoyPrototype.Game.Convoy
 
         // Hides one robot until the next Show.
         void Hide(int index);
+
+        // Shows one robot's HP bar filled to fraction (0..1) in the fill role's colour.
+        void ShowHp(int index, float fraction, PaletteRole fillRole);
+
+        void SetFlash(int index, bool isOn);
     }
 }
