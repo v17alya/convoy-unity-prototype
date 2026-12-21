@@ -51,9 +51,14 @@ namespace ConvoyPrototype.Game.Convoy
             }
         }
 
-        public void Place(int index, Vector2 position, float angle)
+        public void Place(int index, Vector2 position, float angle, float bodyScale)
         {
-            _shown[index].Place(position, angle);
+            _shown[index].Place(position, angle, bodyScale);
+        }
+
+        public void ScaleCore(int index, float scale)
+        {
+            _shown[index].ScaleCore(scale);
         }
 
         public void Hide(int index)

@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using ConvoyPrototype.Game.Audio;
 using ConvoyPrototype.Game.Convoy;
 using ConvoyPrototype.Game.Field;
@@ -47,6 +48,7 @@ namespace ConvoyPrototype.Game.Feel
             _shots.Fired += OnFired;
             _damage.Damaged += OnDamaged;
             _damage.Destroyed += OnDestroyed;
+            _blast.Exploded += OnExploded;
         }
 
         public void UnscaledTick(float unscaledDeltaTime)
@@ -59,6 +61,7 @@ namespace ConvoyPrototype.Game.Feel
             _shots.Fired -= OnFired;
             _damage.Damaged -= OnDamaged;
             _damage.Destroyed -= OnDestroyed;
+            _blast.Exploded -= OnExploded;
         }
 
         private void OnFired(Vector2 origin, Vector2 direction)
@@ -84,15 +87,18 @@ namespace ConvoyPrototype.Game.Feel
         private void OnDestroyed(ConvoyModule module, DamageCause cause)
         {
             _time.HitStop(_config.HitStop);
-            if (_blast.Explodes(module, cause))
+            if (!_blast.Explodes(module, cause))
             {
-                _cues.Play(AudioCue.CoreBlast);
-                _shake.Shake(_config.BlastShake, _config.BlastShakeTime);
-                return;
+                _cues.Play(AudioCue.ModuleDestroy);
+                _shake.Shake(_config.DestroyShake, _config.DestroyShakeTime);
             }
+        }
 
-            _cues.Play(AudioCue.ModuleDestroy);
-            _shake.Shake(_config.DestroyShake, _config.DestroyShakeTime);
+        [SuppressMessage("Style", "IDE0060", Justification = "The signature of ConvoyBlast.Exploded.")]
+        private void OnExploded(Vector2 centre, float radius, float growTime)
+        {
+            _cues.Play(AudioCue.CoreBlast);
+            _shake.Shake(_config.BlastShake, _config.BlastShakeTime);
         }
     }
 }

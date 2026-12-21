@@ -22,7 +22,7 @@ namespace ConvoyPrototype.Game.Tests
             _defaults = ScriptableObject.CreateInstance<TuningConfig>();
             _tuning = new RunTuning(_defaults);
             _fixture = new ConvoyFixture(explosives: 1, explosiveHp: 1, tuning: _tuning);
-            _blast = new ConvoyBlast(_fixture.Convoy, _fixture.Damage, _fixture.Blast, _tuning);
+            _blast = new ConvoyBlast(_fixture.Session, _fixture.Convoy, _fixture.Damage, _fixture.Blast, _fixture.Level, _tuning);
             _fixture.Input.Press();
         }
 
@@ -140,13 +140,14 @@ namespace ConvoyPrototype.Game.Tests
             return head.Distance - before;
         }
 
-        // The fixture's explosive is at place 1: kills it and gives what the module lost.
+        // The fixture's explosive is at place 1: kills it, lets the ring grow and gives what the module lost.
         private int BlastLoss(int index)
         {
             ConvoyModule module = _fixture.Convoy.Modules[index];
             int before = module.Hp;
             ConvoyModule explosive = _fixture.Convoy.Modules[1];
             _fixture.Damage.Hit(explosive, explosive.Hp);
+            _blast.Tick(_fixture.Blast.RingTime * 2f);
             return before - module.Hp;
         }
     }

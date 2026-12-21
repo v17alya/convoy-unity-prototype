@@ -17,8 +17,12 @@ namespace ConvoyPrototype.Game.Shapes
 
         public int VertexCount => _vertices.Count;
 
+        // Added to every vertex appended from now on: where the shapes built next are centred. Clear resets it.
+        public Vector2 Origin { get; set; }
+
         public void Clear()
         {
+            Origin = Vector2.zero;
             _vertices.Clear();
             _colors.Clear();
             _uvs.Clear();
@@ -37,7 +41,7 @@ namespace ConvoyPrototype.Game.Shapes
 
         internal int AddVertex(Vector2 position, Color color, Vector4 uv)
         {
-            _vertices.Add(position);
+            _vertices.Add(position + Origin);
             _colors.Add(color);
             _uvs.Add(uv);
             return _vertices.Count - 1;

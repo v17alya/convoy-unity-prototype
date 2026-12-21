@@ -9,10 +9,12 @@ The look of Stop the Convoy: neon shapes on a dark grid. I drew the mockups in a
 | World colours (HDR where they glow) | `Assets/_Project/Content/Configs/Palette/PaletteConfig.asset` (`PaletteConfig`) | world views |
 | Design frame size, grid step, line width and extent, route samples | `Assets/_Project/Content/Configs/Field/FieldConfig.asset` (`FieldConfig`) | `CameraFit`, `GridView`, `RouteView` |
 | Route shape, stroke widths and alphas | `Field/Route` in `Assets/_Project/Content/Scenes/Main.unity` (`SplineContainer`, `RouteView`) | the route's logic and drawing |
-| Robot kinds in a convoy, armored share, spacing, speed, head start, hit flash time | `Assets/_Project/Content/Configs/Level/LevelConfig.asset` (`LevelConfig`) | `ConvoyComposer`, `ConvoyChain`, `ConvoyPresenter` |
-| Blast chain, drawn radius margin | `Assets/_Project/Content/Configs/Level/BlastConfig.asset` (`BlastConfig`) | `ConvoyBlast`, `ConvoyPresenter` |
+| Robot kinds in a convoy, armored share, spacing, speed, head start, hit flash time, hit swell, sway, core pulse | `Assets/_Project/Content/Configs/Level/LevelConfig.asset` (`LevelConfig`) | `ConvoyComposer`, `ConvoyChain`, `ConvoyPresenter` |
+| Blast chain, ring time, drawn radius margin | `Assets/_Project/Content/Configs/Level/BlastConfig.asset` (`BlastConfig`) | `ConvoyBlast`, `ConvoyPresenter` |
 | The balance, as the settings' defaults and ranges: convoy size, explosives, chain speed, robot HP multiplier, blast damage and reach, fire rate | `Assets/_Project/Content/Configs/Settings/TuningConfig.asset` (`TuningConfig`) | `ConvoyComposer`, `ConvoyChain`, `ConvoyBlast`, `ConvoyPresenter`, `TurretGun`, read at each restart |
 | Hit-stop, shakes, hit haptic interval | `Assets/_Project/Content/Configs/Feel/FeelConfig.asset` (`FeelConfig`) | `FeelHooks` |
+| Muzzle flash, recoil, tracers, impact pop, sparks, damage numbers, HP trail | `Assets/_Project/Content/Configs/Feel/ShotFxConfig.asset` (`ShotFxConfig`) | `ShotFx`, `TurretPresenter` |
+| Shards, shock ring, blast ring | `Assets/_Project/Content/Configs/Feel/BlastFxConfig.asset` (`BlastFxConfig`) | `BlastFx` |
 | Robot kinds: HP, hit radius, view prefab | `Assets/_Project/Content/Configs/Robots/{Light,Armored,Explosive}.asset` (`RobotConfig`) | `ConvoyComposer`, `ConvoyView` |
 | Robot shapes, HP bar, hit flash, blast radius | `Assets/_Project/Content/Prefabs/Robots/{RobotLight,RobotArmored,RobotExplosive}.prefab` | `ConvoyView` |
 | Lead and target marks | `Assets/_Project/Content/Prefabs/{LeadMark,TargetMark}.prefab`, instances in `Dynamic/` in `Main.unity` | `MarksPresenter` |
@@ -101,7 +103,20 @@ A hit robot shows its HP bar from the first hit until it is destroyed: a track 3
 
 By default one module in each convoy is explosive, never the head. It is a light robot's hexagon, radius 14 px, with its outline in `Explosive` instead of `Robot` and no inner square: in the middle sits a glowing core, an `Explosive` radial glow of radius 9 px under a `CoreHot` glow of radius 5 px, both fading out to the rim, and a `CoreHot` dot of radius 3.5 px. Around it I draw how far its blast reaches: a circle of radius (reach + 0.3) × the spacing, 44 px for a reach of 1, so it ends just past the centres of the neighbours it hits. It is a faint `Explosive` disc at alpha 0.06 under a dashed `Explosive` ring 1.5 px wide, 5 px on and 5 px off, at alpha 0.7. The radius stays level, follows its module and goes with it when it is destroyed. It has its own Sorting Group in the BlastRadius band, under every robot and over the bullets.
 
-The lead robot, the living one closest to the reactor, carries a `Danger` ring of radius 22 px, 2.5 px wide, and a `Danger` badge of radius 10 px with a white "!" drawn as shapes: a bar 2.5 × 7 px and a dot of radius 1.4 px under it, both in the `HitFlash` colour. The ring and the badge glow. The mockup puts the badge at (+22, +24) px from the robot's centre, about 32.6 px away at 47.5° from the right. There it would cover the robot's own HP bar, which sits right above the robot. I keep the badge at the mockup's distance and always on the upper arc around the robot, between 15° and 165°, and it stays upright. A spot is clear when the badge is at least 0.03 u from the lead's HP bar (its box, read from the robot prefab) and from every other robot's hit circle. That leaves two clear stretches, about 15–37° on the right and 143–165° on the left, so the badge's home is 30°, on the right. The guard checks that this spot misses every robot prefab's HP bar. The badge keeps its spot while that spot stays clear. When a robot covers it, as in a bend, I try 61 angles across the arc (every 2.5°) and move to the clear one nearest to 30°, or to the one with the most room when none is clear. This usually sends it from the right stretch to the left one, crossing over the bar on the way. A displaced badge heads back to 30° only after that spot has stayed clear for 0.25 s, so it doesn't twitch at the end of a bend. It moves with `SmoothDampAngle` (smooth time 0.35 s, at most 200° per second), easing in and out with no sudden starts or stops, and it never jumps or flips across the ring. A new lead, the first one of a run included, puts its badge straight at its spot, since the whole mark jumps then anyway. When the lead is destroyed, the mark moves to the next living robot.
+The lead robot, the living one closest to the reactor, carries a `Danger` ring of radius 22 px, 2.5 px wide, and a `Danger` badge of radius 10 px with a white "!" drawn as shapes: a bar 2.5 × 7 px and a dot of radius 1.4 px under it, both in the `HitFlash` colour. The ring and the badge glow. The mockup puts the badge at (+22, +24) px from the robot's centre, about 32.6 px away at 47.5° from the right. There it would cover the robot's own HP bar, which sits right above the robot. I keep the badge at the mockup's distance and always on the upper arc around the robot, between 15° and 165°, and it stays upright. A spot is clear when the badge is at least 0.03 u from the lead's HP bar (its box, read from the robot prefab) and from every other robot's hit circle. That leaves two clear stretches, about 15–37° on the right and 143–165° on the left, so the badge's home is 30°, on the right. The guard checks that this spot misses every robot prefab's HP bar. The badge keeps its spot while that spot stays clear. When a robot covers it, as in a bend, I try 61 angles across the arc (every 2.5°) and move to the clear one nearest to 30°, or to the one with the most room when none is clear. This usually sends it from the right stretch to the left one, crossing over the bar on the way. A displaced badge heads back to 30° only after that spot has stayed clear for 0.25 s, so it doesn't twitch at the end of a bend. It moves with `SmoothDampAngle` (smooth time 0.35 s, at most 200° per second), easing in and out with no sudden starts or stops, and it never jumps or flips across the ring. A run's first lead puts its badge straight at its spot, as the mark appears there. When the lead is destroyed, the badge keeps its angle and glides to the new lead's spot while the mark flies to the next living robot in 0.25 s along an arc that bows 0.35 u up, eased in and out (`LeadMarkConfig`).
+
+When an explosive module goes, its blast is a ring that grows from its centre to the drawn radius in 0.3 s (`BlastConfig`), linearly; a neighbour in reach takes the blast damage when the ring gets to it, so the nearer one goes first and a chain runs outward. The run is won only when the last module is gone, so a win that comes from a blast waits for its ring. A restart drops the rings still growing.
+
+## Effects
+Effects that come and go (flashes, tracers, sparks, shards, rings, numbers) draw into one mesh rebuilt every frame (`FxCanvas` on `Effects` in `Main.unity`, the Effects band), with `Shape.mat` and palette colours, so they take no objects and no allocations. Numbers are drawn with a stroke font of my own, seven-segment style, in that same mesh: a TextMeshPro text per number would cost an object each and wouldn't sort with the world.
+
+A shot: a muzzle flash of radius 0.14 u for 0.06 s at the barrel's tip, the barrel kicked back 0.035 u and eased home in 0.1 s, and a tracer 0.3 u long behind each bullet, fading to its tail. Each shot sound picks a pitch within the audio config's range, so a burst doesn't drone.
+
+A hit: the white flash, the robot's body swelling by 14 % and settling in 0.12 s, a white pop at the hit point (a disc that shrinks and a ring that grows to 0.2 u, in 0.1 s), 11 glowing spark streaks thrown back toward the turret within 60°, living up to 0.35 s, a "-N" number that rises 0.3 u and fades in 0.55 s, and a white trail on the HP bar that waits 0.25 s and then runs down to the new HP. The hit haptic plays at most every 0.1 s. Robots sway a little on the route (0.012 u, 4°), each out of step with the next, and an explosive's core pulses, faster as its HP goes.
+
+A destroyed module: 14 shards in its colour, a white shock ring that grows to 0.45 u in 0.3 s, a 40 ms hit-stop and a 0.05 u camera shake for 0.2 s. A blast takes the place of that: 1.6 × the shards in `Explosive`, the blast sound, a 0.12 u shake for 0.35 s and its ring, `Explosive` with a soft glow, growing as the damage spreads. An explosive that doesn't explode (destroyed by a blast with the chain off) goes like any module. The shake is an offset over the fitted camera each frame, so it never drifts, and it holds while the game is paused.
+
+A few choices here are mine rather than the first plan's. The numbers use the stroke font, not TextMeshPro, for the reasons above. The effects are split by moment, `ShotFx` and `BlastFx`, each with its own config, instead of one effects class.
 
 While a finger is down, the first robot the aim line crosses gets four corner brackets: L marks with their corners 20 px out from its centre on each axis, arms 7 px long and 2.5 px wide, in `Player`, glowing. The brackets follow the robot, switch when the aim moves to another one, and go when the finger lifts. Both marks stay level, show only during a run, and draw over the HP bars and under the turret.
 
@@ -120,6 +135,7 @@ Shapes draw back to front by their Order in Layer, in bands:
 | Robot HP bars | 10 |
 | Lead mark | 12 |
 | Target brackets | 14 |
+| Effects | 16 |
 | Turret | 20 |
 
 ## Type
@@ -196,6 +212,12 @@ UI text and plates glow with a coloured shadow, no offset: 4 px blur for small e
 | Hit flash on a robot | 0.08 s (`LevelConfig`) |
 | Hit-stop on a destroyed module | 40 ms (30–50, `FeelConfig`) |
 | Camera shake: destroyed module, blast | 0.2 s, 0.35 s (`FeelConfig`) |
+| Muzzle flash, recoil | 0.06 s, 0.1 s (`ShotFxConfig`) |
+| Hit swell | 0.12 s (`LevelConfig`) |
+| Impact pop | 0.1 s (`ShotFxConfig`) |
+| Damage number, HP trail delay | 0.55 s, 0.25 s (`ShotFxConfig`) |
+| Blast ring | 0.3 s (`BlastConfig`) |
+| Lead mark's flight | 0.25 s (`LeadMarkConfig`) |
 | Restart guard: a press this soon after the end doesn't restart | 0.35 s (`SessionConfig`) |
 
 Easings are the USS keywords written in each rule (`ease-out`, `ease-out-back`, `ease-in-out`), not tokens: I kept them out of `Tokens.uss` because they pair with a property in one rule and never change on their own.

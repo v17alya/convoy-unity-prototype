@@ -15,6 +15,9 @@ namespace ConvoyPrototype.Game.Shapes
         public const int RobotHud = 10;
         public const int Lead = 12;
         public const int Target = 14;
+
+        // Effects drawn each frame: sparks, numbers, shards, rings, the reactor's danger.
+        public const int Effects = 16;
         public const int Turret = 20;
     }
 }

@@ -106,6 +106,15 @@ namespace ConvoyPrototype.App.Boot
         [SerializeField]
         private FeelConfig _feelConfig = null!;
 
+        [SerializeField]
+        private FxCanvas _fxCanvas = null!;
+
+        [SerializeField]
+        private ShotFxConfig _shotFxConfig = null!;
+
+        [SerializeField]
+        private BlastFxConfig _blastFxConfig = null!;
+
         public void InstallBindings(ContainerBuilder containerBuilder)
         {
             Application.targetFrameRate = TargetFrameRate;
@@ -131,6 +140,9 @@ namespace ConvoyPrototype.App.Boot
             containerBuilder.RegisterValue(_leadMarkView, new[] { typeof(ILeadMarkView) });
             containerBuilder.RegisterValue(_targetMarkView, new[] { typeof(ITargetMarkView) });
             containerBuilder.RegisterValue(_feelConfig);
+            containerBuilder.RegisterValue(_fxCanvas, new[] { typeof(IFxCanvas) });
+            containerBuilder.RegisterValue(_shotFxConfig);
+            containerBuilder.RegisterValue(_blastFxConfig);
             containerBuilder.RegisterType(typeof(SystemRandom), new[] { typeof(IRandom) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(FieldSpace), new[] { typeof(IFieldSpace) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterValue(_screensConfig);
@@ -164,8 +176,9 @@ namespace ConvoyPrototype.App.Boot
             containerBuilder.RegisterType(typeof(ConvoyRoster), new[] { typeof(IModuleRoster) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(ReactorDanger), new[] { typeof(IReactorDanger) }, Lifetime.Singleton, Resolution.Lazy);
 
-            // Nothing asks for the blast; it only listens to the damage, so it is made up front.
-            containerBuilder.RegisterType(typeof(ConvoyBlast), new[] { typeof(ConvoyBlast) }, Lifetime.Singleton, Resolution.Eager);
+            // Nothing asks for the blast; it listens to the damage and grows its rings after the chain moves, so it is
+            // made up front.
+            containerBuilder.RegisterType(typeof(ConvoyBlast), new[] { typeof(ConvoyBlast), typeof(ITickable) }, Lifetime.Singleton, Resolution.Eager);
 
             // Bullets in flight move before the turret fires, so a new shot moves only for its age in this frame.
             containerBuilder.RegisterType(typeof(Bullets), new[] { typeof(Bullets), typeof(IBulletSink), typeof(IShotStats), typeof(ITickable) }, Lifetime.Singleton, Resolution.Lazy);
@@ -177,7 +190,7 @@ namespace ConvoyPrototype.App.Boot
 
             // The shake puts the camera at its rest place plus the offset, after the fit.
             containerBuilder.RegisterType(typeof(CameraShake), new[] { typeof(ICameraShake), typeof(IUnscaledTickable), typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
-            containerBuilder.RegisterType(typeof(ConvoyPresenter), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
+            containerBuilder.RegisterType(typeof(ConvoyPresenter), new[] { typeof(ConvoyPresenter), typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(TurretPresenter), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(BulletsPresenter), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(MarksPresenter), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
@@ -186,6 +199,11 @@ namespace ConvoyPrototype.App.Boot
             containerBuilder.RegisterType(typeof(EndScreenPresenter), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(SettingsPresenter), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(EndBackdropPresenter), new[] { typeof(EndBackdropPresenter) }, Lifetime.Singleton, Resolution.Eager);
+
+            // Effects draw into one canvas after the world is placed; the flush after them shows the frame's shapes.
+            containerBuilder.RegisterType(typeof(ShotFx), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
+            containerBuilder.RegisterType(typeof(BlastFx), new[] { typeof(BlastFx), typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
+            containerBuilder.RegisterType(typeof(FxCanvasFlush), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
 
             // Nothing asks for the feel hooks; they only listen, so they are made up front.
             containerBuilder.RegisterType(typeof(FeelHooks), new[] { typeof(FeelHooks), typeof(IUnscaledTickable) }, Lifetime.Singleton, Resolution.Eager);

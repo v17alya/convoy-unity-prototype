@@ -48,6 +48,12 @@ namespace ConvoyPrototype.Game.Turret
             return _bullets[index].Position;
         }
 
+        // Unit direction the bullet flies.
+        public Vector2 DirectionAt(int index)
+        {
+            return _bullets[index].Direction;
+        }
+
         public void Spawn(Vector2 origin, Vector2 direction, float age)
         {
             if (Count == Capacity || _session.State != SessionState.Playing)

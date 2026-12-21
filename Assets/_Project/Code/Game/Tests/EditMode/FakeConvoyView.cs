@@ -27,7 +27,11 @@ namespace ConvoyPrototype.Game.Tests
             }
         }
 
-        public void Place(int index, Vector2 position, float angle)
+        public void Place(int index, Vector2 position, float angle, float bodyScale)
+        {
+        }
+
+        public void ScaleCore(int index, float scale)
         {
         }
 

@@ -10,8 +10,11 @@ namespace ConvoyPrototype.Game.Convoy
         // Shows one unhit robot per module, in module order, and hides the rest.
         void Show(IReadOnlyList<ConvoyModule> modules);
 
-        // angle: degrees from +X, counter-clockwise.
-        void Place(int index, Vector2 position, float angle);
+        // angle: degrees from +X, counter-clockwise. bodyScale: the body's size, 1 at rest.
+        void Place(int index, Vector2 position, float angle, float bodyScale);
+
+        // Sizes an explosive robot's hot core, 1 at rest; the others have none.
+        void ScaleCore(int index, float scale);
 
         // Hides one robot until the next Show.
         void Hide(int index);

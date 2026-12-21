@@ -28,6 +28,10 @@ namespace ConvoyPrototype.Game.Convoy
         [Tooltip("The blast radius of an explosive robot; empty for the others.")]
         private BlastRadiusView? _blastRadius;
 
+        [SerializeField]
+        [Tooltip("The hot core of an explosive robot, which pulses; empty for the others.")]
+        private Transform? _core;
+
         // The HP bar's box relative to the robot's centre; the bar stays level, so this holds at any heading.
         public Rect HpBarBounds
         {
@@ -39,10 +43,19 @@ namespace ConvoyPrototype.Game.Convoy
             }
         }
 
-        public void Place(Vector2 position, float angle)
+        public void Place(Vector2 position, float angle, float bodyScale)
         {
             transform.position = new Vector3(position.x, position.y, 0f);
             _body.localRotation = Quaternion.Euler(0f, 0f, angle);
+            _body.localScale = new Vector3(bodyScale, bodyScale, 1f);
+        }
+
+        public void ScaleCore(float scale)
+        {
+            if (_core != null)
+            {
+                _core.localScale = new Vector3(scale, scale, 1f);
+            }
         }
 
         public void ShowHp(float fraction, PaletteRole fillRole)

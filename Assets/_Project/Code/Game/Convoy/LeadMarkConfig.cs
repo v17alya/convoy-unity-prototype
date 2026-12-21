@@ -3,7 +3,8 @@ using UnityEngine;
 namespace ConvoyPrototype.Game.Convoy
 {
     // Where the lead mark's "!" badge sits on the upper arc around the lead, and how it glides along that arc to
-    // stay off the other robots. Angles are world degrees from +X, counter-clockwise.
+    // stay off the other robots, and how the mark flies to a new lead. Angles are world degrees from +X,
+    // counter-clockwise.
     [CreateAssetMenu(menuName = GameMenus.Root + "Lead Mark Config", fileName = nameof(LeadMarkConfig))]
     public sealed class LeadMarkConfig : ScriptableObject
     {
@@ -57,6 +58,16 @@ namespace ConvoyPrototype.Game.Convoy
         [Tooltip("Fastest the badge moves along the arc, degrees per second.")]
         private float _maxAngularSpeed = 200f;
 
+        [SerializeField]
+        [Range(0.05f, 1f)]
+        [Tooltip("Seconds the mark takes to fly to a new lead when the old one is destroyed.")]
+        private float _flyTime = 0.25f;
+
+        [SerializeField]
+        [Range(0f, 2f)]
+        [Tooltip("How high the flight's arc bows above the straight line between the leads, world units.")]
+        private float _flyHeight = 0.35f;
+
         public float BadgeOffset => _badgeOffset;
 
         public float BadgeRadius => _badgeRadius;
@@ -76,5 +87,9 @@ namespace ConvoyPrototype.Game.Convoy
         public float SmoothTime => _smoothTime;
 
         public float MaxAngularSpeed => _maxAngularSpeed;
+
+        public float FlyTime => _flyTime;
+
+        public float FlyHeight => _flyHeight;
     }
 }

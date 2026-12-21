@@ -43,7 +43,7 @@ namespace ConvoyPrototype.Game.Tests
             _haptics = new RecordingHaptics();
             _shake = new RecordingShake();
             _time = new TimeScaler();
-            _blast = new ConvoyBlast(_fixture.Convoy, _fixture.Damage, _fixture.Blast, _fixture.Tuning);
+            _blast = new ConvoyBlast(_fixture.Session, _fixture.Convoy, _fixture.Damage, _fixture.Blast, _fixture.Level, _fixture.Tuning);
             _hooks = new FeelHooks(_shots, _fixture.Damage, _blast, _cues, _audio, _fixture.Random, _haptics, _hapticsConfig, _time, _shake, _config);
             _fixture.Input.Press();
         }
@@ -105,18 +105,6 @@ namespace ConvoyPrototype.Game.Tests
         {
             ConvoyModule explosive = _fixture.Convoy.Modules.First(m => m.Robot.IsExplosive);
 
-            // The blast lands at once: its neighbours go first, so only the explosive's own feedback is left.
-            foreach (ConvoyModule module in _fixture.Convoy.Modules)
-            {
-                if (module != explosive && System.Math.Abs(module.Index - explosive.Index) <= _fixture.Tuning.BlastReach)
-                {
-                    _fixture.Damage.Hit(module, module.Hp);
-                }
-            }
-
-            _cues.Played.Clear();
-            _shake.Shakes.Clear();
-            _time.Restart();
             _fixture.Damage.Hit(explosive, explosive.Hp);
 
             Assert.That(_cues.Played.Select(p => p.Cue), Is.EqualTo(new[] { AudioCue.CoreBlast }));

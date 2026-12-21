@@ -15,10 +15,10 @@ using UnityEngine.Rendering;
 namespace ConvoyPrototype.Editor.Guards
 {
     // Game data the Inspector can't stop from being wrong: the convoy's configs within their ranges and with their
-    // references set (the blast's too), the turret's values above 0, the feel config there and within its ranges,
-    // the tuning's defaults a playable balance, every robot view with its parts wired and its HP bar and blast radius
-    // in their bands, the lead and target marks in theirs, and every neon shape with the palette and the material it
-    // draws with.
+    // references set (the blast's too), the turret's values above 0, the feel and effect configs there and within
+    // their ranges, the tuning's defaults a playable balance, every robot view with its parts wired and its HP bar
+    // and blast radius in their bands, the lead and target marks in theirs, and every neon shape with the palette and
+    // the material it draws with.
     public static class ContentRules
     {
         private const string MissingReference = "{fileID: 0}";
@@ -146,6 +146,16 @@ namespace ConvoyPrototype.Editor.Guards
                 {
                     found.Add($"{AssetDatabase.GetAssetPath(feel)}: hit-stop within 0..0.1 s, shakes not below 0 with the blast's at least the destroy's, shake times and frequency above 0, haptic interval not below 0");
                 }
+            }
+
+            if (!Load<ShotFxConfig>().Any())
+            {
+                found.Add("no ShotFxConfig asset");
+            }
+
+            if (!Load<BlastFxConfig>().Any())
+            {
+                found.Add("no BlastFxConfig asset");
             }
 
             return found;
