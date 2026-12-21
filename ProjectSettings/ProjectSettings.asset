@@ -789,7 +789,7 @@ PlayerSettings:
   webGLTemplate: PROJECT:Convoy
   webGLAnalyzeBuildSize: 0
   webGLUseEmbeddedResources: 0
-  webGLCompressionFormat: 0
+  webGLCompressionFormat: 2
   webGLWasmArithmeticExceptions: 0
   webGLLinkerTarget: 1
   webGLThreadsSupport: 0
@@ -812,7 +812,7 @@ PlayerSettings:
   scriptingBackend:
     Android: 1
   il2cppCompilerConfiguration:
-    Android: 1
+    Android: 0
   il2cppCodeGeneration:
     WebGL: 1
   il2cppStacktraceInformation: {}
