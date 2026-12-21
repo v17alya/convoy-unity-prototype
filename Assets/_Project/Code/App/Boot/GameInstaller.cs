@@ -7,6 +7,7 @@ using ConvoyPrototype.Game.Palette;
 using ConvoyPrototype.Game.Route;
 using ConvoyPrototype.Game.Run;
 using ConvoyPrototype.Game.Session;
+using ConvoyPrototype.Game.Turret;
 using ConvoyPrototype.Shared.Randomness;
 using ConvoyPrototype.Shared.Ticking;
 using ConvoyPrototype.UI.Screens;
@@ -64,6 +65,15 @@ namespace ConvoyPrototype.App.Boot
         [SerializeField]
         private ConvoyView _convoyView = null!;
 
+        [SerializeField]
+        private TurretConfig _turretConfig = null!;
+
+        [SerializeField]
+        private TurretView _turretView = null!;
+
+        [SerializeField]
+        private AimLineView _aimLineView = null!;
+
         public void InstallBindings(ContainerBuilder containerBuilder)
         {
             Application.targetFrameRate = TargetFrameRate;
@@ -79,7 +89,11 @@ namespace ConvoyPrototype.App.Boot
             containerBuilder.RegisterValue(_route, new[] { typeof(IRoute) });
             containerBuilder.RegisterValue(_levelConfig);
             containerBuilder.RegisterValue(_convoyView, new[] { typeof(IConvoyView) });
+            containerBuilder.RegisterValue(_turretConfig);
+            containerBuilder.RegisterValue(_turretView, new[] { typeof(ITurretView) });
+            containerBuilder.RegisterValue(_aimLineView, new[] { typeof(IAimLineView) });
             containerBuilder.RegisterType(typeof(SystemRandom), new[] { typeof(IRandom) }, Lifetime.Singleton, Resolution.Lazy);
+            containerBuilder.RegisterType(typeof(FieldSpace), new[] { typeof(IFieldSpace) }, Lifetime.Singleton, Resolution.Lazy);
 
             // The ticker runs in registration order: input first, then the session that reads it.
             containerBuilder.RegisterType(typeof(PressFilters), new[] { typeof(PressFilters) }, Lifetime.Singleton, Resolution.Lazy);
@@ -103,11 +117,14 @@ namespace ConvoyPrototype.App.Boot
 
             containerBuilder.RegisterType(typeof(ConvoyComposer), new[] { typeof(ConvoyComposer) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(ConvoyChain), new[] { typeof(ConvoyChain), typeof(ITickable) }, Lifetime.Singleton, Resolution.Lazy);
+            containerBuilder.RegisterType(typeof(NoBullets), new[] { typeof(IBulletSink) }, Lifetime.Singleton, Resolution.Lazy);
+            containerBuilder.RegisterType(typeof(TurretGun), new[] { typeof(TurretGun), typeof(ITickable) }, Lifetime.Singleton, Resolution.Lazy);
 
             // Screens read the game after it has ticked.
             containerBuilder.RegisterType(typeof(ScreenRouter), new[] { typeof(ScreenRouter), typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(CameraFit), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(ConvoyPresenter), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
+            containerBuilder.RegisterType(typeof(TurretPresenter), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(StartHintPresenter), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(HudPresenter), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(EndScreenPresenter), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);

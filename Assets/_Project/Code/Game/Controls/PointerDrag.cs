@@ -33,6 +33,8 @@ namespace ConvoyPrototype.Game.Controls
 
         public Vector2 Delta => _tracker.Delta / Mathf.Max(1, Screen.height);
 
+        public Vector2 Position => _tracker.Position;
+
         public void UnscaledTick(float unscaledDeltaTime)
         {
             _tracker.BeginFrame();

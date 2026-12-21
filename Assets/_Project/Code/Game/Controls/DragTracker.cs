@@ -18,6 +18,9 @@ namespace ConvoyPrototype.Game.Controls
 
         public Vector2 Delta { get; private set; }
 
+        // The followed finger's last place; kept after it lifts.
+        public Vector2 Position => _lastPosition;
+
         public void BeginFrame()
         {
             Delta = Vector2.zero;
@@ -60,7 +63,10 @@ namespace ConvoyPrototype.Game.Controls
             }
 
             _fingerId = _candidateId;
-            _lastPosition = _candidatePosition;
+            if (_candidateId != NoFinger)
+            {
+                _lastPosition = _candidatePosition;
+            }
         }
     }
 }

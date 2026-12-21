@@ -69,6 +69,20 @@ namespace ConvoyPrototype.Game.Tests
             Assert.That(tracker.Delta, Is.EqualTo(Vector2.zero));
         }
 
+        [Test]
+        public void ThePositionFollowsTheHeldFingerAndStaysAfterTheLift()
+        {
+            var tracker = new DragTracker();
+            Frame(tracker, (1, new Vector2(100f, 100f)));
+            Assert.That(tracker.Position, Is.EqualTo(new Vector2(100f, 100f)));
+
+            Frame(tracker, (1, new Vector2(130f, 90f)), (2, new Vector2(500f, 500f)));
+            Assert.That(tracker.Position, Is.EqualTo(new Vector2(130f, 90f)));
+
+            Frame(tracker);
+            Assert.That(tracker.Position, Is.EqualTo(new Vector2(130f, 90f)));
+        }
+
         private static bool Frame(DragTracker tracker, params (int Id, Vector2 Position)[] fingers)
         {
             tracker.BeginFrame();

@@ -14,5 +14,8 @@ namespace ConvoyPrototype.Game.Controls
 
         // The finger's movement since the last frame, in screen heights; zero when nothing is held.
         Vector2 Delta { get; }
+
+        // The held finger's place in screen pixels; after a release, where it was last.
+        Vector2 Position { get; }
     }
 }
