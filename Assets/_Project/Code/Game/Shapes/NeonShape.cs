@@ -54,6 +54,10 @@ namespace ConvoyPrototype.Game.Shapes
         private float _alpha = 1f;
 
         [SerializeField]
+        [Tooltip("Draws the colour at the alpha as the mockup's sRGB blend over the background, without HDR intensity: for faint fills and strokes that don't glow.")]
+        private bool _designBlend;
+
+        [SerializeField]
         [Tooltip("Order in Layer; the bands are in SortingBands.")]
         private int _sortingOrder = SortingBands.Robots;
 
@@ -157,8 +161,7 @@ namespace ConvoyPrototype.Game.Shapes
                 return;
             }
 
-            Color color = _palette != null ? _palette.GetVertexColor(_role) : Color.white;
-            color.a *= _alpha;
+            Color color = ShapeColor();
             _buffer.Clear();
             switch (_kind)
             {
@@ -184,6 +187,18 @@ namespace ConvoyPrototype.Game.Shapes
             {
                 meshRenderer.sharedMaterial = _material;
             }
+        }
+
+        private Color ShapeColor()
+        {
+            if (_palette != null && _designBlend)
+            {
+                return _palette.GetBlendedVertexColor(_role, _alpha);
+            }
+
+            Color color = _palette != null ? _palette.GetVertexColor(_role) : Color.white;
+            color.a *= _alpha;
+            return color;
         }
     }
 }

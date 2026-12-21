@@ -74,6 +74,8 @@ The route is a Unity spline on `Field/Route`, which I edit in the Scene view. It
 
 The convoy is a chain of 6 to 8 robots on the route. A light robot is a hexagon of radius 14 px (to its corners), an armored one 16 px with a second hexagon outline of radius 10 px inside it, a double outline; both have a 9 × 9 px square in the middle. Each robot has a dark `RobotBody` fill, a 2.5 px outline and 1.6 px inner strokes in the `Robot` colour, and one Sorting Group in the Robots band, so its body and strokes sort as one shape. Robots sit 34 px apart along the route, the head starts 300 px along it, and a corner of each hexagon points along the route. The speed, 0.365 u/s on the 18.16 u route, brings the head from its start to the reactor in about 40 s.
 
+The reactor sits at mockup (58, 758), (−1.62, −3.98) u, on `Field/Reactor`, where the route ends at the top edge of its core; a robot that reaches the end loses the run. I draw its calm state from the mockup: a `Danger` radial glow of radius 62 px fading from alpha 0.25 at the centre to 0, a 34 px core filled with `ReactorBody` and outlined 2.5 px in `Danger`, an inner `Danger` ring of radius 22 px, 1.5 px wide at alpha 0.5, and a `Danger` dot of radius 7 px. The glow and the inner ring take the solved sRGB-matching alpha, as the route's faint strokes do; the outline and the dot keep the ×2 colour and glow. The reactor's shapes share one Sorting Group in the Reactor band.
+
 Shapes draw back to front by their Order in Layer, in bands:
 
 | Band | Order |

@@ -7,6 +7,7 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
+using SessionState = ConvoyPrototype.Game.Session.SessionState;
 
 namespace ConvoyPrototype.Game.Tests
 {
@@ -121,6 +122,66 @@ namespace ConvoyPrototype.Game.Tests
             {
                 Assert.That(modules[i].Distance, Is.EqualTo(_level.HeadStart - i * _level.Spacing).Within(Tolerance), $"module {i}");
             }
+        }
+
+        [Test]
+        public void TwoRobotsPassingTheEndInOneTickLoseTheRunOnce()
+        {
+            UseRouteEndingAhead(0.01f);
+            int losses = 0;
+            _session.StateChanged += state => losses += state == SessionState.Lost ? 1 : 0;
+            _input.Press();
+
+            // Far enough for the head and the robot behind it.
+            _convoy.Tick((_level.Spacing + 0.02f) / _level.Speed);
+
+            Assert.That(_convoy.Modules[1].Distance, Is.GreaterThanOrEqualTo(_level.HeadStart + 0.01f), "the second robot passed the end");
+            Assert.That(_session.State, Is.EqualTo(SessionState.Lost));
+            Assert.That(losses, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void ATickAfterTheLossMovesNothing()
+        {
+            UseRouteEndingAhead(0.01f);
+            _input.Press();
+            _convoy.Tick(0.1f);
+            float[] before = Distances();
+
+            _convoy.Tick(0.5f);
+
+            Assert.That(_session.State, Is.EqualTo(SessionState.Lost));
+            Assert.That(Distances(), Is.EqualTo(before).Within(Tolerance));
+        }
+
+        [Test]
+        public void ARobotShortOfTheEndKeepsTheRunGoing()
+        {
+            UseRouteEndingAhead(_level.Speed * 0.5f + 0.01f);
+            _input.Press();
+
+            _convoy.Tick(0.5f);
+
+            Assert.That(_session.State, Is.EqualTo(SessionState.Playing));
+        }
+
+        [Test]
+        public void ALongFrameCannotSkipTheEnd()
+        {
+            UseRouteEndingAhead(0.01f);
+            _input.Press();
+
+            _convoy.Tick(0.5f);
+
+            Assert.That(_session.State, Is.EqualTo(SessionState.Lost));
+        }
+
+        // A straight route that ends the given distance ahead of the head's start.
+        private void UseRouteEndingAhead(float distance)
+        {
+            _convoy.Dispose();
+            var route = new PolylineRoute(new List<Vector2> { Vector2.zero, new Vector2(_level.HeadStart + distance, 0f) });
+            _convoy = new ConvoyChain(_session, route, _level, new ConvoyComposer(_random, _level));
         }
 
         private float[] Distances()

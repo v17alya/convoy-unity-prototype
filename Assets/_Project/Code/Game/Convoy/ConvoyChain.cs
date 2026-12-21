@@ -10,7 +10,7 @@ namespace ConvoyPrototype.Game.Convoy
     // The chain of robots on the route. It is rolled when the game starts, so it shows before the first press, and
     // rolled again on every restart. During a run every living robot moves along the route at the level's speed; a
     // destroyed robot leaves its gap, the chain doesn't close up. In the Editor an edit of the level config rolls the
-    // chain again while the game waits for the first press.
+    // chain again while the game waits for the first press. A robot that reaches the route's end loses the run.
     public sealed class ConvoyChain : ITickable, IDisposable
     {
         private readonly GameSession _session;
@@ -19,6 +19,9 @@ namespace ConvoyPrototype.Game.Convoy
         private readonly ConvoyComposer _composer;
         private readonly List<RobotConfig> _robots = new List<RobotConfig>();
         private readonly List<ConvoyModule> _modules = new List<ConvoyModule>();
+#if UNITY_EDITOR
+        private bool _levelDirty;
+#endif
 
         public ConvoyChain(GameSession session, IRoute route, LevelConfig config, ConvoyComposer composer)
         {
@@ -45,6 +48,8 @@ namespace ConvoyPrototype.Game.Convoy
             }
 
             float step = _config.Speed * deltaTime;
+            float length = _route.Length;
+            bool hasReachedEnd = false;
             for (int i = 0; i < _modules.Count; i++)
             {
                 ConvoyModule module = _modules[i];
@@ -55,6 +60,15 @@ namespace ConvoyPrototype.Game.Convoy
 
                 module.Distance += step;
                 Place(module);
+
+                // Compared after the move, so a long frame that carries a robot past the end still counts.
+                hasReachedEnd |= module.Distance >= length;
+            }
+
+            // The route ends at the reactor: a living robot there loses the run, and the chain stops with it.
+            if (hasReachedEnd)
+            {
+                _session.Lose();
             }
         }
 
@@ -92,8 +106,6 @@ namespace ConvoyPrototype.Game.Convoy
         }
 
 #if UNITY_EDITOR
-        private bool _levelDirty;
-
         // The edit arrives inside the config's OnValidate, where views may not build meshes, so the chain waits for
         // the next tick.
         private void OnLevelChanged()
