@@ -72,7 +72,7 @@ namespace ConvoyPrototype.Game.Tests
             _fixture.Restart();
 
             Assert.That(_changes, Is.EqualTo(1));
-            Assert.That(_roster.Total, Is.EqualTo(_fixture.Level.MaxRobots));
+            Assert.That(_roster.Total, Is.EqualTo(_fixture.Tuning.RobotsMax));
             for (int i = 0; i < _roster.Total; i++)
             {
                 Assert.That(_roster.IsDestroyed(i), Is.False, $"module {i}");

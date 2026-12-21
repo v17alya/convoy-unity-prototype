@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using ConvoyPrototype.Game.Convoy;
+using ConvoyPrototype.Game.Settings;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -13,6 +14,8 @@ namespace ConvoyPrototype.Game.Tests
         private RobotConfig _armored = null!;
         private RobotConfig _explosive = null!;
         private FakeRandom _random = null!;
+        private TuningConfig _defaults = null!;
+        private RunTuning _tuning = null!;
         private ConvoyComposer _composer = null!;
         private List<RobotConfig> _robots = null!;
 
@@ -34,13 +37,16 @@ namespace ConvoyPrototype.Game.Tests
             level.FindProperty("_armored").objectReferenceValue = _armored;
             level.ApplyModifiedPropertiesWithoutUndo();
             _random = new FakeRandom();
-            _composer = new ConvoyComposer(_random, _level);
+            _defaults = ScriptableObject.CreateInstance<TuningConfig>();
+            _tuning = new RunTuning(_defaults);
+            _composer = new ConvoyComposer(_random, _level, _tuning);
             _robots = new List<RobotConfig>();
         }
 
         [TearDown]
         public void TearDown()
         {
+            Object.DestroyImmediate(_defaults);
             Object.DestroyImmediate(_level);
             Object.DestroyImmediate(_light);
             Object.DestroyImmediate(_armored);
@@ -49,13 +55,13 @@ namespace ConvoyPrototype.Game.Tests
 
         [TestCase(Roll.Lowest, Description = "The lowest roll gives the fewest robots.")]
         [TestCase(Roll.Highest, Description = "The highest roll gives the most robots: the maximum is included.")]
-        public void TheCountFollowsTheRollWithinTheLevelsRange(Roll roll)
+        public void TheCountFollowsTheRollWithinTheTunedRange(Roll roll)
         {
             _random.IsRangeHigh = roll == Roll.Highest;
 
             _composer.Compose(_robots);
 
-            int expected = roll == Roll.Highest ? _level.MaxRobots : _level.MinRobots;
+            int expected = roll == Roll.Highest ? _tuning.RobotsMax : _tuning.RobotsMin;
             Assert.That(_robots.Count, Is.EqualTo(expected));
         }
 
@@ -74,7 +80,7 @@ namespace ConvoyPrototype.Game.Tests
 
         [TestCase(Roll.Lowest)]
         [TestCase(Roll.Highest)]
-        public void TheLevelsCountOfDistinctPlacesTurnExplosiveNeverTheHead(Roll roll)
+        public void TheTunedCountOfDistinctPlacesTurnExplosiveNeverTheHead(Roll roll)
         {
             SetExplosives(2);
             _random.IsRangeHigh = roll == Roll.Highest;
@@ -89,10 +95,8 @@ namespace ConvoyPrototype.Game.Tests
         [Test]
         public void AConvoyTooShortForTheExplosivesGetsOneFewerThanItsRobots()
         {
-            var level = new SerializedObject(_level);
-            level.FindProperty("_minRobots").intValue = 3;
-            level.FindProperty("_maxRobots").intValue = 3;
-            level.ApplyModifiedPropertiesWithoutUndo();
+            _tuning.Pending.RobotsMin = 3;
+            _tuning.Pending.RobotsMax = 3;
             SetExplosives(5);
 
             _composer.Compose(_robots);
@@ -106,8 +110,9 @@ namespace ConvoyPrototype.Game.Tests
         {
             var level = new SerializedObject(_level);
             level.FindProperty("_explosive").objectReferenceValue = _explosive;
-            level.FindProperty("_explosiveCount").intValue = count;
             level.ApplyModifiedPropertiesWithoutUndo();
+            _tuning.Pending.Explosives = count;
+            _tuning.Apply();
         }
     }
 }

@@ -16,7 +16,7 @@ namespace ConvoyPrototype.Game.Tests
         {
             _fixture = new ConvoyFixture();
             _view = new FakeConvoyView();
-            _presenter = new ConvoyPresenter(_fixture.Convoy, _fixture.Damage, _fixture.Level, _fixture.Blast, _view);
+            _presenter = new ConvoyPresenter(_fixture.Convoy, _fixture.Damage, _fixture.Level, _fixture.Blast, _view, _fixture.Tuning);
             _fixture.Input.Press();
         }
 

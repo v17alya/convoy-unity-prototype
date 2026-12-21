@@ -17,5 +17,6 @@ namespace ConvoyPrototype.Game.Palette
         RobotBody = 11,
         ReactorBody = 12,
         TurretBody = 13,
+        Bullet = 14,
     }
 }

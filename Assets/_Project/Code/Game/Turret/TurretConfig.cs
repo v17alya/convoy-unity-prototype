@@ -2,8 +2,8 @@ using UnityEngine;
 
 namespace ConvoyPrototype.Game.Turret
 {
-    // The player's turret: where it stands, how fast it turns and fires, and its bullets. The turret reads these
-    // every frame, so an edit in Play applies at once.
+    // The player's turret: where it stands, how fast it turns, and its bullets. The turret reads these every frame,
+    // so an edit in Play applies at once. Its fire rate is the run's tuning (`TuningConfig`).
     [CreateAssetMenu(menuName = GameMenus.Root + "Turret Config", fileName = nameof(TurretConfig))]
     public sealed class TurretConfig : ScriptableObject
     {
@@ -20,11 +20,6 @@ namespace ConvoyPrototype.Game.Turret
         [Min(0f)]
         [Tooltip("Distance from the centre to the barrel's tip, where bullets start, world units.")]
         private float _barrelLength = 0.4265f;
-
-        [SerializeField]
-        [Min(0.01f)]
-        [Tooltip("Shots per second while the finger is held.")]
-        private float _fireRate = 6f;
 
         [SerializeField]
         [Min(0.01f)]
@@ -46,8 +41,6 @@ namespace ConvoyPrototype.Game.Turret
         public float TurnSpeed => _turnSpeed;
 
         public float BarrelLength => _barrelLength;
-
-        public float FireRate => _fireRate;
 
         public float BulletSpeed => _bulletSpeed;
 

@@ -12,7 +12,8 @@ namespace ConvoyPrototype.Game.Turret
     // The turret's bullets in flight. Each moves in a straight line at the bullet speed, tested along the whole path
     // it covers in a frame against every living module's circle, so no frame time lets it pass through one; the
     // nearest module on the path takes the hit and the bullet is gone. A bullet that leaves what the camera shows is
-    // gone too. Bullets fly only while the run is on, and a new run starts with none and with the shot counts at 0.
+    // gone too. Bullets fly only while the run is on and leave the field when it ends; a new run starts with the shot
+    // counts at 0.
     // It ticks before the turret: a new shot moves only for its age within the frame it was fired in.
     public sealed class Bullets : IBulletSink, IShotStats, ITickable, IDisposable
     {
@@ -49,7 +50,7 @@ namespace ConvoyPrototype.Game.Turret
 
         public void Spawn(Vector2 origin, Vector2 direction, float age)
         {
-            if (Count == Capacity)
+            if (Count == Capacity || _session.State != SessionState.Playing)
             {
                 return;
             }
@@ -57,7 +58,7 @@ namespace ConvoyPrototype.Game.Turret
             Fired++;
             _bullets[Count] = new Bullet { Position = origin, Direction = direction };
             Count++;
-            if (!Advance(Count - 1, _config.BulletSpeed * Mathf.Max(0f, age)))
+            if (!Advance(Count - 1, _config.BulletSpeed * Mathf.Max(0f, age)) && _session.State == SessionState.Playing)
             {
                 Remove(Count - 1);
             }
@@ -73,10 +74,18 @@ namespace ConvoyPrototype.Game.Turret
             float step = _config.BulletSpeed * deltaTime;
             for (int i = Count - 1; i >= 0; i--)
             {
-                if (!Advance(i, step))
+                if (Advance(i, step))
                 {
-                    Remove(i);
+                    continue;
                 }
+
+                // A hit that ends the run has already taken every bullet off.
+                if (_session.State != SessionState.Playing)
+                {
+                    return;
+                }
+
+                Remove(i);
             }
         }
 
@@ -85,10 +94,17 @@ namespace ConvoyPrototype.Game.Turret
             _session.StateChanged -= OnSessionStateChanged;
         }
 
-        // A run goes back to Ready only through a restart. The session's restart list can't hold the bullets: they
-        // need the session, and the session would need them to be built.
+        // The end of a run takes the bullets in flight off the field and keeps the counts for the end screen. A run
+        // goes back to Ready only through a restart. The session's restart list can't hold the bullets: they need the
+        // session, and the session would need them to be built.
         private void OnSessionStateChanged(SessionState state)
         {
+            if (state is SessionState.Won or SessionState.Lost)
+            {
+                Count = 0;
+                return;
+            }
+
             if (state != SessionState.Ready)
             {
                 return;

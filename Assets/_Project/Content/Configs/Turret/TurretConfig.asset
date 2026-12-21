@@ -15,7 +15,6 @@ MonoBehaviour:
   _position: {x: 0, y: -2.5}
   _turnSpeed: 720
   _barrelLength: 0.4265
-  _fireRate: 6
   _bulletSpeed: 16
   _bulletRadius: 0.0355
   _damage: 1

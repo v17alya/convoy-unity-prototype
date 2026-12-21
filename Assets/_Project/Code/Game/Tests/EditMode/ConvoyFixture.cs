@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using ConvoyPrototype.Game.Convoy;
 using ConvoyPrototype.Game.Route;
 using ConvoyPrototype.Game.Session;
+using ConvoyPrototype.Game.Settings;
 using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -15,8 +16,14 @@ namespace ConvoyPrototype.Game.Tests
     // config is there for the tests that make a blast.
     public sealed class ConvoyFixture : IDisposable
     {
-        public ConvoyFixture(int explosives = 0, int explosiveHp = 3)
+        // tuning: the run's tuning the chain reads; without one, the fixture's own with the tuning config's defaults.
+        // Either way its explosives are set to the count asked for.
+        public ConvoyFixture(int explosives = 0, int explosiveHp = 3, RunTuning tuning = null)
         {
+            TuningDefaults = ScriptableObject.CreateInstance<TuningConfig>();
+            Tuning = tuning ?? new RunTuning(TuningDefaults);
+            Tuning.Pending.Explosives = explosives;
+            Tuning.Apply();
             SessionConfig = ScriptableObject.CreateInstance<SessionConfig>();
             Light = ScriptableObject.CreateInstance<RobotConfig>();
             Armored = ScriptableObject.CreateInstance<RobotConfig>();
@@ -30,7 +37,6 @@ namespace ConvoyPrototype.Game.Tests
             level.FindProperty("_light").objectReferenceValue = Light;
             level.FindProperty("_armored").objectReferenceValue = Armored;
             level.FindProperty("_explosive").objectReferenceValue = explosives > 0 ? Explosive : null;
-            level.FindProperty("_explosiveCount").intValue = explosives;
             level.ApplyModifiedPropertiesWithoutUndo();
             Blast = ScriptableObject.CreateInstance<BlastConfig>();
 
@@ -38,9 +44,13 @@ namespace ConvoyPrototype.Game.Tests
             Random = new FakeRandom { NextValue = 0.99f };
             Session = new GameSession(Input, SessionConfig, Array.Empty<IRestartable>());
             var route = new PolylineRoute(new List<Vector2> { Vector2.zero, new Vector2(100f, 0f) });
-            Convoy = new ConvoyChain(Session, route, Level, new ConvoyComposer(Random, Level));
+            Convoy = new ConvoyChain(Session, route, Level, new ConvoyComposer(Random, Level, Tuning), Tuning);
             Damage = new ConvoyDamage(Session, Convoy);
         }
+
+        public TuningConfig TuningDefaults { get; }
+
+        public RunTuning Tuning { get; }
 
         public SessionConfig SessionConfig { get; }
 
@@ -82,6 +92,7 @@ namespace ConvoyPrototype.Game.Tests
             Object.DestroyImmediate(Explosive);
             Object.DestroyImmediate(Blast);
             Object.DestroyImmediate(SessionConfig);
+            Object.DestroyImmediate(TuningDefaults);
         }
     }
 }

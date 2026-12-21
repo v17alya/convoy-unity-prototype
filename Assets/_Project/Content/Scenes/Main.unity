@@ -1366,6 +1366,7 @@ MonoBehaviour:
   _leadMarkConfig: {fileID: 11400000, guid: ecf588ae4a1a047369d661924425caf4, type: 2}
   _leadMarkView: {fileID: 1346270473}
   _targetMarkView: {fileID: 1187120111}
+  _feelConfig: {fileID: 11400000, guid: 53945ddc147174512a861c537756bcca, type: 2}
 --- !u!114 &1118812270
 MonoBehaviour:
   m_ObjectHideFlags: 0

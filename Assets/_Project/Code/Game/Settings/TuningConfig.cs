@@ -3,8 +3,9 @@ using UnityEngine;
 
 namespace ConvoyPrototype.Game.Settings
 {
-    // What the settings screen lets the player tune: each row's range, step and default. The defaults stand in for
-    // the gameplay configs' own values until the game reads those.
+    // What the settings screen lets the player tune: each row's range, step and default. The game reads the applied
+    // values at every restart; the defaults equal the gameplay configs' values (robots, explosives, blast, fire rate)
+    // and leave the speed and the HP at 1×, which the content guard checks.
     [CreateAssetMenu(menuName = GameMenus.Root + "Tuning Config", fileName = nameof(TuningConfig))]
     public sealed class TuningConfig : ScriptableObject, ITuningDefaults
     {
@@ -30,7 +31,7 @@ namespace ConvoyPrototype.Game.Settings
 
         [SerializeField]
         [Tooltip("Damage of a blast to each module it reaches.")]
-        private Row _blastDamage = new Row(0f, 5f, 1f, 2f);
+        private Row _blastDamage = new Row(0f, 5f, 1f, 3f);
 
         [SerializeField]
         [Tooltip("Modules on each side of the explosive a blast reaches.")]
@@ -38,7 +39,7 @@ namespace ConvoyPrototype.Game.Settings
 
         [SerializeField]
         [Tooltip("Shots a second.")]
-        private Row _fireRate = new Row(3f, 12f, 1f, 8f);
+        private Row _fireRate = new Row(3f, 12f, 1f, 6f);
 
         public Row RobotsRow => _robots;
 

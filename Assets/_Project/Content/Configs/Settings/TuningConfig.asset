@@ -37,7 +37,7 @@ MonoBehaviour:
     _min: 0
     _max: 5
     _step: 1
-    _default: 2
+    _default: 3
   _blastReach:
     _min: 0
     _max: 3
@@ -47,4 +47,4 @@ MonoBehaviour:
     _min: 3
     _max: 12
     _step: 1
-    _default: 8
+    _default: 6

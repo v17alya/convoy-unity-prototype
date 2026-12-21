@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using ConvoyPrototype.Game.Convoy;
 using ConvoyPrototype.Game.Route;
 using ConvoyPrototype.Game.Session;
+using ConvoyPrototype.Game.Settings;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -21,6 +22,8 @@ namespace ConvoyPrototype.Game.Tests
         private RobotConfig _armored = null!;
         private FakeDragInput _input = null!;
         private FakeRandom _random = null!;
+        private TuningConfig _defaults = null!;
+        private RunTuning _tuning = null!;
         private GameSession _session = null!;
         private ConvoyChain _convoy = null!;
 
@@ -43,7 +46,9 @@ namespace ConvoyPrototype.Game.Tests
 
             // A straight route along +X, long enough that no test reaches its end.
             var route = new PolylineRoute(new List<Vector2> { Vector2.zero, new Vector2(100f, 0f) });
-            _convoy = new ConvoyChain(_session, route, _level, new ConvoyComposer(_random, _level));
+            _defaults = ScriptableObject.CreateInstance<TuningConfig>();
+            _tuning = new RunTuning(_defaults);
+            _convoy = new ConvoyChain(_session, route, _level, new ConvoyComposer(_random, _level, _tuning), _tuning);
         }
 
         [TearDown]
@@ -51,6 +56,7 @@ namespace ConvoyPrototype.Game.Tests
         {
             _convoy.Dispose();
             _session.Dispose();
+            Object.DestroyImmediate(_defaults);
             Object.DestroyImmediate(_level);
             Object.DestroyImmediate(_light);
             Object.DestroyImmediate(_armored);
@@ -92,7 +98,7 @@ namespace ConvoyPrototype.Game.Tests
             IReadOnlyList<ConvoyModule> modules = _convoy.Modules;
             for (int i = 0; i < modules.Count; i++)
             {
-                float expected = before[i] + _level.Speed * 0.5f;
+                float expected = before[i] + _convoy.Speed * 0.5f;
                 Assert.That(modules[i].Distance, Is.EqualTo(expected).Within(Tolerance), $"module {i}");
                 Assert.That(modules[i].Position.x, Is.EqualTo(expected).Within(Tolerance), $"module {i}");
             }
@@ -115,7 +121,7 @@ namespace ConvoyPrototype.Game.Tests
 
             IReadOnlyList<ConvoyModule> modules = _convoy.Modules;
             Assert.That(rebuilds, Is.EqualTo(1));
-            Assert.That(modules.Count, Is.EqualTo(_level.MaxRobots));
+            Assert.That(modules.Count, Is.EqualTo(_tuning.RobotsMax));
             Assert.That(modules.Count, Is.Not.EqualTo(firstCount));
             Assert.That(modules, Has.All.Property(nameof(ConvoyModule.Robot)).EqualTo(_armored));
             for (int i = 0; i < modules.Count; i++)
@@ -133,7 +139,7 @@ namespace ConvoyPrototype.Game.Tests
             _input.Press();
 
             // Far enough for the head and the robot behind it.
-            _convoy.Tick((_level.Spacing + 0.02f) / _level.Speed);
+            _convoy.Tick((_level.Spacing + 0.02f) / _convoy.Speed);
 
             Assert.That(_convoy.Modules[1].Distance, Is.GreaterThanOrEqualTo(_level.HeadStart + 0.01f), "the second robot passed the end");
             Assert.That(_session.State, Is.EqualTo(SessionState.Lost));
@@ -157,7 +163,7 @@ namespace ConvoyPrototype.Game.Tests
         [Test]
         public void ARobotShortOfTheEndKeepsTheRunGoing()
         {
-            UseRouteEndingAhead(_level.Speed * 0.5f + 0.01f);
+            UseRouteEndingAhead(_convoy.Speed * 0.5f + 0.01f);
             _input.Press();
 
             _convoy.Tick(0.5f);
@@ -181,7 +187,7 @@ namespace ConvoyPrototype.Game.Tests
         {
             _convoy.Dispose();
             var route = new PolylineRoute(new List<Vector2> { Vector2.zero, new Vector2(_level.HeadStart + distance, 0f) });
-            _convoy = new ConvoyChain(_session, route, _level, new ConvoyComposer(_random, _level));
+            _convoy = new ConvoyChain(_session, route, _level, new ConvoyComposer(_random, _level, _tuning), _tuning);
         }
 
         private float[] Distances()

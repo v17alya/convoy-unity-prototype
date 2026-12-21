@@ -1,28 +1,33 @@
 using System.Collections.Generic;
+using ConvoyPrototype.Game.Settings;
 using ConvoyPrototype.Shared.Randomness;
 
 namespace ConvoyPrototype.Game.Convoy
 {
-    // Rolls a convoy: its length within the level's range, each robot armored with the level's share, then the
-    // level's count of explosives at distinct random places behind the head. A convoy too short for them all gets
-    // one fewer than its robots.
+    // Rolls a convoy: its length within the range, each robot armored with the level's share, then the count of
+    // explosives at distinct random places behind the head. A convoy too short for them all gets one fewer than its
+    // robots. The range and the count come from the run's tuning, read at every roll.
     public sealed class ConvoyComposer
     {
         private readonly IRandom _random;
         private readonly LevelConfig _config;
+        private readonly RunTuning _tuning;
         private readonly List<int> _places = new List<int>();
 
-        public ConvoyComposer(IRandom random, LevelConfig config)
+        public ConvoyComposer(IRandom random, LevelConfig config, RunTuning tuning)
         {
             _random = random;
             _config = config;
+            _tuning = tuning;
         }
 
         // Fills robots, head first.
         public void Compose(List<RobotConfig> robots)
         {
             robots.Clear();
-            int count = _random.Range(_config.MinRobots, _config.MaxRobots + 1);
+            int min = _tuning.RobotsMin;
+            int max = System.Math.Max(min, _tuning.RobotsMax);
+            int count = _random.Range(min, max + 1);
             for (int i = 0; i < count; i++)
             {
                 robots.Add(_random.Value() < _config.ArmoredShare ? _config.Armored : _config.Light);
@@ -45,7 +50,7 @@ namespace ConvoyPrototype.Game.Convoy
                 _places.Add(i);
             }
 
-            int explosives = System.Math.Min(_config.ExplosiveCount, _places.Count);
+            int explosives = System.Math.Min(_tuning.Explosives, _places.Count);
             for (int i = 0; i < explosives; i++)
             {
                 int pick = _random.Range(i, _places.Count);

@@ -71,6 +71,11 @@ namespace ConvoyPrototype.Game.Palette
         [Tooltip("The turret's dark body inside its ring.")]
         private Color _turretBody = new Color32(0x06, 0x1a, 0x24, 0xff);
 
+        [SerializeField]
+        [ColorUsage(false, true)]
+        [Tooltip("Bullets: the player's cyan at a glow low enough that Bloom keeps its hue instead of turning it white.")]
+        private Color _bullet = new Color(0.114f * 1.6f, 0.914f * 1.6f, 1f * 1.6f, 1f);
+
 #if UNITY_EDITOR
         // Raised when the asset is edited, so shapes that baked its colours into their meshes rebuild them.
         public event Action? Changed;
@@ -104,6 +109,8 @@ namespace ConvoyPrototype.Game.Palette
 
         public Color TurretBody => _turretBody;
 
+        public Color Bullet => _bullet;
+
         // The role's colour as authored, for what Unity converts to the colour space itself: material colours, the
         // camera background, UI.
         public Color Get(PaletteRole role)
@@ -124,6 +131,7 @@ namespace ConvoyPrototype.Game.Palette
                 PaletteRole.RobotBody => _robotBody,
                 PaletteRole.ReactorBody => _reactorBody,
                 PaletteRole.TurretBody => _turretBody,
+                PaletteRole.Bullet => _bullet,
                 _ => throw new ArgumentOutOfRangeException(nameof(role), role, null),
             };
         }

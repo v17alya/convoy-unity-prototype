@@ -4,6 +4,8 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using ConvoyPrototype.Game.Convoy;
+using ConvoyPrototype.Game.Feel;
+using ConvoyPrototype.Game.Settings;
 using ConvoyPrototype.Game.Shapes;
 using ConvoyPrototype.Game.Turret;
 using UnityEditor;
@@ -13,9 +15,10 @@ using UnityEngine.Rendering;
 namespace ConvoyPrototype.Editor.Guards
 {
     // Game data the Inspector can't stop from being wrong: the convoy's configs within their ranges and with their
-    // references set (the blast's too), the turret's values above 0, every robot view with its parts wired and its
-    // HP bar and blast radius in their bands, the lead and target marks in theirs, and every neon shape with the
-    // palette and the material it draws with.
+    // references set (the blast's too), the turret's values above 0, the feel config there and within its ranges,
+    // the tuning's defaults a playable balance, every robot view with its parts wired and its HP bar and blast radius
+    // in their bands, the lead and target marks in theirs, and every neon shape with the palette and the material it
+    // draws with.
     public static class ContentRules
     {
         private const string MissingReference = "{fileID: 0}";
@@ -34,11 +37,6 @@ namespace ConvoyPrototype.Editor.Guards
             foreach (LevelConfig level in levels)
             {
                 string path = AssetDatabase.GetAssetPath(level);
-                if (level.MinRobots < 1 || level.MinRobots > level.MaxRobots)
-                {
-                    found.Add($"{path}: robots {level.MinRobots}..{level.MaxRobots}, wanted 1 <= min <= max");
-                }
-
                 if (level.Spacing <= 0f || level.Speed <= 0f || level.HitFlashTime <= 0f)
                 {
                     found.Add($"{path}: spacing, speed and the hit flash time must be above 0");
@@ -49,14 +47,9 @@ namespace ConvoyPrototype.Editor.Guards
                     found.Add($"{path}: the light and the armored robot must be set");
                 }
 
-                if (level.ExplosiveCount > 0 && (level.Explosive == null || !level.Explosive.IsExplosive))
+                if (level.Explosive == null || !level.Explosive.IsExplosive)
                 {
                     found.Add($"{path}: the explosive robot must be set and explosive");
-                }
-
-                if (level.ExplosiveCount < 0 || level.ExplosiveCount > level.MinRobots - 1)
-                {
-                    found.Add($"{path}: {level.ExplosiveCount} explosives, wanted 0..{level.MinRobots - 1} (behind the head of the shortest convoy)");
                 }
             }
 
@@ -68,9 +61,9 @@ namespace ConvoyPrototype.Editor.Guards
 
             foreach (BlastConfig blast in blasts)
             {
-                if (blast.Damage < 1 || blast.Reach < 1 || blast.RadiusMargin < 0f)
+                if (blast.RadiusMargin < 0f)
                 {
-                    found.Add($"{AssetDatabase.GetAssetPath(blast)}: damage and reach must be at least 1 and the radius margin not below 0");
+                    found.Add($"{AssetDatabase.GetAssetPath(blast)}: the radius margin must not be below 0");
                 }
             }
 
@@ -133,9 +126,63 @@ namespace ConvoyPrototype.Editor.Guards
 
             foreach (TurretConfig turret in turrets)
             {
-                if (turret.TurnSpeed <= 0f || turret.BarrelLength <= 0f || turret.FireRate <= 0f || turret.BulletSpeed <= 0f || turret.BulletRadius <= 0f || turret.Damage < 1)
+                if (turret.TurnSpeed <= 0f || turret.BarrelLength <= 0f || turret.BulletSpeed <= 0f || turret.BulletRadius <= 0f || turret.Damage < 1)
                 {
-                    found.Add($"{AssetDatabase.GetAssetPath(turret)}: turn speed, barrel length, fire rate, bullet speed, bullet radius and damage must be above 0");
+                    found.Add($"{AssetDatabase.GetAssetPath(turret)}: turn speed, barrel length, bullet speed, bullet radius and damage must be above 0");
+                }
+            }
+
+            var feels = Load<FeelConfig>().ToList();
+            if (feels.Count == 0)
+            {
+                found.Add("no FeelConfig asset");
+            }
+
+            // A hit-stop past a few frames reads as a freeze, not a punch.
+            foreach (FeelConfig feel in feels)
+            {
+                if (feel.HitStop < 0f || feel.HitStop > 0.1f || feel.DestroyShake < 0f || feel.BlastShake < feel.DestroyShake
+                    || feel.DestroyShakeTime <= 0f || feel.BlastShakeTime <= 0f || feel.ShakeFrequency <= 0f || feel.HitHapticInterval < 0f)
+                {
+                    found.Add($"{AssetDatabase.GetAssetPath(feel)}: hit-stop within 0..0.1 s, shakes not below 0 with the blast's at least the destroy's, shake times and frequency above 0, haptic interval not below 0");
+                }
+            }
+
+            return found;
+        }
+
+        // The tuning's defaults are the game's balance: the convoy's size and explosives, the blast and the fire rate
+        // come from there alone.
+        public static List<string> CheckTuningDefaults()
+        {
+            var found = new List<string>();
+            var tunings = Load<TuningConfig>().ToList();
+            if (tunings.Count == 0)
+            {
+                found.Add("no TuningConfig asset");
+            }
+
+            foreach (TuningConfig tuning in tunings)
+            {
+                string path = AssetDatabase.GetAssetPath(tuning);
+                if (tuning.RobotsMin < 1 || tuning.RobotsMin > tuning.RobotsMax)
+                {
+                    found.Add($"{path}: robots {tuning.RobotsMin}..{tuning.RobotsMax}, wanted 1 <= min <= max");
+                }
+
+                if (tuning.Explosives < 0 || tuning.Explosives > tuning.RobotsMin - 1)
+                {
+                    found.Add($"{path}: {tuning.Explosives} explosives, wanted 0..{tuning.RobotsMin - 1} (behind the head of the shortest convoy)");
+                }
+
+                if (tuning.BlastDamage < 1 || tuning.BlastReach < 1 || tuning.FireRate <= 0f)
+                {
+                    found.Add($"{path}: blast damage and reach must be at least 1 and the fire rate above 0");
+                }
+
+                if (!Mathf.Approximately(tuning.ChainSpeed, 1f) || !Mathf.Approximately(tuning.RobotHp, 1f))
+                {
+                    found.Add($"{path}: the speed and the HP multipliers must default to 1");
                 }
             }
 

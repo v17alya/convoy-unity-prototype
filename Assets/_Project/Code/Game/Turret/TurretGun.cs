@@ -11,8 +11,9 @@ namespace ConvoyPrototype.Game.Turret
     // The player's turret. While the run is on and a finger is held, the barrel aims as the applied control mode says
     // and fires along itself at the fire rate. The first shot of a hold goes at once, from the tip; the cooldown runs
     // on while the finger is up, so tapping fires no faster than holding. Later shots are counted against time, so a
-    // long frame fires every shot it covers, each with its age. A restart points the barrel up again.
-    public sealed class TurretGun : ITickable, IDisposable
+    // long frame fires every shot it covers, each with its age. A restart points the barrel up again and reads the
+    // fire rate from the run's tuning.
+    public sealed class TurretGun : ITickable, IShotEvents, IDisposable
     {
         private const float StartAngle = 90f;
 
@@ -24,6 +25,7 @@ namespace ConvoyPrototype.Game.Turret
         private readonly IAimInput _dialAim;
         private readonly IBulletSink _bullets;
         private float _untilShot;
+        private float _fireRate;
 
         public TurretGun(GameSession session, IDragInput input, IFieldSpace field, TurretConfig config, AimConfig aim, RunTuning tuning, IBulletSink bullets)
         {
@@ -34,8 +36,11 @@ namespace ConvoyPrototype.Game.Turret
             _pointAim = new PointAim(input, field, config);
             _dialAim = new DialAim(input, field, config, aim);
             _bullets = bullets;
+            _fireRate = tuning.FireRate;
             _session.StateChanged += OnSessionStateChanged;
         }
+
+        public event Action<Vector2, Vector2>? Fired;
 
         // The barrel's direction: degrees from +X, counter-clockwise.
         public float Angle { get; private set; } = StartAngle;
@@ -71,11 +76,13 @@ namespace ConvoyPrototype.Game.Turret
             float radians = Angle * Mathf.Deg2Rad;
             var direction = new Vector2(Mathf.Cos(radians), Mathf.Sin(radians));
             Vector2 tip = _config.Position + direction * _config.BarrelLength;
-            float interval = 1f / _config.FireRate;
-            while (_untilShot <= 0f)
+            float interval = 1f / _fireRate;
+            // A shot that ends the run is the last one of a long frame.
+            while (_untilShot <= 0f && _session.State == SessionState.Playing)
             {
                 // The overshoot is how long ago the shot was due within this frame.
                 _bullets.Spawn(tip, direction, -_untilShot);
+                Fired?.Invoke(tip, direction);
                 _untilShot += interval;
             }
         }
@@ -97,6 +104,7 @@ namespace ConvoyPrototype.Game.Turret
             Angle = StartAngle;
             IsAiming = false;
             _untilShot = 0f;
+            _fireRate = _tuning.FireRate;
         }
     }
 }

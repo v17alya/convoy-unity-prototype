@@ -2,21 +2,11 @@ using UnityEngine;
 
 namespace ConvoyPrototype.Game.Convoy
 {
-    // The convoy of a run: how many robots, which kinds and how many explosives, how far apart, how fast, how far
-    // along the route the head starts, and how long a hit robot flashes.
+    // The convoy of a run: which kinds of robots, how far apart, how fast, how far along the route the head starts,
+    // how long a hit robot flashes. How many robots and explosives a convoy has is the run's tuning (`TuningConfig`).
     [CreateAssetMenu(menuName = GameMenus.Root + "Level Config", fileName = nameof(LevelConfig))]
     public sealed class LevelConfig : ScriptableObject
     {
-        [SerializeField]
-        [Min(1)]
-        [Tooltip("Fewest robots in a convoy.")]
-        private int _minRobots = 6;
-
-        [SerializeField]
-        [Min(1)]
-        [Tooltip("Most robots in a convoy.")]
-        private int _maxRobots = 8;
-
         [SerializeField]
         [Range(0f, 1f)]
         [Tooltip("Chance that a robot is armored rather than light.")]
@@ -30,11 +20,6 @@ namespace ConvoyPrototype.Game.Convoy
 
         [SerializeField]
         private RobotConfig _explosive = null!;
-
-        [SerializeField]
-        [Min(0)]
-        [Tooltip("Explosive modules in a convoy, never the head; a short convoy gets at most one fewer than its robots.")]
-        private int _explosiveCount = 1;
 
         [SerializeField]
         [Min(0.01f)]
@@ -60,10 +45,6 @@ namespace ConvoyPrototype.Game.Convoy
         public event System.Action? Changed;
 #endif
 
-        public int MinRobots => _minRobots;
-
-        public int MaxRobots => _maxRobots;
-
         public float ArmoredShare => _armoredShare;
 
         public RobotConfig Light => _light;
@@ -71,8 +52,6 @@ namespace ConvoyPrototype.Game.Convoy
         public RobotConfig Armored => _armored;
 
         public RobotConfig Explosive => _explosive;
-
-        public int ExplosiveCount => _explosiveCount;
 
         public float Spacing => _spacing;
 
@@ -82,13 +61,11 @@ namespace ConvoyPrototype.Game.Convoy
 
         public float HitFlashTime => _hitFlashTime;
 
+#if UNITY_EDITOR
         private void OnValidate()
         {
-            _minRobots = Mathf.Max(1, _minRobots);
-            _maxRobots = Mathf.Max(_minRobots, _maxRobots);
-#if UNITY_EDITOR
             Changed?.Invoke();
-#endif
         }
+#endif
     }
 }

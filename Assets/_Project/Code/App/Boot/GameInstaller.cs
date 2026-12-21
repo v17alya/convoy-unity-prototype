@@ -1,6 +1,7 @@
 using ConvoyPrototype.Game.Audio;
 using ConvoyPrototype.Game.Controls;
 using ConvoyPrototype.Game.Convoy;
+using ConvoyPrototype.Game.Feel;
 using ConvoyPrototype.Game.Field;
 using ConvoyPrototype.Game.Haptics;
 using ConvoyPrototype.Game.Palette;
@@ -102,6 +103,9 @@ namespace ConvoyPrototype.App.Boot
         [SerializeField]
         private TargetMarkView _targetMarkView = null!;
 
+        [SerializeField]
+        private FeelConfig _feelConfig = null!;
+
         public void InstallBindings(ContainerBuilder containerBuilder)
         {
             Application.targetFrameRate = TargetFrameRate;
@@ -126,12 +130,12 @@ namespace ConvoyPrototype.App.Boot
             containerBuilder.RegisterValue(_leadMarkConfig);
             containerBuilder.RegisterValue(_leadMarkView, new[] { typeof(ILeadMarkView) });
             containerBuilder.RegisterValue(_targetMarkView, new[] { typeof(ITargetMarkView) });
+            containerBuilder.RegisterValue(_feelConfig);
             containerBuilder.RegisterType(typeof(SystemRandom), new[] { typeof(IRandom) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(FieldSpace), new[] { typeof(IFieldSpace) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterValue(_screensConfig);
             containerBuilder.RegisterValue(_endBackdrop);
 
-            // Placeholder defaults until the gameplay configs give their own.
             containerBuilder.RegisterValue(_tuningConfig, new[] { typeof(TuningConfig), typeof(ITuningDefaults) });
 
             // The ticker runs in registration order: input first, then the session that reads it.
@@ -139,6 +143,7 @@ namespace ConvoyPrototype.App.Boot
             containerBuilder.RegisterType(typeof(PointerDrag), new[] { typeof(IDragInput), typeof(IUnscaledTickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(GameSession), new[] { typeof(GameSession), typeof(IUnscaledTickable) }, Lifetime.Singleton, Resolution.Eager);
             containerBuilder.RegisterType(typeof(GamePause), new[] { typeof(GamePause) }, Lifetime.Singleton, Resolution.Lazy);
+            containerBuilder.RegisterType(typeof(TimeScaler), new[] { typeof(TimeScaler), typeof(IRestartable), typeof(IUnscaledTickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(RunTuning), new[] { typeof(RunTuning) }, Lifetime.Singleton, Resolution.Lazy);
 #if UNITY_ANDROID && !UNITY_EDITOR
             containerBuilder.RegisterType(typeof(AndroidHaptics), new[] { typeof(IHaptics) }, Lifetime.Singleton, Resolution.Lazy);
@@ -164,11 +169,14 @@ namespace ConvoyPrototype.App.Boot
 
             // Bullets in flight move before the turret fires, so a new shot moves only for its age in this frame.
             containerBuilder.RegisterType(typeof(Bullets), new[] { typeof(Bullets), typeof(IBulletSink), typeof(IShotStats), typeof(ITickable) }, Lifetime.Singleton, Resolution.Lazy);
-            containerBuilder.RegisterType(typeof(TurretGun), new[] { typeof(TurretGun), typeof(ITickable) }, Lifetime.Singleton, Resolution.Lazy);
+            containerBuilder.RegisterType(typeof(TurretGun), new[] { typeof(TurretGun), typeof(IShotEvents), typeof(ITickable) }, Lifetime.Singleton, Resolution.Lazy);
 
             // Screens read the game after it has ticked.
             containerBuilder.RegisterType(typeof(ScreenRouter), new[] { typeof(ScreenRouter), typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(CameraFit), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
+
+            // The shake puts the camera at its rest place plus the offset, after the fit.
+            containerBuilder.RegisterType(typeof(CameraShake), new[] { typeof(ICameraShake), typeof(IUnscaledTickable), typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(ConvoyPresenter), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(TurretPresenter), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(BulletsPresenter), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
@@ -178,6 +186,9 @@ namespace ConvoyPrototype.App.Boot
             containerBuilder.RegisterType(typeof(EndScreenPresenter), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(SettingsPresenter), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(EndBackdropPresenter), new[] { typeof(EndBackdropPresenter) }, Lifetime.Singleton, Resolution.Eager);
+
+            // Nothing asks for the feel hooks; they only listen, so they are made up front.
+            containerBuilder.RegisterType(typeof(FeelHooks), new[] { typeof(FeelHooks), typeof(IUnscaledTickable) }, Lifetime.Singleton, Resolution.Eager);
         }
     }
 }

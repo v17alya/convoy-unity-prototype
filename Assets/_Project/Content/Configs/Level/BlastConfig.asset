@@ -12,7 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fbbdd2cc1dad84e5186402e4e6440fe2, type: 3}
   m_Name: BlastConfig
   m_EditorClassIdentifier: ConvoyPrototype.Game::ConvoyPrototype.Game.Convoy.BlastConfig
-  _damage: 3
-  _reach: 1
   _chain: 1
   _radiusMargin: 0.3

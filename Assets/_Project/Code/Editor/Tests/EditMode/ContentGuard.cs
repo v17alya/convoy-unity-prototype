@@ -23,6 +23,13 @@ namespace ConvoyPrototype.Editor.Tests
         }
 
         [Test]
+        public void TuningDefaultsAreTheBalance()
+        {
+            List<string> found = ContentRules.CheckTuningDefaults();
+            Assert.That(found, Is.Empty, "Tuning defaults:\n" + string.Join("\n", found));
+        }
+
+        [Test]
         public void RobotViewsAreWired()
         {
             List<string> found = ContentRules.CheckRobotViews();

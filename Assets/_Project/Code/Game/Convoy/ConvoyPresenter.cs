@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using ConvoyPrototype.Game.Palette;
+using ConvoyPrototype.Game.Settings;
 using ConvoyPrototype.Shared.Ticking;
 using UnityEngine;
 
@@ -20,18 +21,21 @@ namespace ConvoyPrototype.Game.Convoy
         private readonly LevelConfig _level;
         private readonly BlastConfig _blast;
         private readonly IConvoyView _view;
+        private readonly RunTuning _tuning;
         private readonly List<float> _flashLeft = new List<float>();
 #if UNITY_EDITOR
         private bool _blastDirty;
 #endif
 
-        public ConvoyPresenter(ConvoyChain convoy, ConvoyDamage damage, LevelConfig level, BlastConfig blast, IConvoyView view)
+        // The run's tuning gives the blast's reach, read when the chain is rolled.
+        public ConvoyPresenter(ConvoyChain convoy, ConvoyDamage damage, LevelConfig level, BlastConfig blast, IConvoyView view, RunTuning tuning)
         {
             _convoy = convoy;
             _damage = damage;
             _level = level;
             _blast = blast;
             _view = view;
+            _tuning = tuning;
             _convoy.Rebuilt += OnConvoyRebuilt;
             _damage.Damaged += OnModuleDamaged;
             _damage.Destroyed += OnModuleDestroyed;
@@ -139,7 +143,7 @@ namespace ConvoyPrototype.Game.Convoy
 
         private void ShowBlastRadii()
         {
-            float radius = (_blast.Reach + _blast.RadiusMargin) * _level.Spacing;
+            float radius = _blast.RadiusFor(_tuning.BlastReach, _level.Spacing);
             IReadOnlyList<ConvoyModule> modules = _convoy.Modules;
             for (int i = 0; i < modules.Count; i++)
             {

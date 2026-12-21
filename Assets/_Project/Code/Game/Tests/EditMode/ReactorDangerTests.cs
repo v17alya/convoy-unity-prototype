@@ -19,7 +19,7 @@ namespace ConvoyPrototype.Game.Tests
         {
             _fixture = new ConvoyFixture();
             _route = new PolylineRoute(new List<Vector2> { Vector2.zero, new Vector2(100f, 0f) });
-            _danger = new ReactorDanger(_fixture.Convoy, _route, _fixture.Level, _fixture.Session);
+            _danger = new ReactorDanger(_fixture.Convoy, _route, _fixture.Session);
         }
 
         [TearDown]
@@ -29,13 +29,27 @@ namespace ConvoyPrototype.Game.Tests
         }
 
         [Test]
-        public void TheTimeToImpactIsTheLivingLeadsDistanceLeftOverTheLevelsSpeed()
+        public void TheTimeToImpactIsTheLivingLeadsDistanceLeftOverTheChainsSpeed()
         {
             _fixture.Input.Press();
             ConvoyModule head = _fixture.Convoy.Modules[0];
 
             Assert.That(_fixture.Session.State, Is.EqualTo(SessionState.Playing));
-            Assert.That(_danger.SecondsToImpact, Is.EqualTo((_route.Length - head.Distance) / _fixture.Level.Speed).Within(1e-3f));
+            Assert.That(_danger.SecondsToImpact, Is.EqualTo((_route.Length - head.Distance) / (_fixture.Level.Speed * _fixture.Tuning.ChainSpeed)).Within(1e-3f));
+        }
+
+        [Test]
+        public void ATunedChainSpeedShortensTheTimeToImpact()
+        {
+            _fixture.Tuning.Pending.ChainSpeed = 2f;
+            _fixture.Tuning.Apply();
+            _fixture.Input.Press();
+            _fixture.Restart();
+            _fixture.Input.Press();
+            ConvoyModule head = _fixture.Convoy.Modules[0];
+
+            Assert.That(_fixture.Session.State, Is.EqualTo(SessionState.Playing));
+            Assert.That(_danger.SecondsToImpact, Is.EqualTo((_route.Length - head.Distance) / (_fixture.Level.Speed * 2f)).Within(1e-3f));
         }
 
         [Test]
@@ -49,7 +63,7 @@ namespace ConvoyPrototype.Game.Tests
             _fixture.Damage.Hit(head, head.Hp);
 
             Assert.That(_fixture.Session.State, Is.EqualTo(SessionState.Playing), "Only the head is destroyed.");
-            Assert.That(_danger.SecondsToImpact, Is.EqualTo((_route.Length - next.Distance) / _fixture.Level.Speed).Within(1e-3f));
+            Assert.That(_danger.SecondsToImpact, Is.EqualTo((_route.Length - next.Distance) / (_fixture.Level.Speed * _fixture.Tuning.ChainSpeed)).Within(1e-3f));
             Assert.That(_danger.SecondsToImpact, Is.GreaterThan(before));
         }
 

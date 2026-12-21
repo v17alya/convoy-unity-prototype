@@ -122,11 +122,12 @@ namespace ConvoyPrototype.Game.Tests
         {
             _fixture = new ConvoyFixture(explosives, explosiveHp);
             var blast = new SerializedObject(_fixture.Blast);
-            blast.FindProperty("_reach").intValue = reach;
-            blast.FindProperty("_damage").intValue = damage;
             blast.FindProperty("_chain").boolValue = chain;
             blast.ApplyModifiedPropertiesWithoutUndo();
-            _blast = new ConvoyBlast(_fixture.Convoy, _fixture.Damage, _fixture.Blast);
+            _fixture.Tuning.Pending.BlastReach = reach;
+            _fixture.Tuning.Pending.BlastDamage = damage;
+            _fixture.Tuning.Apply();
+            _blast = new ConvoyBlast(_fixture.Convoy, _fixture.Damage, _fixture.Blast, _fixture.Tuning);
             _roster = new ConvoyRoster(_fixture.Convoy, _fixture.Damage);
             _fixture.Input.Press();
             Assert.That(_fixture.Convoy.Modules[1].Robot.IsExplosive, Is.True, "the fixture placed an explosive at 1");

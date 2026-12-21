@@ -9,8 +9,10 @@ The look of Stop the Convoy: neon shapes on a dark grid. I drew the mockups in a
 | World colours (HDR where they glow) | `Assets/_Project/Content/Configs/Palette/PaletteConfig.asset` (`PaletteConfig`) | world views |
 | Design frame size, grid step, line width and extent, route samples | `Assets/_Project/Content/Configs/Field/FieldConfig.asset` (`FieldConfig`) | `CameraFit`, `GridView`, `RouteView` |
 | Route shape, stroke widths and alphas | `Field/Route` in `Assets/_Project/Content/Scenes/Main.unity` (`SplineContainer`, `RouteView`) | the route's logic and drawing |
-| Convoy size, armored share, explosive count, spacing, speed, head start, hit flash time | `Assets/_Project/Content/Configs/Level/LevelConfig.asset` (`LevelConfig`) | `ConvoyComposer`, `ConvoyChain`, `ConvoyPresenter` |
-| Blast damage, reach, chain, drawn radius margin | `Assets/_Project/Content/Configs/Level/BlastConfig.asset` (`BlastConfig`) | `ConvoyBlast`, `ConvoyPresenter` |
+| Robot kinds in a convoy, armored share, spacing, speed, head start, hit flash time | `Assets/_Project/Content/Configs/Level/LevelConfig.asset` (`LevelConfig`) | `ConvoyComposer`, `ConvoyChain`, `ConvoyPresenter` |
+| Blast chain, drawn radius margin | `Assets/_Project/Content/Configs/Level/BlastConfig.asset` (`BlastConfig`) | `ConvoyBlast`, `ConvoyPresenter` |
+| The balance, as the settings' defaults and ranges: convoy size, explosives, chain speed, robot HP multiplier, blast damage and reach, fire rate | `Assets/_Project/Content/Configs/Settings/TuningConfig.asset` (`TuningConfig`) | `ConvoyComposer`, `ConvoyChain`, `ConvoyBlast`, `ConvoyPresenter`, `TurretGun`, read at each restart |
+| Hit-stop, shakes, hit haptic interval | `Assets/_Project/Content/Configs/Feel/FeelConfig.asset` (`FeelConfig`) | `FeelHooks` |
 | Robot kinds: HP, hit radius, view prefab | `Assets/_Project/Content/Configs/Robots/{Light,Armored,Explosive}.asset` (`RobotConfig`) | `ConvoyComposer`, `ConvoyView` |
 | Robot shapes, HP bar, hit flash, blast radius | `Assets/_Project/Content/Prefabs/Robots/{RobotLight,RobotArmored,RobotExplosive}.prefab` | `ConvoyView` |
 | Lead and target marks | `Assets/_Project/Content/Prefabs/{LeadMark,TargetMark}.prefab`, instances in `Dynamic/` in `Main.unity` | `MarksPresenter` |
@@ -68,6 +70,7 @@ Code and USS refer to a colour or size by its name. A few values have copies the
 | Settings: "RESET TO DEFAULTS" link | `#1de9ff` at 85 % over the panel (token 72 %) | `--color-link` | — |
 | Settings: toggle border | `#1de9ff` at 50 % over the toggle's track (token 28 %) | `--color-toggle-border` | — |
 | Hit flash | `#ffffff` | — | `HitFlash` |
+| Bullets and tracers | `#c9fbff`, stored as (0.18, 1.46, 1.6) | — | `Bullet` |
 
 The aim dots, the HP bar and the explosive core move with the world, so their colours are in `PaletteConfig`; the "IMPACT" label is text, so it is a UI token. Glowing world colours are stored at twice their mockup value with alpha 1, so they pass the Bloom threshold.
 
@@ -92,7 +95,7 @@ The turret sits at (0, −2.5) u, on `Field/Turret`. From the back: a `Player` r
 
 While a finger is down, the aim line runs from the barrel's tip through the finger to the edge of the screen: a `Player` stroke 1.5 px wide, dashed 6 px on and 7 px off, at alpha 0.55 as the mockup's sRGB blend, so it doesn't glow. It draws in the AimLine band, under the robots.
 
-A bullet is an `AimDot` dot of radius 3 px, the same radius it hits with. It draws in the Bullets band, under the robots, so a hit looks like the robot swallowing the dot.
+A bullet is a `Bullet` dot of radius 3 px, the same radius it hits with. It draws in the Bullets band, under the robots, so a hit looks like the robot swallowing the dot. `AimDot` at ×2 clipped to white under Bloom, so a bullet has its own colour: the aim dots' cyan with the red channel cut and the others raised, which stays cyan in its glow. Bullets leave the field when a run ends; the shot and hit counts stay for the end screen.
 
 A hit robot shows its HP bar from the first hit until it is destroyed: a track 36 × 4 px with round ends in `HpTrack`, and over it a fill in the robot's colour (`Robot`, or `Explosive` for an explosive module) that keeps its left end and shrinks from the right as the HP goes. The bar's top edge is 33 px above the robot's centre, and it stays level whatever way the robot turns. Each bar has its own Sorting Group in the RobotHud band, so no robot draws over another robot's bar. Each hit also flashes the robot white for 0.08 s (`LevelConfig`): a `HitFlash` hexagon over the robot at alpha 0.85, with a 2.5 px `HitFlash` outline over its own outline.
 
@@ -191,9 +194,13 @@ UI text and plates glow with a coloured shadow, no offset: 4 px blur for small e
 | Settings panel grows in from 90 %, ease-out-back | 0.25 s (`--duration-settings-in`, `--scale-settings-hidden`) |
 | Settings panel shrinks back to 90 % and fades as the settings close | 0.15 s (`--duration-settings-out`) |
 | Hit flash on a robot | 0.08 s (`LevelConfig`) |
-| Hit-stop on a destroyed module | 40 ms (30–50) |
+| Hit-stop on a destroyed module | 40 ms (30–50, `FeelConfig`) |
+| Camera shake: destroyed module, blast | 0.2 s, 0.35 s (`FeelConfig`) |
 | Restart guard: a press this soon after the end doesn't restart | 0.35 s (`SessionConfig`) |
 
 Easings are the USS keywords written in each rule (`ease-out`, `ease-out-back`, `ease-in-out`), not tokens: I kept them out of `Tokens.uss` because they pair with a property in one rule and never change on their own.
 
-A restart is instant: no transition between runs. Timings of the other effects (HP trail, shake) come with the effects and are added here then.
+A restart is instant: no transition between runs. The hit-stop and the slow motion set the time scale through one owner, and a pause resumes to whatever scale it holds.
+
+## Balance
+The settings' defaults in `TuningConfig` are the balance: the convoy's size and explosives, the chain's speed, the blast's damage and reach and the fire rate live there alone, and the game reads them at each restart.

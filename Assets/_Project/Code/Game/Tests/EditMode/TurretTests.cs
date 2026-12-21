@@ -47,7 +47,6 @@ namespace ConvoyPrototype.Game.Tests
             var config = new SerializedObject(_config);
             config.FindProperty("_position").vector2Value = s_turretPosition;
             config.FindProperty("_turnSpeed").floatValue = TurnSpeed;
-            config.FindProperty("_fireRate").floatValue = FireRate;
             config.FindProperty("_barrelLength").floatValue = BarrelLength;
             config.ApplyModifiedPropertiesWithoutUndo();
 
@@ -57,6 +56,8 @@ namespace ConvoyPrototype.Game.Tests
             aimConfig.ApplyModifiedPropertiesWithoutUndo();
             _tuningConfig = ScriptableObject.CreateInstance<TuningConfig>();
             _tuning = new RunTuning(_tuningConfig);
+            _tuning.Pending.FireRate = FireRate;
+            _tuning.Apply();
 
             _input = new FakeDragInput();
             _sink = new RecordingSink();
@@ -120,6 +121,25 @@ namespace ConvoyPrototype.Game.Tests
             }
         }
 
+        [Test]
+        public void EveryShotIsAnnouncedWithItsOriginAndDirection()
+        {
+            var announced = new List<(Vector2 Origin, Vector2 Direction)>();
+            _turret.Fired += (origin, direction) => announced.Add((origin, direction));
+            StartHolding(s_turretPosition + Vector2.right);
+
+            _turret.Tick(0.01f);
+            _turret.Tick(0.5f);
+
+            Assert.That(announced.Count, Is.EqualTo(_sink.Shots.Count));
+            Assert.That(announced.Count, Is.GreaterThan(1));
+            for (int i = 0; i < announced.Count; i++)
+            {
+                Assert.That(announced[i].Origin, Is.EqualTo(_sink.Shots[i].Origin), $"shot {i}");
+                Assert.That(announced[i].Direction, Is.EqualTo(_sink.Shots[i].Direction), $"shot {i}");
+            }
+        }
+
         [TestCase(Gate.Ready, Description = "A held finger before the run starts fires nothing.")]
         [TestCase(Gate.Released, Description = "No finger during the run fires nothing.")]
         [TestCase(Gate.Lost, Description = "A held finger after the run ends fires nothing.")]
@@ -177,6 +197,28 @@ namespace ConvoyPrototype.Game.Tests
             _sink.Shots.Clear();
             _turret.Tick(0.001f);
             Assert.That(_sink.Shots.Count, Is.EqualTo(1), "the cooldown of the last run is gone");
+        }
+
+        [Test]
+        public void TheTunedFireRateTakesHoldAtTheNextRestart()
+        {
+            StartHolding(s_turretPosition + Vector2.right);
+            _tuning.Pending.FireRate = FireRate / 2f;
+            _tuning.Apply();
+
+            _turret.Tick(0.001f);
+            _turret.Tick(0.9f);
+            Assert.That(_sink.Shots.Count, Is.EqualTo(6), "the run in progress keeps its rate: the first shot and five more");
+
+            _session.Lose();
+            _session.UnscaledTick(_sessionConfig.RestartGuard);
+            _input.Press();
+            StartHolding(s_turretPosition + Vector2.right);
+            _sink.Shots.Clear();
+            _turret.Tick(0.001f);
+            _turret.Tick(0.9f);
+
+            Assert.That(_sink.Shots.Count, Is.EqualTo(3), "the first shot and two more at half the rate");
         }
 
         [Test]

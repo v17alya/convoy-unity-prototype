@@ -110,7 +110,7 @@ MonoBehaviour:
   _rotation: 0
   _dashPeriod: 0
   _dashOn: 0
-  _role: 7
+  _role: 14
   _alpha: 1
   _designBlend: 0
   _sortingOrder: -20

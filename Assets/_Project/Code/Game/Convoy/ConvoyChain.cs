@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using ConvoyPrototype.Game.Route;
 using ConvoyPrototype.Game.Session;
+using ConvoyPrototype.Game.Settings;
 using ConvoyPrototype.Shared.Ticking;
+using UnityEngine;
 
 namespace ConvoyPrototype.Game.Convoy
 {
@@ -17,18 +19,22 @@ namespace ConvoyPrototype.Game.Convoy
         private readonly IRoute _route;
         private readonly LevelConfig _config;
         private readonly ConvoyComposer _composer;
+        private readonly RunTuning _tuning;
         private readonly List<RobotConfig> _robots = new List<RobotConfig>();
         private readonly List<ConvoyModule> _modules = new List<ConvoyModule>();
+        private float _speedFactor = 1f;
 #if UNITY_EDITOR
         private bool _levelDirty;
 #endif
 
-        public ConvoyChain(GameSession session, IRoute route, LevelConfig config, ConvoyComposer composer)
+        // The run's tuning scales the speed and every robot's HP, read at each roll.
+        public ConvoyChain(GameSession session, IRoute route, LevelConfig config, ConvoyComposer composer, RunTuning tuning)
         {
             _session = session;
             _route = route;
             _config = config;
             _composer = composer;
+            _tuning = tuning;
             _session.StateChanged += OnSessionStateChanged;
             WatchLevel();
             Build();
@@ -38,6 +44,9 @@ namespace ConvoyPrototype.Game.Convoy
         public event Action? Rebuilt;
 
         public IReadOnlyList<ConvoyModule> Modules => _modules;
+
+        // World units per second the living robots move during this run.
+        public float Speed => _config.Speed * _speedFactor;
 
         // The living module furthest along the route, the one closest to the reactor; null when none is alive.
         public ConvoyModule? Lead
@@ -66,7 +75,7 @@ namespace ConvoyPrototype.Game.Convoy
                 return;
             }
 
-            float step = _config.Speed * deltaTime;
+            float step = Speed * deltaTime;
             float length = _route.Length;
             bool hasReachedEnd = false;
             for (int i = 0; i < _modules.Count; i++)
@@ -155,10 +164,13 @@ namespace ConvoyPrototype.Game.Convoy
         private void Build()
         {
             _composer.Compose(_robots);
+            _speedFactor = _tuning.ChainSpeed;
+            float hpFactor = _tuning.RobotHp;
             _modules.Clear();
             for (int i = 0; i < _robots.Count; i++)
             {
-                var module = new ConvoyModule(i, _robots[i]) { Distance = _config.HeadStart - i * _config.Spacing };
+                int hp = Mathf.RoundToInt(_robots[i].Hp * hpFactor);
+                var module = new ConvoyModule(i, _robots[i], hp) { Distance = _config.HeadStart - i * _config.Spacing };
                 Place(module);
                 _modules.Add(module);
             }

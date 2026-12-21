@@ -3,12 +3,17 @@ using UnityEngine;
 
 namespace ConvoyPrototype.Game.Session
 {
-    // Freezes game time while a screen over the game is open. The time scale found at the pause comes back on resume,
-    // so a slow-down that was running goes on after it. Anything else that sets the time scale leaves it alone while
-    // the game is paused.
+    // Freezes game time while a screen over the game is open. On resume time runs at the scale the time scaler asks
+    // for, so a slow-down that was running goes on after it, and one that ended meanwhile doesn't come back. The time
+    // scaler leaves the time scale alone while the game is paused.
     public sealed class GamePause : IDisposable
     {
-        private float _resumedScale = 1f;
+        private readonly TimeScaler _scaler;
+
+        public GamePause(TimeScaler scaler)
+        {
+            _scaler = scaler;
+        }
 
         public bool IsPaused { get; private set; }
 
@@ -19,7 +24,7 @@ namespace ConvoyPrototype.Game.Session
                 return;
             }
 
-            _resumedScale = Time.timeScale;
+            _scaler.IsPaused = true;
             Time.timeScale = 0f;
             IsPaused = true;
         }
@@ -31,7 +36,8 @@ namespace ConvoyPrototype.Game.Session
                 return;
             }
 
-            Time.timeScale = _resumedScale;
+            _scaler.IsPaused = false;
+            Time.timeScale = _scaler.Scale;
             IsPaused = false;
         }
 

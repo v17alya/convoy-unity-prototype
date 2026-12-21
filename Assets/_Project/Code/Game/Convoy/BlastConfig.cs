@@ -2,21 +2,12 @@ using UnityEngine;
 
 namespace ConvoyPrototype.Game.Convoy
 {
-    // The blast of a destroyed explosive module: what it does to its neighbours, how far it reaches along the chain,
-    // whether it sets off the explosives it destroys, and how far its drawn radius reaches.
+    // The blast of a destroyed explosive module: whether it sets off the explosives it destroys, how far its drawn
+    // radius reaches past its reach. Its damage and reach are the run's tuning
+    // (`TuningConfig`).
     [CreateAssetMenu(menuName = GameMenus.Root + "Blast Config", fileName = nameof(BlastConfig))]
     public sealed class BlastConfig : ScriptableObject
     {
-        [SerializeField]
-        [Min(1)]
-        [Tooltip("HP a blast takes from every module it reaches.")]
-        private int _damage = 3;
-
-        [SerializeField]
-        [Min(1)]
-        [Tooltip("Places along the chain the blast reaches on each side; destroyed modules' places count.")]
-        private int _reach = 1;
-
         [SerializeField]
         [Tooltip("Whether an explosive module destroyed by a blast explodes too.")]
         private bool _chain = true;
@@ -31,13 +22,15 @@ namespace ConvoyPrototype.Game.Convoy
         public event System.Action? Changed;
 #endif
 
-        public int Damage => _damage;
-
-        public int Reach => _reach;
-
         public bool Chain => _chain;
 
         public float RadiusMargin => _radiusMargin;
+
+        // World radius of a blast drawn for the reach: the reach plus the margin, in places of the chain's spacing.
+        public float RadiusFor(int reach, float spacing)
+        {
+            return (reach + _radiusMargin) * spacing;
+        }
 
 #if UNITY_EDITOR
         private void OnValidate()
