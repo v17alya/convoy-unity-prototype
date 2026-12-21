@@ -42,6 +42,7 @@ namespace ConvoyPrototype.App.Tests
         private VisualElement _veil;
         private VisualElement _finger;
         private DigitText _timer;
+        private EndBackdrop _backdrop;
 
         [UnityTest]
         [Description("Ready -> press -> Playing -> loss -> press after the restart guard -> Ready. In Ready the start "
@@ -49,7 +50,9 @@ namespace ConvoyPrototype.App.Tests
             + "timer reads the start time at the press, counts while the run is played (game time stepped a second a "
             + "frame), shows the run clock's time once the run is lost, and reads the start time again after the "
             + "restart. On the loss the end screen and its veil fade in with the loss look while the hint stays "
-            + "hidden, and the restart press hides them. The hint shown in Ready also pins the screens' registration order: a presenter ticked before "
+            + "hidden, and the restart press hides them. The loss backdrop blends in on real time (game time stopped) "
+            + "while the win one stays off, and the restart drops it at once; a restart while the win backdrop is "
+            + "still blending in drops it too, and it stays off. The hint shown in Ready also pins the screens' registration order: a presenter ticked before "
             + "the router finds no layer, and the router then hides every layer. Whether the pulse starts again after "
             + "a leg the hiding cut short is not checked here (the second check can pass on the leg already running): "
             + "a capture checks it, as it needs a real-time wait.")]
@@ -91,20 +94,46 @@ namespace ConvoyPrototype.App.Tests
             Assert.That(_veil.ClassListContains(EndScreenView.VeilLossClass), Is.True, "The veil hasn't the loss tint.");
             Assert.That(_hint.ClassListContains(HiddenClass), Is.True, "The hint shows over the end screen.");
 
+            // Game time stands still and each frame is a long real-time step: a blend on game time never ends.
+            Time.timeScale = 0f;
+            Time.captureDeltaTime = PlayedFrameTime;
+            yield return WaitUntil(() => _backdrop.Weight(EndKind.Loss) >= 1f);
+            Time.captureDeltaTime = 0f;
+            Time.timeScale = 1f;
+            Assert.That(_backdrop.Weight(EndKind.Loss), Is.EqualTo(1f), "The loss backdrop didn't blend in on real time.");
+            Assert.That(_backdrop.Weight(EndKind.Win), Is.Zero, "The win backdrop shows on a loss.");
+
             // The guard counts real time, which a test can't speed up: the session is ticked past it by hand.
             _session.UnscaledTick(RestartGuard());
             yield return PressAndRelease();
             Assert.That(_session.State, Is.EqualTo(SessionState.Ready));
             Assert.That(_end.ClassListContains(HiddenClass), Is.True, "The end screen stays after the restart.");
             Assert.That(_veil.ClassListContains(HiddenClass), Is.True, "The end veil stays after the restart.");
+            Assert.That(_backdrop.Weight(EndKind.Loss), Is.Zero, "The loss backdrop stays after the restart.");
             Assert.That(_timer.Text, Is.EqualTo(s_startTime), "The timer doesn't start again from zero.");
             yield return ExpectHintShownAndPulsing();
+
+            // A restart while the win backdrop is still blending in drops it, and the blend doesn't go on.
+            yield return PressAndRelease();
+            _session.Win();
+            Assert.That(_session.State, Is.EqualTo(SessionState.Won));
+            _session.UnscaledTick(RestartGuard());
+            Assert.That(_backdrop.Weight(EndKind.Win), Is.LessThan(1f), "The win blend ended before the restart, so this step proves nothing.");
+            yield return PressAndRelease();
+            Assert.That(_session.State, Is.EqualTo(SessionState.Ready));
+            Time.captureDeltaTime = PlayedFrameTime * 0.1f;
+            yield return null;
+            yield return null;
+            Time.captureDeltaTime = 0f;
+            Assert.That(_backdrop.Weight(EndKind.Win), Is.Zero, "The win backdrop goes on blending in after the restart.");
+            Assert.That(_backdrop.Weight(EndKind.Loss), Is.Zero);
         }
 
         [UnityTearDown]
         public IEnumerator End()
         {
             Time.captureDeltaTime = 0f;
+            Time.timeScale = 1f;
             Scene main = SceneManager.GetSceneByName(MainScene);
             if (!main.isLoaded)
             {
@@ -146,6 +175,7 @@ namespace ConvoyPrototype.App.Tests
             _veil = document.rootVisualElement.Q(EndScreenView.VeilLayerName);
             _finger = _hint.Q(StartHintView.FingerName);
             _timer = document.rootVisualElement.Q<DigitText>(HudView.TimerName);
+            _backdrop = container.Resolve<EndBackdrop>();
         }
 
         private float RestartGuard()

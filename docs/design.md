@@ -18,6 +18,7 @@ The look of Stop the Convoy: neon shapes on a dark grid. I drew the mockups in a
 | World shapes' shader and material | `Assets/_Project/Content/Art/Shaders/Shape.shader`, `Assets/_Project/Content/Art/Materials/Shape.mat` | `NeonShape`, `GridView` |
 | Sorting bands | `Assets/_Project/Code/Game/Shapes/SortingBands.cs` | world views |
 | Bloom | `Assets/_Project/Content/Settings/Volume/GlobalVolume.asset` | the global Volume in `Main.unity` |
+| End-screen backdrop: saturation down, a cyan (win) or red (loss) colour filter, vignette | `Assets/_Project/Content/Settings/Volume/EndWin.asset`, `EndLoss.asset` | the two global Volumes of `EndVolume` in `Main.unity`, above the Bloom one |
 | Fonts | `Assets/_Project/Content/UI/Fonts/` | USS `-unity-font-definition` |
 
 Code and USS refer to a colour or size by its name. A few values have copies the engine or the OS reads before any of these files loads; they change together with their source:
@@ -153,7 +154,7 @@ UI text and plates glow with a coloured shadow, no offset: 4 px blur for small e
 | --- | --- |
 | Screen fade in and out | 0.3 s |
 | Start hint finger pulse: grows to 112 % and back, each way | 0.6 s (`--duration-hint-pulse`, `--scale-hint-pulse`) |
-| End-screen Volume weight 0 → 1 | 0.3 s |
+| End-screen Volume weight 0 → 1, on real time | 0.3 s (`ScreensConfig`) |
 | Hit flash on a robot | 0.08 s (`LevelConfig`) |
 | Hit-stop on a destroyed module | 40 ms (30–50) |
 | Restart guard: a press this soon after the end doesn't restart | 0.35 s (`SessionConfig`) |

@@ -77,6 +77,12 @@ namespace ConvoyPrototype.App.Boot
         [SerializeField]
         private BulletsView _bulletsView = null!;
 
+        [SerializeField]
+        private ScreensConfig _screensConfig = null!;
+
+        [SerializeField]
+        private EndBackdrop _endBackdrop = null!;
+
         public void InstallBindings(ContainerBuilder containerBuilder)
         {
             Application.targetFrameRate = TargetFrameRate;
@@ -98,6 +104,8 @@ namespace ConvoyPrototype.App.Boot
             containerBuilder.RegisterValue(_bulletsView, new[] { typeof(IBulletsView) });
             containerBuilder.RegisterType(typeof(SystemRandom), new[] { typeof(IRandom) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(FieldSpace), new[] { typeof(IFieldSpace) }, Lifetime.Singleton, Resolution.Lazy);
+            containerBuilder.RegisterValue(_screensConfig);
+            containerBuilder.RegisterValue(_endBackdrop);
 
             // The ticker runs in registration order: input first, then the session that reads it.
             containerBuilder.RegisterType(typeof(PressFilters), new[] { typeof(PressFilters) }, Lifetime.Singleton, Resolution.Lazy);
@@ -134,6 +142,7 @@ namespace ConvoyPrototype.App.Boot
             containerBuilder.RegisterType(typeof(StartHintPresenter), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(HudPresenter), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(EndScreenPresenter), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
+            containerBuilder.RegisterType(typeof(EndBackdropPresenter), new[] { typeof(EndBackdropPresenter) }, Lifetime.Singleton, Resolution.Eager);
         }
     }
 }

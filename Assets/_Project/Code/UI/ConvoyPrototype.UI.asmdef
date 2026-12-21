@@ -5,7 +5,8 @@
     "ConvoyPrototype.Shared",
     "ConvoyPrototype.Game",
     "Unity.InputSystem",
-    "PrimeTween.Runtime"
+    "PrimeTween.Runtime",
+    "Unity.RenderPipelines.Core.Runtime"
   ],
   "includePlatforms": [],
   "autoReferenced": false
