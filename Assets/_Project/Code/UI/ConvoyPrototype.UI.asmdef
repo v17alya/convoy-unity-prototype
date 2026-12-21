@@ -3,6 +3,7 @@
   "rootNamespace": "ConvoyPrototype.UI",
   "references": [
     "ConvoyPrototype.Shared",
+    "ConvoyPrototype.Game",
     "Unity.InputSystem",
     "PrimeTween.Runtime"
   ],

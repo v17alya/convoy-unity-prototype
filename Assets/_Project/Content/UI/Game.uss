@@ -1,0 +1,25 @@
+/* The game's screen layers. Sizes are for a panel 1080 wide; colours, sizes and timings are the tokens of Tokens.uss. */
+.layer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    color: var(--color-text);
+    -unity-font-definition: var(--font-bold);
+}
+
+.screen {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    transition-property: opacity;
+    transition-duration: var(--duration-screen-fade);
+    transition-timing-function: ease-in-out;
+}
+
+.screen--hidden {
+    opacity: 0;
+}

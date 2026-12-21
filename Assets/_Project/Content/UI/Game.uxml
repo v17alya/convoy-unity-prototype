@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="project://database/Assets/_Project/Content/UI/Game.uss" />
+    <ui:VisualElement name="safe-area" class="layer" picking-mode="Ignore">
+        <ui:VisualElement name="hud" class="screen" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

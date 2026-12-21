@@ -1,0 +1,76 @@
+using ConvoyPrototype.Game.Audio;
+using ConvoyPrototype.Game.Controls;
+using ConvoyPrototype.Game.Haptics;
+using ConvoyPrototype.Game.Palette;
+using ConvoyPrototype.Game.Session;
+using ConvoyPrototype.Shared.Ticking;
+using ConvoyPrototype.UI.Screens;
+using Reflex.Core;
+using Reflex.Enums;
+using UnityEngine;
+using UnityEngine.UIElements;
+using Resolution = Reflex.Enums.Resolution;
+
+namespace ConvoyPrototype.App.Boot
+{
+    // The game scene's composition root: configs and scene views in, plain classes built by the container.
+    [DisallowMultipleComponent]
+    [AddComponentMenu(AppMenus.Root + "Game Installer")]
+    public sealed class GameInstaller : MonoBehaviour, IInstaller
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // The browser's animation frames drive the game: a cap of its own would skip some of them.
+        private const int TargetFrameRate = -1;
+#else
+        // Phones cap a game at 30 fps unless it asks for more.
+        private const int TargetFrameRate = 60;
+#endif
+
+        [SerializeField]
+        private SessionConfig _sessionConfig = null!;
+
+        [SerializeField]
+        private PaletteConfig _paletteConfig = null!;
+
+        [SerializeField]
+        private AudioConfig _audioConfig = null!;
+
+        [SerializeField]
+        private AudioView _audioView = null!;
+
+        [SerializeField]
+        private HapticsConfig _hapticsConfig = null!;
+
+        [SerializeField]
+        private UIDocument _screens = null!;
+
+        public void InstallBindings(ContainerBuilder containerBuilder)
+        {
+            Application.targetFrameRate = TargetFrameRate;
+
+            containerBuilder.RegisterValue(_sessionConfig);
+            containerBuilder.RegisterValue(_paletteConfig);
+            containerBuilder.RegisterValue(_audioConfig);
+            containerBuilder.RegisterValue(_audioView, new[] { typeof(IAudioOutput) });
+            containerBuilder.RegisterValue(_hapticsConfig);
+            containerBuilder.RegisterValue(_screens);
+
+            // The ticker runs in registration order: input first, then the session that reads it.
+            containerBuilder.RegisterType(typeof(PressFilters), new[] { typeof(PressFilters) }, Lifetime.Singleton, Resolution.Lazy);
+            containerBuilder.RegisterType(typeof(PointerDrag), new[] { typeof(IDragInput), typeof(IUnscaledTickable) }, Lifetime.Singleton, Resolution.Lazy);
+            containerBuilder.RegisterType(typeof(GameSession), new[] { typeof(GameSession), typeof(IUnscaledTickable) }, Lifetime.Singleton, Resolution.Eager);
+#if UNITY_ANDROID && !UNITY_EDITOR
+            containerBuilder.RegisterType(typeof(AndroidHaptics), new[] { typeof(IHaptics) }, Lifetime.Singleton, Resolution.Lazy);
+#elif UNITY_WEBGL && !UNITY_EDITOR
+            containerBuilder.RegisterType(typeof(WebHaptics), new[] { typeof(IHaptics) }, Lifetime.Singleton, Resolution.Lazy);
+#else
+            containerBuilder.RegisterType(typeof(SilentHaptics), new[] { typeof(IHaptics) }, Lifetime.Singleton, Resolution.Lazy);
+#endif
+            containerBuilder.RegisterType(typeof(HapticsPresenter), new[] { typeof(HapticsPresenter) }, Lifetime.Singleton, Resolution.Eager);
+            containerBuilder.RegisterType(typeof(AudioPresenter), new[] { typeof(ITickable) }, Lifetime.Singleton, Resolution.Lazy);
+
+            // Screens read the game after it has ticked.
+            containerBuilder.RegisterType(typeof(ScreenRouter), new[] { typeof(ScreenRouter), typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
+        }
+    }
+}
