@@ -33,7 +33,7 @@ namespace ConvoyPrototype.Game.Turret
 
         [SerializeField]
         [Min(0.001f)]
-        [Tooltip("Radius of a bullet's dot and of its hit, world units.")]
+        [Tooltip("Hit radius of a bullet, world units; the dot's look is on the Bullet prefab.")]
         private float _bulletRadius = 0.0355f;
 
         [SerializeField]

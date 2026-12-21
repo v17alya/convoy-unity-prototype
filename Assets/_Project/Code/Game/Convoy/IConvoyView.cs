@@ -11,5 +11,8 @@ namespace ConvoyPrototype.Game.Convoy
 
         // angle: degrees from +X, counter-clockwise.
         void Place(int index, Vector2 position, float angle);
+
+        // Hides one robot until the next Show.
+        void Hide(int index);
     }
 }

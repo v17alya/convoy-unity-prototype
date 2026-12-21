@@ -8,9 +8,9 @@ using UnityEngine;
 namespace ConvoyPrototype.Game.Turret
 {
     // The player's turret. While the run is on and a finger is held, the barrel turns toward the finger at the turn
-    // speed, the shortest way, and fires along itself at the fire rate. The first shot of a hold goes at once; the
-    // cooldown runs on while the finger is up, so tapping fires no faster than holding. Shots are counted against
-    // time, so a long frame fires every shot it covers. A restart points the barrel up again.
+    // speed, the shortest way, and fires along itself at the fire rate. The first shot of a hold goes at once, from the
+    // tip; the cooldown runs on while the finger is up, so tapping fires no faster than holding. Later shots are
+    // counted against time, so a long frame fires every shot it covers, each with its age. A restart points the barrel up again.
     public sealed class TurretGun : ITickable, IDisposable
     {
         private const float StartAngle = 90f;
@@ -58,7 +58,9 @@ namespace ConvoyPrototype.Game.Turret
                 Angle = Mathf.DeltaAngle(0f, Mathf.MoveTowardsAngle(Angle, target, _config.TurnSpeed * deltaTime));
             }
 
-            _untilShot -= deltaTime;
+            // A turret that was ready before this frame fires now, from the tip; only a cooldown that ran out during
+            // the frame leaves shots that were due earlier in it.
+            _untilShot = _untilShot <= 0f ? 0f : _untilShot - deltaTime;
             if (_untilShot > 0f)
             {
                 return;
@@ -70,7 +72,8 @@ namespace ConvoyPrototype.Game.Turret
             float interval = 1f / _config.FireRate;
             while (_untilShot <= 0f)
             {
-                _bullets.Spawn(tip, direction);
+                // The overshoot is how long ago the shot was due within this frame.
+                _bullets.Spawn(tip, direction, -_untilShot);
                 _untilShot += interval;
             }
         }

@@ -87,13 +87,14 @@ namespace ConvoyPrototype.Game.Tests
         {
             // The finger is to the right, so the barrel is still turning from up while it fires.
             StartHolding(s_turretPosition + Vector2.right);
+            _turret.Tick(0.01f);
 
             for (int i = 0; i < frames; i++)
             {
                 _turret.Tick(frameTime);
             }
 
-            // 0.95 s at 6 shots/s: the shot at once and five more.
+            // The shot at once, then 0.95 s at 6 shots/s: five more.
             Assert.That(_sink.Shots.Count, Is.EqualTo(6));
             Assert.That(_turret.Angle, Is.GreaterThan(0f), "the barrel hasn't reached the finger yet");
             foreach ((Vector2 origin, Vector2 direction, float angle) in _sink.Shots)
@@ -128,6 +129,19 @@ namespace ConvoyPrototype.Game.Tests
             Assert.That(_sink.Shots, Is.Empty);
             Assert.That(_turret.IsAiming, Is.False);
             Assert.That(_turret.Angle, Is.EqualTo(90f), "the barrel doesn't turn");
+        }
+
+        [Test]
+        public void TheFirstShotOfAHoldAfterAnIdleStretchStartsAtTheTip()
+        {
+            _input.Press();
+            _turret.Tick(1f);
+            _input.IsHeld = true;
+            _input.Position = s_turretPosition + Vector2.up;
+
+            _turret.Tick(0.1f);
+
+            Assert.That(_sink.Ages, Is.EqualTo(new[] { 0f }), "one shot, fired now rather than a frame ago");
         }
 
         [Test]
@@ -169,11 +183,14 @@ namespace ConvoyPrototype.Game.Tests
             // Each shot with the barrel's angle when it was fired.
             public List<(Vector2 Origin, Vector2 Direction, float Angle)> Shots { get; } = new List<(Vector2 Origin, Vector2 Direction, float Angle)>();
 
+            public List<float> Ages { get; } = new List<float>();
+
             public TurretGun Turret { get; set; } = null!;
 
-            public void Spawn(Vector2 origin, Vector2 direction)
+            public void Spawn(Vector2 origin, Vector2 direction, float age)
             {
                 Shots.Add((origin, direction, Turret.Angle));
+                Ages.Add(age);
             }
         }
 

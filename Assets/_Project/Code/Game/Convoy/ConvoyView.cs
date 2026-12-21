@@ -52,5 +52,10 @@ namespace ConvoyPrototype.Game.Convoy
         {
             _shown[index].Place(position, angle);
         }
+
+        public void Hide(int index)
+        {
+            _shown[index].gameObject.SetActive(false);
+        }
     }
 }

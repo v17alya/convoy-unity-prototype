@@ -801,6 +801,51 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!1 &931525269
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 931525270}
+  - component: {fileID: 931525271}
+  m_Layer: 0
+  m_Name: Bullets
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &931525270
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 931525269}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 970492397}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &931525271
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 931525269}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 414f8221345bd4e688e7b9fb5f3e1c32, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ConvoyPrototype.Game::ConvoyPrototype.Game.Turret.BulletsView
+  _dotPrefab: {fileID: 9163820551912391203, guid: 59ad2f83ef8744794841a0983689cb61, type: 3}
 --- !u!1 &961515226
 GameObject:
   m_ObjectHideFlags: 0
@@ -1192,6 +1237,7 @@ Transform:
   m_Children:
   - {fileID: 266790834}
   - {fileID: 1481424061}
+  - {fileID: 931525270}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1005843291
@@ -1308,6 +1354,7 @@ MonoBehaviour:
   _turretConfig: {fileID: 11400000, guid: 3d9141117232044c2aea31890b5621b6, type: 2}
   _turretView: {fileID: 1819129895}
   _aimLineView: {fileID: 1481424062}
+  _bulletsView: {fileID: 931525271}
 --- !u!114 &1118812270
 MonoBehaviour:
   m_ObjectHideFlags: 0

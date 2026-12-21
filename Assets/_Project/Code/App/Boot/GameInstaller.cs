@@ -74,6 +74,9 @@ namespace ConvoyPrototype.App.Boot
         [SerializeField]
         private AimLineView _aimLineView = null!;
 
+        [SerializeField]
+        private BulletsView _bulletsView = null!;
+
         public void InstallBindings(ContainerBuilder containerBuilder)
         {
             Application.targetFrameRate = TargetFrameRate;
@@ -92,6 +95,7 @@ namespace ConvoyPrototype.App.Boot
             containerBuilder.RegisterValue(_turretConfig);
             containerBuilder.RegisterValue(_turretView, new[] { typeof(ITurretView) });
             containerBuilder.RegisterValue(_aimLineView, new[] { typeof(IAimLineView) });
+            containerBuilder.RegisterValue(_bulletsView, new[] { typeof(IBulletsView) });
             containerBuilder.RegisterType(typeof(SystemRandom), new[] { typeof(IRandom) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(FieldSpace), new[] { typeof(IFieldSpace) }, Lifetime.Singleton, Resolution.Lazy);
 
@@ -112,13 +116,13 @@ namespace ConvoyPrototype.App.Boot
             containerBuilder.RegisterType(typeof(LaunchSplashRelease), new[] { typeof(ITickable) }, Lifetime.Singleton, Resolution.Lazy);
             // A run's last frame counts only if this ticks before the tickable that ends the run.
             containerBuilder.RegisterType(typeof(RunClock), new[] { typeof(IRunClock), typeof(ITickable) }, Lifetime.Singleton, Resolution.Lazy);
-
-            // No convoy yet: the screens read an empty one.
-            containerBuilder.RegisterType(typeof(NoConvoy), new[] { typeof(IModuleRoster), typeof(IShotStats) }, Lifetime.Singleton, Resolution.Lazy);
-
             containerBuilder.RegisterType(typeof(ConvoyComposer), new[] { typeof(ConvoyComposer) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(ConvoyChain), new[] { typeof(ConvoyChain), typeof(ITickable) }, Lifetime.Singleton, Resolution.Lazy);
-            containerBuilder.RegisterType(typeof(NoBullets), new[] { typeof(IBulletSink) }, Lifetime.Singleton, Resolution.Lazy);
+            containerBuilder.RegisterType(typeof(ConvoyDamage), new[] { typeof(ConvoyDamage) }, Lifetime.Singleton, Resolution.Lazy);
+            containerBuilder.RegisterType(typeof(ConvoyRoster), new[] { typeof(IModuleRoster) }, Lifetime.Singleton, Resolution.Lazy);
+
+            // Bullets in flight move before the turret fires, so a new shot moves only for its age in this frame.
+            containerBuilder.RegisterType(typeof(Bullets), new[] { typeof(Bullets), typeof(IBulletSink), typeof(IShotStats), typeof(ITickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(TurretGun), new[] { typeof(TurretGun), typeof(ITickable) }, Lifetime.Singleton, Resolution.Lazy);
 
             // Screens read the game after it has ticked.
@@ -126,6 +130,7 @@ namespace ConvoyPrototype.App.Boot
             containerBuilder.RegisterType(typeof(CameraFit), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(ConvoyPresenter), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(TurretPresenter), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
+            containerBuilder.RegisterType(typeof(BulletsPresenter), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(StartHintPresenter), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(HudPresenter), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);
             containerBuilder.RegisterType(typeof(EndScreenPresenter), new[] { typeof(ILateTickable) }, Lifetime.Singleton, Resolution.Lazy);

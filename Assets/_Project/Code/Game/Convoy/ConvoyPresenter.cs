@@ -6,17 +6,20 @@ using UnityEngine;
 namespace ConvoyPrototype.Game.Convoy
 {
     // Puts the convoy on screen: a view per robot whenever the chain is rolled, and every frame each view at its
-    // robot's place, turned to face along the route.
+    // robot's place, turned to face along the route. A destroyed robot's view is hidden; its gap stays.
     public sealed class ConvoyPresenter : ILateTickable, IDisposable
     {
         private readonly ConvoyChain _convoy;
+        private readonly ConvoyDamage _damage;
         private readonly IConvoyView _view;
 
-        public ConvoyPresenter(ConvoyChain convoy, IConvoyView view)
+        public ConvoyPresenter(ConvoyChain convoy, ConvoyDamage damage, IConvoyView view)
         {
             _convoy = convoy;
+            _damage = damage;
             _view = view;
             _convoy.Rebuilt += OnConvoyRebuilt;
+            _damage.Destroyed += OnModuleDestroyed;
             Show();
         }
 
@@ -34,11 +37,17 @@ namespace ConvoyPrototype.Game.Convoy
         public void Dispose()
         {
             _convoy.Rebuilt -= OnConvoyRebuilt;
+            _damage.Destroyed -= OnModuleDestroyed;
         }
 
         private void OnConvoyRebuilt()
         {
             Show();
+        }
+
+        private void OnModuleDestroyed(ConvoyModule module)
+        {
+            _view.Hide(module.Index);
         }
 
         private void Show()
