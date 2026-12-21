@@ -19,7 +19,7 @@
                 <ConvoyPrototype.UI.Controls.DialTrack class="start-hint__dial-track" picking-mode="Ignore" />
                 <ui:VisualElement name="hint-dial-finger" class="start-hint__dial-finger" picking-mode="Ignore" usage-hints="DynamicTransform" />
             </ui:VisualElement>
-            <ui:VisualElement name="hint-pill" class="start-hint__pill" picking-mode="Ignore">
+            <ui:VisualElement name="hint-pill" class="start-hint__pill" picking-mode="Ignore" usage-hints="DynamicTransform">
                 <ui:Label name="hint-text" text="TOUCH &amp; HOLD TO FIRE" class="start-hint__text" picking-mode="Ignore" />
             </ui:VisualElement>
         </ui:VisualElement>
@@ -27,21 +27,24 @@
             <ui:VisualElement class="hud__row" picking-mode="Ignore">
                 <ui:VisualElement name="hud-plate" class="hud__plate" picking-mode="Ignore">
                     <ui:VisualElement name="hud-modules" class="hud__modules" picking-mode="Ignore" />
-                    <ConvoyPrototype.UI.Controls.DigitText name="hud-counter" class="hud__counter" picking-mode="Ignore" />
+                    <ConvoyPrototype.UI.Controls.DigitText name="hud-counter" class="hud__counter" picking-mode="Ignore" usage-hints="DynamicTransform" />
                 </ui:VisualElement>
                 <ui:VisualElement class="hud__timer-slot" picking-mode="Ignore">
-                    <ConvoyPrototype.UI.Controls.DigitText name="hud-timer" text="0:00" class="hud__timer" picking-mode="Ignore" />
+                    <ConvoyPrototype.UI.Controls.DigitText name="hud-timer" text="0:00" class="hud__timer" picking-mode="Ignore" usage-hints="DynamicTransform" />
                 </ui:VisualElement>
-                <ui:VisualElement name="hud-gear" class="hud__gear screen__button">
+                <ui:VisualElement name="hud-gear" class="hud__gear screen__button" usage-hints="DynamicTransform">
                     <ConvoyPrototype.UI.Controls.GearIcon class="hud__gear-plate" picking-mode="Ignore" />
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="end" class="screen end-screen end-screen--win" picking-mode="Ignore">
             <ui:VisualElement class="end-screen__column" picking-mode="Ignore">
-                <ui:Label name="end-title" text="CONVOY STOPPED" class="end-screen__title" picking-mode="Ignore" />
-                <ui:Label name="end-subtitle" text="ALL MODULES DESTROYED" class="end-screen__subtitle" picking-mode="Ignore" />
-                <ui:VisualElement name="end-card" class="end-screen__card" picking-mode="Ignore">
+                <ui:VisualElement class="end-screen__title-block" picking-mode="Ignore" usage-hints="DynamicTransform">
+                    <ui:Label name="end-title-glow" text="CONVOY STOPPED" class="end-screen__title end-screen__title--glow" picking-mode="Ignore" />
+                    <ui:Label name="end-title" text="CONVOY STOPPED" class="end-screen__title" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:Label name="end-subtitle" text="ALL MODULES DESTROYED" class="end-screen__subtitle" picking-mode="Ignore" usage-hints="DynamicTransform" />
+                <ui:VisualElement name="end-card" class="end-screen__card" picking-mode="Ignore" usage-hints="DynamicTransform">
                     <ui:VisualElement class="end-screen__row" picking-mode="Ignore">
                         <ui:Label text="TIME" class="end-screen__label" picking-mode="Ignore" />
                         <ui:Label name="end-time" text="0:00" class="end-screen__value" picking-mode="Ignore" />
@@ -59,8 +62,11 @@
                         <ui:Label name="end-by-explosion" text="0" class="end-screen__value" picking-mode="Ignore" />
                     </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:VisualElement name="end-button" class="end-screen__button" picking-mode="Ignore">
-                    <ui:Label name="end-button-text" text="PLAY AGAIN" class="end-screen__button-text" picking-mode="Ignore" />
+                <ui:VisualElement name="end-button-block" class="end-screen__button-block" picking-mode="Ignore" usage-hints="DynamicTransform">
+                    <ui:VisualElement class="end-screen__button-glow" picking-mode="Ignore" />
+                    <ui:VisualElement name="end-button" class="end-screen__button" picking-mode="Ignore">
+                        <ui:Label name="end-button-text" text="PLAY AGAIN" class="end-screen__button-text" picking-mode="Ignore" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:Label text="OR TAP ANYWHERE" class="end-screen__caption" picking-mode="Ignore" />
             </ui:VisualElement>
@@ -68,9 +74,9 @@
     </ui:VisualElement>
     <ui:VisualElement name="settings" class="screen screen--modal settings">
         <ui:VisualElement name="settings-area" class="layer safe-area" picking-mode="Ignore">
-            <ui:VisualElement name="settings-panel" class="settings__panel">
+            <ui:VisualElement name="settings-panel" class="settings__panel" usage-hints="DynamicTransform">
                 <ui:Label text="SETTINGS" class="settings__title" picking-mode="Ignore" />
-                <ConvoyPrototype.UI.Controls.CrossIcon name="settings-close" class="settings__close screen__button" />
+                <ConvoyPrototype.UI.Controls.CrossIcon name="settings-close" class="settings__close screen__button" usage-hints="DynamicTransform" />
                 <ui:VisualElement class="settings__rows" picking-mode="Ignore">
                     <ui:VisualElement class="settings__row" picking-mode="Ignore">
                         <ConvoyPrototype.UI.Controls.TuningSlider name="settings-robots" is-range="true" class="settings__slider screen__button" />
@@ -114,22 +120,22 @@
                         <ui:VisualElement class="settings__toggle-thumb" picking-mode="Ignore" usage-hints="DynamicTransform" />
                     </ui:VisualElement>
                     <ui:VisualElement class="settings__toggle-options" picking-mode="Ignore">
-                        <ui:VisualElement name="settings-mode-point" class="settings__toggle-option settings__toggle-option--point screen__button">
+                        <ui:VisualElement name="settings-mode-point" class="settings__toggle-option settings__toggle-option--point screen__button" usage-hints="DynamicTransform">
                             <ui:Label text="POINT" class="settings__toggle-text" picking-mode="Ignore" />
                         </ui:VisualElement>
-                        <ui:VisualElement name="settings-mode-dial" class="settings__toggle-option settings__toggle-option--dial screen__button">
+                        <ui:VisualElement name="settings-mode-dial" class="settings__toggle-option settings__toggle-option--dial screen__button" usage-hints="DynamicTransform">
                             <ui:Label text="DIAL" class="settings__toggle-text" picking-mode="Ignore" />
                         </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:VisualElement name="settings-reset" class="settings__link screen__button">
+                <ui:VisualElement name="settings-reset" class="settings__link screen__button" usage-hints="DynamicTransform">
                     <ui:Label text="RESET TO DEFAULTS" class="settings__link-text" picking-mode="Ignore" />
                 </ui:VisualElement>
                 <ui:VisualElement class="settings__buttons" picking-mode="Ignore">
-                    <ui:VisualElement name="settings-cancel" class="settings__button settings__button--secondary screen__button">
+                    <ui:VisualElement name="settings-cancel" class="settings__button settings__button--secondary screen__button" usage-hints="DynamicTransform">
                         <ui:Label text="CLOSE" class="settings__button-text" picking-mode="Ignore" />
                     </ui:VisualElement>
-                    <ui:VisualElement name="settings-ok" class="settings__button settings__button--primary screen__button">
+                    <ui:VisualElement name="settings-ok" class="settings__button settings__button--primary screen__button" usage-hints="DynamicTransform">
                         <ui:Label text="OK · RESTART" class="settings__button-text" picking-mode="Ignore" />
                     </ui:VisualElement>
                 </ui:VisualElement>

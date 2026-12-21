@@ -17,6 +17,25 @@
     border-width: var(--stroke-m);
     border-color: var(--color-card-border-player);
     border-radius: var(--radius-l);
+    scale: 1 1;
+    opacity: 1;
+    transition-property: scale, opacity;
+    transition-duration: var(--duration-settings-in), var(--duration-settings-in);
+    transition-timing-function: ease-out-back, ease-out;
+}
+
+/* While the layer is hidden the panel is small and clear: it grows in as the layer comes in, and shrinks away faster
+   as it leaves. */
+.settings.screen--hidden > .safe-area > .settings__panel {
+    scale: var(--scale-settings-hidden);
+    opacity: 0;
+    transition-duration: var(--duration-settings-out), var(--duration-settings-out);
+    transition-timing-function: ease-in, ease-in;
+}
+
+/* A slider takes a drag, not a press: the row doesn't shrink under the finger. */
+.settings__slider.screen__button--pressed {
+    scale: 1 1;
 }
 
 .settings__title {

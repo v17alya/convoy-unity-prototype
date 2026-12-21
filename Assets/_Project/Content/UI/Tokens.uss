@@ -36,6 +36,9 @@
     --color-card-border-danger: rgba(255, 77, 77, 0.35);
     --color-caption: rgba(169, 196, 230, 0.63);
     --color-title: #ffffff;
+    /* The end button's soft plate, over the veil. */
+    --color-button-glow-win: rgba(29, 233, 255, 0.2);
+    --color-button-glow-loss: rgba(255, 77, 77, 0.2);
     --color-hint-track: rgba(255, 255, 255, 0.063);
     --color-hint-arrow: rgba(255, 255, 255, 0.33);
     --color-hint-arrow-head: rgba(255, 255, 255, 0.46);
@@ -101,6 +104,9 @@
     --radius-l: 55px;
     --radius-pill: 64px;
     --radius-button: 80px;
+    /* The end button's glow plate: the button's radius plus the plate's reach past it; the reach is an inset, so it is negative. */
+    --radius-button-glow: 110px;
+    --reach-button-glow: -30px;
 
     --stroke-s: 3px;
     --stroke-m: 4px;
@@ -128,4 +134,44 @@
     /* One way of the dial hint's finger along its track. */
     --duration-hint-slide: 1.2s;
     --duration-toggle: 0.15s;
+
+    /* Any pressed button: it shrinks to this scale in this time. */
+    --duration-press: 0.08s;
+    --scale-press: 0.94 0.94;
+
+    /* The end screen's parts coming in after the layer's fade: each moves from its start to its place over its
+       duration, after its delay. */
+    --duration-end-title: 0.35s;
+    --scale-end-title-from: 1.25 1.25;
+    --duration-end-subtitle: 0.25s;
+    --delay-end-subtitle: 0.1s;
+    --duration-end-card: 0.3s;
+    --delay-end-card: 0.15s;
+    --translate-end-card-from: 0 60px;
+    --duration-end-button: 0.3s;
+    --delay-end-button: 0.3s;
+    --scale-end-button-from: 0.8 0.8;
+
+    /* The HUD timer in the last seconds: its colour changes in the first time, and a beat grows it to the scale and back
+       in the second time each way (the beats' rhythm is in ScreensConfig). */
+    --duration-timer-danger: 0.15s;
+    --duration-timer-beat: 0.12s;
+    --scale-timer-beat: 1.15 1.15;
+
+    /* A module lost: its icon and the counter pop to the scale at once and ease back in the time. */
+    --duration-module-pop: 0.25s;
+    --scale-module-pop: 1.35 1.35;
+    --duration-counter-pop: 0.2s;
+    --scale-counter-pop: 1.25 1.25;
+
+    /* The start hint's pill rises 40 px into its place as the layer comes in (in % of its own 127 px, -50 % centring
+       included), and the layer leaves in the shorter time. */
+    --duration-hint-in: 0.3s;
+    --duration-hint-out: 0.15s;
+    --translate-hint-from: -50% -18.5%;
+
+    /* The settings panel grows in from this scale, and shrinks back to it as the layer leaves. */
+    --duration-settings-in: 0.25s;
+    --duration-settings-out: 0.15s;
+    --scale-settings-hidden: 0.9 0.9;
 }

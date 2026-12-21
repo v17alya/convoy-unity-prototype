@@ -1,5 +1,7 @@
 using System;
 using System.Collections;
+using System.Linq;
+using ConvoyPrototype.Game.Convoy;
 using ConvoyPrototype.Game.Run;
 using ConvoyPrototype.Game.Session;
 using ConvoyPrototype.Game.Turret;
@@ -33,6 +35,9 @@ namespace ConvoyPrototype.App.Tests
         private const float PlayedFrameTime = 1f;
 
         private const string SettingsPanelName = "settings-panel";
+        private const string TitleBlockClass = "end-screen__title-block";
+        private const string CardClass = "end-screen__card";
+        private const string ButtonBlockClass = "end-screen__button-block";
 
         // A press point near the screen's bottom-left corner, as a fraction of its size: on the settings' veil, off the
         // panel and every button.
@@ -82,6 +87,9 @@ namespace ConvoyPrototype.App.Tests
             + "with the timer counted on, OK · RESTART lands in Ready with game time back, the timer at the start time "
             + "and the hint shown; after a loss, past the restart guard, the gear's press doesn't restart and OK · "
             + "RESTART lands in Ready with the end screen hidden, both backdrops off and the timer at the start time. "
+            + "Then a win with every module destroyed: the end screen's numbers start at 0, and once the entrance has "
+            + "played its title is in place (opaque, scale 1) and the numbers read their final values; a restart in "
+            + "the middle of a later entrance leaves the next end's title out of place one frame after it shows, then whole once it has played. "
             + "Last, with DIAL applied through the settings, a press left of the turret and a drag right that stays left "
             + "of it turn the barrel clockwise, which Point mode wouldn't. "
             + "Every press is the test mouse's, through the game's input; a button's click is also sent to the panel "
@@ -214,6 +222,58 @@ namespace ConvoyPrototype.App.Tests
             yield return null;
             Assert.That(_timer.Text, Is.EqualTo(s_startTime), "The timer doesn't start again from zero after OK · RESTART.");
 
+            // A win with every module destroyed: the numbers start at 0, and once the entrance has played the title is in
+            // its place and the numbers read their final values. A restart in the middle of an entrance leaves nothing
+            // half shown: the next end plays its entrance whole.
+            yield return WaitUntilSettingsGone();
+            yield return PressAndRelease();
+            Assert.That(_session.State, Is.EqualTo(SessionState.Playing), "The press didn't start the run.");
+            Container container = SceneManager.GetActiveScene().GetSceneContainer();
+            IModuleRoster roster = container.Resolve<IModuleRoster>();
+            VisualElement titleBlock = _end.Q(className: TitleBlockClass);
+            Label destroyed = _end.Q<Label>(EndScreenView.DestroyedName);
+            DestroyConvoy(container);
+            Assert.That(_session.State, Is.EqualTo(SessionState.Won));
+            Assert.That(destroyed.text, Is.EqualTo(EndStatsText.Destroyed(0, roster.Total)), "The numbers don't start at 0.");
+            yield return WaitUntilRealtime(() => IsInPlace(titleBlock) && destroyed.text == EndStatsText.Destroyed(roster.Total, roster.Total));
+            Assert.That(IsInPlace(titleBlock), Is.True, "The title didn't come into place.");
+            Assert.That(destroyed.text, Is.EqualTo(EndStatsText.Destroyed(roster.Total, roster.Total)), "The numbers didn't count up to their values.");
+            ExpectTransitionsResolved(titleBlock, false);
+            ExpectTransitionsResolved(_end.Q(className: CardClass), true);
+            ExpectTransitionsResolved(_end.Q(className: ButtonBlockClass), true);
+            ExpectTransitionsResolved(_timer, false);
+
+            _session.UnscaledTick(RestartGuard());
+            yield return PressAndRelease();
+            Assert.That(_session.State, Is.EqualTo(SessionState.Ready));
+
+            // After a completed entrance and a restart whose fade-out has ended, the next end plays its entrance too.
+            yield return WaitUntilRealtime(() => _end.resolvedStyle.display == DisplayStyle.None);
+            Assert.That(_end.resolvedStyle.display, Is.EqualTo(DisplayStyle.None), "The end screen didn't leave the layout, so this step proves nothing.");
+            yield return PressAndRelease();
+            _session.Win();
+            yield return null;
+            Assert.That(IsInPlace(titleBlock), Is.False, "The title is already in place a frame after the end showed on a layer that had faded out.");
+            yield return WaitUntilRealtime(() => IsInPlace(titleBlock));
+            Assert.That(IsInPlace(titleBlock), Is.True, "The title didn't come into place after the layer had faded out.");
+            _session.UnscaledTick(RestartGuard());
+            yield return PressAndRelease();
+            Assert.That(_session.State, Is.EqualTo(SessionState.Ready));
+            yield return PressAndRelease();
+            _session.Win();
+            _session.UnscaledTick(RestartGuard());
+            yield return PressAndRelease();
+            Assert.That(_session.State, Is.EqualTo(SessionState.Ready), "The restart in the middle of the entrance didn't land.");
+            yield return PressAndRelease();
+            _session.Lose();
+            yield return null;
+            Assert.That(IsInPlace(titleBlock), Is.False, "The next end's title is already in place a frame after it showed, so its entrance doesn't replay.");
+            yield return WaitUntilRealtime(() => IsInPlace(titleBlock));
+            Assert.That(IsInPlace(titleBlock), Is.True, "The next end's title stays half shown after a restart in the middle of an entrance.");
+            _session.UnscaledTick(RestartGuard());
+            yield return PressAndRelease();
+            Assert.That(_session.State, Is.EqualTo(SessionState.Ready));
+
             // With DIAL applied, the finger's place doesn't aim: a press on the left and a short drag right, still left
             // of the turret, turn the barrel clockwise, where Point would turn it toward the finger, counter-clockwise.
             yield return WaitUntilSettingsGone();
@@ -262,6 +322,51 @@ namespace ConvoyPrototype.App.Tests
             for (int i = 0; i < MaxFrames && !isDone(); i++)
             {
                 yield return null;
+            }
+        }
+
+        // A bound on real time, as the settings' fade has: the entrance and the count-up run on it.
+        private static IEnumerator WaitUntilRealtime(Func<bool> isDone)
+        {
+            float end = Time.realtimeSinceStartup + FadeBound;
+            while (!isDone() && Time.realtimeSinceStartup < end)
+            {
+                yield return null;
+            }
+        }
+
+        // A comma list of var() values in a transition resolves to one real time per property, not to nothing.
+        private static void ExpectTransitionsResolved(VisualElement part, bool hasDelay)
+        {
+            int count = part.resolvedStyle.transitionProperty.Count();
+            Assert.That(count, Is.GreaterThan(0), part.name + " has no transition property.");
+            Assert.That(part.resolvedStyle.transitionDuration.Count(), Is.EqualTo(count), part.name + " durations don't match its properties.");
+            foreach (TimeValue duration in part.resolvedStyle.transitionDuration)
+            {
+                Assert.That(duration.value, Is.GreaterThan(0f), part.name + " has a zero duration.");
+            }
+
+            if (hasDelay)
+            {
+                foreach (TimeValue delay in part.resolvedStyle.transitionDelay)
+                {
+                    Assert.That(delay.value, Is.GreaterThan(0f), part.name + " has no delay.");
+                }
+            }
+        }
+
+        private static bool IsInPlace(VisualElement part)
+        {
+            return part.resolvedStyle.opacity >= 1f - ScaleTolerance && Mathf.Abs(part.resolvedStyle.scale.value.x - 1f) <= ScaleTolerance;
+        }
+
+        private static void DestroyConvoy(Container container)
+        {
+            ConvoyChain chain = container.Resolve<ConvoyChain>();
+            ConvoyDamage damage = container.Resolve<ConvoyDamage>();
+            foreach (ConvoyModule module in chain.Modules)
+            {
+                damage.Hit(module, module.Hp);
             }
         }
 

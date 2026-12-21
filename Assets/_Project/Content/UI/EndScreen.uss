@@ -32,12 +32,38 @@
     white-space: nowrap;
 }
 
-.end-screen--loss > .end-screen__column > .end-screen__title {
+.end-screen--loss > .end-screen__column > .end-screen__title-block > .end-screen__title {
     font-size: var(--text-end-title-long);
     letter-spacing: var(--tracking-end-title-long);
 }
 
+/* The title and the copy behind it, which doubles the halo in the accent colour: one label's text shadow is limited
+   by the font's SDF padding. The block scales as one; the copy fills it. */
+.end-screen__title-block {
+    scale: var(--scale-end-title-from);
+    opacity: 0;
+}
+
+.end-screen__title--glow {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+}
+
+.end-screen--win > .end-screen__column > .end-screen__title-block > .end-screen__title--glow {
+    color: var(--color-player);
+    text-shadow: 0 0 var(--glow-l) var(--color-player);
+}
+
+.end-screen--loss > .end-screen__column > .end-screen__title-block > .end-screen__title--glow {
+    color: var(--color-danger);
+    text-shadow: 0 0 var(--glow-l) var(--color-danger);
+}
+
 .end-screen__subtitle {
+    opacity: 0;
     margin: 42px 0 0 0;
     padding: 0;
     color: var(--color-text-secondary);
@@ -50,6 +76,8 @@
 
 /* Rows start 69 px inside the card's outer edges (its border and padding), 116 px apart. */
 .end-screen__card {
+    translate: var(--translate-end-card-from);
+    opacity: 0;
     margin-top: 92px;
     width: 776px;
     height: 543px;
@@ -105,9 +133,34 @@
     white-space: nowrap;
 }
 
+/* The button and the soft plate behind it come in and shrink on a press as one. */
+.end-screen__button-block {
+    scale: var(--scale-end-button-from);
+    opacity: 0;
+    margin-top: 105px;
+    width: 609px;
+    height: 160px;
+}
+
+.end-screen__button-glow {
+    position: absolute;
+    left: var(--reach-button-glow);
+    right: var(--reach-button-glow);
+    top: var(--reach-button-glow);
+    bottom: var(--reach-button-glow);
+    border-radius: var(--radius-button-glow);
+}
+
+.end-screen--win > .end-screen__column > .end-screen__button-block > .end-screen__button-glow {
+    background-color: var(--color-button-glow-win);
+}
+
+.end-screen--loss > .end-screen__column > .end-screen__button-block > .end-screen__button-glow {
+    background-color: var(--color-button-glow-loss);
+}
+
 /* A picture of a button: the whole screen takes the tap. */
 .end-screen__button {
-    margin-top: 105px;
     width: 609px;
     height: 160px;
     justify-content: center;
@@ -115,11 +168,11 @@
     border-radius: var(--radius-button);
 }
 
-.end-screen--win > .end-screen__column > .end-screen__button {
+.end-screen--win > .end-screen__column > .end-screen__button-block > .end-screen__button {
     background-color: var(--color-player);
 }
 
-.end-screen--loss > .end-screen__column > .end-screen__button {
+.end-screen--loss > .end-screen__column > .end-screen__button-block > .end-screen__button {
     background-color: var(--color-danger);
 }
 
@@ -143,4 +196,50 @@
     -unity-font-definition: var(--font-semibold);
     -unity-text-align: middle-center;
     white-space: nowrap;
+}
+
+/* The entrance: the view adds the class a frame after the layer starts to fade in, and each part moves from where the
+   rules above put it to its place. The transitions sit here, not on the parts, so removing the class (a new show)
+   snaps them back unseen and the layer fades out with its parts as they are. */
+.end-screen--in > .end-screen__column > .end-screen__title-block {
+    scale: 1 1;
+    opacity: 1;
+    transition-property: scale, opacity;
+    transition-duration: var(--duration-end-title), var(--duration-end-title);
+    transition-timing-function: ease-out-back, ease-out;
+}
+
+.end-screen--in > .end-screen__column > .end-screen__subtitle {
+    opacity: 1;
+    transition-property: opacity;
+    transition-duration: var(--duration-end-subtitle);
+    transition-delay: var(--delay-end-subtitle);
+    transition-timing-function: ease-out;
+}
+
+.end-screen--in > .end-screen__column > .end-screen__card {
+    translate: 0 0;
+    opacity: 1;
+    transition-property: translate, opacity;
+    transition-duration: var(--duration-end-card), var(--duration-end-card);
+    transition-delay: var(--delay-end-card), var(--delay-end-card);
+    transition-timing-function: ease-out, ease-out;
+}
+
+.end-screen--in > .end-screen__column > .end-screen__button-block {
+    scale: 1 1;
+    opacity: 1;
+    transition-property: scale, opacity;
+    transition-duration: var(--duration-end-button), var(--duration-end-button);
+    transition-delay: var(--delay-end-button), var(--delay-end-button);
+    transition-timing-function: ease-out-back, ease-out;
+}
+
+/* The restart's press: the button shrinks at once, with no entrance delay. */
+.end-screen--in > .end-screen__column > .end-screen__button-block--pressed {
+    scale: var(--scale-press);
+    transition-property: scale;
+    transition-duration: var(--duration-press);
+    transition-delay: 0s;
+    transition-timing-function: ease-out;
 }

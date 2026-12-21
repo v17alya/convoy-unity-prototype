@@ -21,6 +21,7 @@ namespace ConvoyPrototype.UI.Screens
         private const string HiddenClass = "screen--hidden";
         private const string ModalClass = "screen--modal";
         private const string ButtonClass = "screen__button";
+        private const string PressedClass = "screen__button--pressed";
         private const string SafeAreaClass = "safe-area";
 
         // Presses this close to a button, in UI units, count as presses on it. A variable of the theme's :root, so it
@@ -64,6 +65,13 @@ namespace ConvoyPrototype.UI.Screens
                 }
             });
             _root.Query(className: ButtonClass).ToList(_buttons);
+            foreach (VisualElement button in _buttons)
+            {
+                button.RegisterCallback<PointerDownEvent>(OnButtonPressed);
+                button.RegisterCallback<PointerUpEvent>(OnButtonReleased);
+                button.RegisterCallback<PointerCancelEvent>(OnButtonCancelled);
+                button.RegisterCallback<PointerLeaveEvent>(OnButtonLeft);
+            }
 
             // A layer over the HUD, such as a modal one with its veil, has a safe area of its own.
             _root.Query(className: SafeAreaClass).ToList(_safeAreas);
@@ -160,6 +168,27 @@ namespace ConvoyPrototype.UI.Screens
             }
 
             return true;
+        }
+
+        // A plain element has no :active state, so a button's press is a class the style sheet scales by.
+        private static void OnButtonPressed(PointerDownEvent pressed)
+        {
+            (pressed.currentTarget as VisualElement)?.AddToClassList(PressedClass);
+        }
+
+        private static void OnButtonReleased(PointerUpEvent released)
+        {
+            (released.currentTarget as VisualElement)?.RemoveFromClassList(PressedClass);
+        }
+
+        private static void OnButtonCancelled(PointerCancelEvent cancelled)
+        {
+            (cancelled.currentTarget as VisualElement)?.RemoveFromClassList(PressedClass);
+        }
+
+        private static void OnButtonLeft(PointerLeaveEvent left)
+        {
+            (left.currentTarget as VisualElement)?.RemoveFromClassList(PressedClass);
         }
 
         private static bool HasFade(VisualElement layer)

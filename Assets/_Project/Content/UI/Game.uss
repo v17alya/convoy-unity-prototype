@@ -23,3 +23,14 @@
 .screen--hidden {
     opacity: 0;
 }
+
+/* Every button shrinks while it is pressed; the router adds the class on the press and takes it off on the release. */
+.screen__button {
+    transition-property: scale;
+    transition-duration: var(--duration-press);
+    transition-timing-function: ease-out;
+}
+
+.screen__button--pressed {
+    scale: var(--scale-press);
+}

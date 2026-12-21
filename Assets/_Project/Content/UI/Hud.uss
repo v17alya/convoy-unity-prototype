@@ -47,6 +47,9 @@
     font-size: var(--text-hud-counter);
     letter-spacing: var(--tracking-hud-counter);
     -unity-font-definition: var(--font-extrabold);
+    transition-property: color, scale;
+    transition-duration: var(--duration-counter-pop), var(--duration-counter-pop);
+    transition-timing-function: ease-out, ease-out;
 }
 
 /* The room between the plate and the gear; the timer is centred in it and 99:59 fits. */
@@ -62,6 +65,25 @@
     font-size: var(--text-hud-timer);
     letter-spacing: var(--tracking-hud-timer);
     -unity-font-definition: var(--font-bold);
+    transition-property: color, scale;
+    transition-duration: var(--duration-timer-danger), var(--duration-timer-beat);
+    transition-timing-function: ease-out, ease-in-out;
+}
+
+/* The last seconds before the impact: the colour changes, and the view grows the timer for a beat, then lets it back. */
+.hud__timer--danger {
+    color: var(--color-danger);
+}
+
+.hud__timer--beat {
+    scale: var(--scale-timer-beat);
+}
+
+/* A module lost: the counter takes the accent for a beat and grows, both back at the transition's pace. */
+.hud__counter--pop {
+    color: var(--color-player);
+    scale: var(--scale-counter-pop);
+    transition-duration: 0s, 0s;
 }
 
 /* The settings button takes presses on the full --hit-min square; the negative margins let that square reach 5.5 px

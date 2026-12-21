@@ -14,6 +14,11 @@ namespace ConvoyPrototype.UI.Screens
         public const string ModulesName = "hud-modules";
         public const string CounterName = "hud-counter";
         public const string TimerName = "hud-timer";
+        public const string TimerDangerClass = "hud__timer--danger";
+        public const string TimerBeatClass = "hud__timer--beat";
+        public const string CounterPopClass = "hud__counter--pop";
+
+        private static readonly StylePropertyName s_scale = new StylePropertyName("scale");
 
         // The largest step from one icon to the next, the gap between two, and the gap from the last to the counter.
         private static readonly CustomStyleProperty<string> s_moduleStep = new CustomStyleProperty<string>("--hud-module-step");
@@ -38,12 +43,17 @@ namespace ConvoyPrototype.UI.Screens
             _counter = layer.Q<DigitText>(CounterName);
             _timer = layer.Q<DigitText>(TimerName);
             _modules.RegisterCallback<CustomStyleResolvedEvent>(OnModulesStyleResolved);
+            _timer.RegisterCallback<TransitionEndEvent>(OnTimerTransitionEnded);
+            _timer.RegisterCallback<TransitionCancelEvent>(OnTimerTransitionCancelled);
 
             // The counter measures its digits on its own geometry change, registered before this one. Laying out the
             // icons doesn't move the counter, so this doesn't loop.
             _counter.RegisterCallback<GeometryChangedEvent>(_ => LayOutModules());
             ReadRowGeometry(_modules.customStyle);
         }
+
+        // Whether any icon or the counter waits for EndPop.
+        public bool IsPopping { get; private set; }
 
         public void SetModuleCount(int count)
         {
@@ -66,12 +76,17 @@ namespace ConvoyPrototype.UI.Screens
             LayOutModules();
         }
 
-        public void SetModule(int index, bool isExplosive, bool isDestroyed)
+        // True when the module has just been destroyed, and its icon pops.
+        public bool SetModule(int index, bool isExplosive, bool isDestroyed)
         {
-            if (index >= 0 && index < _modules.childCount && _modules[index] is ModuleIcon icon)
+            if (index >= 0 && index < _modules.childCount && _modules[index] is ModuleIcon icon && icon.Show(isExplosive, isDestroyed))
             {
-                icon.Show(isExplosive, isDestroyed);
+                icon.Pop();
+                IsPopping = true;
+                return true;
             }
+
+            return false;
         }
 
         public void SetCounter(int remaining, int total)
@@ -82,6 +97,43 @@ namespace ConvoyPrototype.UI.Screens
         public void SetTimer(float seconds)
         {
             _timer.Text = HudText.Timer(seconds);
+        }
+
+        public void PopCounter()
+        {
+            _counter.AddToClassList(CounterPopClass);
+            IsPopping = true;
+        }
+
+        // The pops came at once; this lets the style sheet's transition bring the icons and the counter back. It runs
+        // a frame after them, so the panel has drawn the popped look.
+        public void EndPop()
+        {
+            IsPopping = false;
+            _counter.RemoveFromClassList(CounterPopClass);
+            for (int i = 0; i < _modules.childCount; i++)
+            {
+                if (_modules[i] is ModuleIcon icon)
+                {
+                    icon.EndPop();
+                }
+            }
+        }
+
+        // The timer's colour for the last seconds before the impact; leaving the warning ends a beat in progress.
+        public void SetDanger(bool isDanger)
+        {
+            _timer.EnableInClassList(TimerDangerClass, isDanger);
+            if (!isDanger)
+            {
+                _timer.RemoveFromClassList(TimerBeatClass);
+            }
+        }
+
+        // The timer grows to its beat scale; the end of that transition sends it back.
+        public void Beat()
+        {
+            _timer.AddToClassList(TimerBeatClass);
         }
 
         private void LayOutModules()
@@ -119,6 +171,24 @@ namespace ConvoyPrototype.UI.Screens
             _maxStep = UssLength.TryRead(style, s_moduleStep, out float step) ? step : 0f;
             _gap = UssLength.TryRead(style, s_moduleGap, out float gap) ? gap : 0f;
             _counterGap = UssLength.TryRead(style, s_counterGap, out float counterGap) ? counterGap : 0f;
+        }
+
+        // The beat's way up has ended: back down. The way back, and the colour's change, take no action.
+        private void OnTimerTransitionEnded(TransitionEndEvent ended)
+        {
+            if (ended.target == _timer && ended.AffectsProperty(s_scale))
+            {
+                _timer.RemoveFromClassList(TimerBeatClass);
+            }
+        }
+
+        // A hidden layer cancels the beat's way up, which would leave the timer grown: it goes back down as well.
+        private void OnTimerTransitionCancelled(TransitionCancelEvent cancelled)
+        {
+            if (cancelled.target == _timer && cancelled.AffectsProperty(s_scale))
+            {
+                _timer.RemoveFromClassList(TimerBeatClass);
+            }
         }
 
         private void OnModulesStyleResolved(CustomStyleResolvedEvent resolved)

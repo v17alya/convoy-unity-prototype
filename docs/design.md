@@ -154,7 +154,7 @@ The world glows through Bloom: a colour meant to glow is an HDR colour above the
 
 I keep the halo tight, like the mockup's blur: Bloom intensity 0.5, scatter 0.3, at most 2 iterations from a half-resolution start, threshold 0.9. High-quality filtering is off: in a mobile browser it cost about 15 fps on average and about 20 fps in the 1 % lows. At 1080 × 2400 the haze fades into the background within about 7 px of a stroke, a robot's body stays dark (about (37, 7, 41) between its strokes), and the route's glow band keeps its colour. Wider settings (4 iterations from a quarter-resolution start, scatter 0.6) washed the robot bodies mauve and spread a haze about 70 px across the field.
 
-UI text and plates glow with a coloured shadow, no offset: 4 px blur for small elements, 8 px for headings and buttons, 17 px for the end titles (mockup blurs of 1.6, 3 and 6 px; `--glow-m` holds the 8, `--glow-l` the 17). The Settings title takes 8 px. UI Toolkit in Unity 6000.3 has `text-shadow` but no `box-shadow` (it comes in 6000.7), so for now only text glows; plates, buttons and the start hint's finger don't.
+UI text and plates glow with a coloured shadow, no offset: 4 px blur for small elements, 8 px for headings and buttons, 17 px for the end titles (mockup blurs of 1.6, 3 and 6 px; `--glow-m` holds the 8, `--glow-l` the 17). The Settings title takes 8 px. UI Toolkit in Unity 6000.3 has `text-shadow` but no `box-shadow` (it comes in 6000.7), so for now only text glows; plates, buttons and the start hint's finger don't. A text's shadow is limited by the font's SDF padding, so the end title doubles its halo with a second label behind it in the accent colour, and the end button gets a flat translucent plate 30 px past its edge in place of a glow (`--color-button-glow-win`, `--color-button-glow-loss`).
 
 ## Spacing, radii, hit size
 - Spacing steps: 22, 44, 88 px (8, 16, 32 in the mockup); the HUD sits 39 px (14) from the safe-area edges.
@@ -176,8 +176,24 @@ UI text and plates glow with a coloured shadow, no offset: 4 px blur for small e
 | Dial hint finger slides along its track, each way | 1.2 s (`--duration-hint-slide`) |
 | Settings toggle thumb moves to the picked mode | 0.15 s (`--duration-toggle`) |
 | End-screen Volume weight 0 → 1, on real time | 0.3 s (`ScreensConfig`) |
+| End-screen title scales 1.25 → 1 and fades in, ease-out-back | 0.35 s (`--duration-end-title`, `--scale-end-title-from`) |
+| End-screen subtitle fades in, 0.1 s after the title | 0.25 s (`--duration-end-subtitle`, `--delay-end-subtitle`) |
+| End-screen card slides up 60 px and fades in, 0.15 s after the title | 0.3 s (`--duration-end-card`, `--delay-end-card`, `--translate-end-card-from`) |
+| End-screen button scales 0.8 → 1 and fades in, ease-out-back, 0.3 s after the title | 0.3 s (`--duration-end-button`, `--delay-end-button`, `--scale-end-button-from`) |
+| End-screen numbers count up from 0 once the card has landed, on real time, ease-out | 0.6 s after 0.45 s (`ScreensConfig`) |
+| A button shrinks to 94 % while it is pressed | 0.08 s (`--duration-press`, `--scale-press`) |
+| HUD timer turns red once the lead is 6 s from the reactor | 0.15 s (`--duration-timer-danger`; the 6 s in `ScreensConfig`) |
+| HUD timer beat: grows to 115 % and back, each way; a beat every 0.8 s at 6 s to impact, every 0.3 s at impact, on game time | 0.12 s (`--duration-timer-beat`, `--scale-timer-beat`; the rhythm in `ScreensConfig`) |
+| A destroyed module's icon pops to 135 % at once and eases back | 0.25 s (`--duration-module-pop`, `--scale-module-pop`) |
+| The modules counter pops to 125 % and takes the accent colour at once, then eases back | 0.2 s (`--duration-counter-pop`, `--scale-counter-pop`) |
+| Start hint pill rises 40 px into place as the hint comes in | 0.3 s (`--duration-hint-in`, `--translate-hint-from`) |
+| Start hint leaves on the first touch | 0.15 s (`--duration-hint-out`) |
+| Settings panel grows in from 90 %, ease-out-back | 0.25 s (`--duration-settings-in`, `--scale-settings-hidden`) |
+| Settings panel shrinks back to 90 % and fades as the settings close | 0.15 s (`--duration-settings-out`) |
 | Hit flash on a robot | 0.08 s (`LevelConfig`) |
 | Hit-stop on a destroyed module | 40 ms (30–50) |
 | Restart guard: a press this soon after the end doesn't restart | 0.35 s (`SessionConfig`) |
+
+Easings are the USS keywords written in each rule (`ease-out`, `ease-out-back`, `ease-in-out`), not tokens: I kept them out of `Tokens.uss` because they pair with a property in one rule and never change on their own.
 
 A restart is instant: no transition between runs. Timings of the other effects (HP trail, shake) come with the effects and are added here then.

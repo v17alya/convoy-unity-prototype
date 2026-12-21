@@ -27,10 +27,19 @@
 /* A convoy module in the HUD, drawn by code from these properties. */
 .module-icon {
     flex-shrink: 0;
+    transition-property: scale;
+    transition-duration: var(--duration-module-pop);
+    transition-timing-function: ease-out;
     --module-icon-stroke-width: var(--stroke-m);
     --module-icon-radius: var(--radius-xs);
     --module-icon-dash: var(--dash-s);
     --module-icon-dash-gap: var(--dash-gap-s);
+}
+
+/* A module just lost pops to the larger scale at once; the class comes off a frame later and the icon eases back. */
+.module-icon--pop {
+    scale: var(--scale-module-pop);
+    transition-duration: 0s;
 }
 
 .module-icon--robot {

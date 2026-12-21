@@ -13,6 +13,7 @@ namespace ConvoyPrototype.UI.Controls
         private const string RobotClass = "module-icon--robot";
         private const string ExplosiveClass = "module-icon--explosive";
         private const string DestroyedClass = "module-icon--destroyed";
+        private const string PopClass = "module-icon--pop";
 
         // Painter2D has no dashes: each dash is a polyline along the outline, with a point every this many units.
         private const float DashPointSpacing = 2f;
@@ -39,20 +40,37 @@ namespace ConvoyPrototype.UI.Controls
             AddToClassList(BaseClass);
             AddToClassList(RobotClass);
             pickingMode = PickingMode.Ignore;
+            usageHints = UsageHints.DynamicTransform;
             generateVisualContent += OnGenerateVisualContent;
             RegisterCallback<CustomStyleResolvedEvent>(OnCustomStyleResolved);
         }
 
-        public void Show(bool isExplosive, bool isDestroyed)
+        // True when the module has just been destroyed: it was alive when last shown. A new chain shown on the same icon
+        // (a restart) is no such change.
+        public bool Show(bool isExplosive, bool isDestroyed)
         {
             EnableInClassList(RobotClass, !isExplosive);
             EnableInClassList(ExplosiveClass, isExplosive);
             EnableInClassList(DestroyedClass, isDestroyed);
-            if (_isDestroyed != isDestroyed)
+            if (_isDestroyed == isDestroyed)
             {
-                _isDestroyed = isDestroyed;
-                MarkDirtyRepaint();
+                return false;
             }
+
+            _isDestroyed = isDestroyed;
+            MarkDirtyRepaint();
+            return isDestroyed;
+        }
+
+        // Pops the icon to its larger scale at once; EndPop lets the style sheet's transition bring it back.
+        public void Pop()
+        {
+            AddToClassList(PopClass);
+        }
+
+        public void EndPop()
+        {
+            RemoveFromClassList(PopClass);
         }
 
         private static Vector2 OnArc(float centreX, float centreY, float radius, float startDegrees, float fraction)

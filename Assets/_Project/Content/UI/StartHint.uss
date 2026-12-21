@@ -13,6 +13,20 @@
     border-width: var(--stroke-m);
     border-color: var(--color-player);
     border-radius: var(--radius-pill);
+    transition-property: translate;
+    transition-duration: var(--duration-hint-in);
+    transition-timing-function: ease-out;
+}
+
+/* While the layer is hidden the pill sits lower: it rises as the layer comes in and sinks as it leaves, and the layer
+   leaves faster than it came. */
+.start-hint.screen--hidden {
+    transition-duration: var(--duration-hint-out);
+}
+
+.start-hint.screen--hidden > .start-hint__pill {
+    translate: var(--translate-hint-from);
+    transition-duration: var(--duration-hint-out);
 }
 
 .start-hint__text {

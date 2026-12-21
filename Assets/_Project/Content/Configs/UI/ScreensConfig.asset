@@ -13,3 +13,8 @@ MonoBehaviour:
   m_Name: ScreensConfig
   m_EditorClassIdentifier: ConvoyPrototype.UI::ConvoyPrototype.UI.Screens.ScreensConfig
   _endBackdropBlend: 0.3
+  _statsCountUp: 0.6
+  _statsCountDelay: 0.45
+  _timerWarnSeconds: 6
+  _pulseSlow: 0.8
+  _pulseFast: 0.3
