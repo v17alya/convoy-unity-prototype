@@ -44,7 +44,7 @@ The aim dots, the HP bar and the explosive core move with the world, so their co
 Shapes have a dark body and a bright outline: robot body `#12051c`, reactor body `#1a0610`, turret body `#061a24` (`PaletteConfig` body fields). Plates and panels sit at 85–92 % opacity with a player-colour border at 45–60 %. The veil under Settings is `#02040a` at 62 % (`--color-veil`), under the end screens at 45 % (`--color-veil-end`).
 
 ## Type
-Orbitron everywhere (SIL OFL 1.1), as four static weights cut from the variable font: SemiBold 600, Bold 700, ExtraBold 800, Black 900. Text is upper case. Orbitron is wide and its small digits read worse than its letters, so every number is one step larger than the mockup (+2 px at 1080) and one letter-spacing step wider than its style (3 → 4, 4 → 6 px: `--tracking-number`, `--tracking-timer`).
+Convoy Display everywhere: my renamed and subset build of Orbitron (SIL OFL 1.1), four static weights cut from the variable font (SemiBold 600, Bold 700, ExtraBold 800, Black 900) and cut down to the game's characters. The licence reserves the name Orbitron, so the modified files carry their own name. Orbitron has no `·` or `±`, so I drew them into each weight: `·` is the period raised to half the cap height, `±` is the plus raised to cap height over a bar as thick as its crossbar. There are no arrows; text avoids `←` and `→`. Text is upper case. The font is wide and its small digits read worse than its letters, so every number is one step larger than the mockup (+2 px at 1080) and one letter-spacing step wider than its style (3 → 4, 4 → 6 px: `--tracking-number`, `--tracking-timer`).
 
 | Style | Mockup px | 1080 px | Weight | Letter spacing (px at 1080) |
 | --- | --- | --- | --- | --- |

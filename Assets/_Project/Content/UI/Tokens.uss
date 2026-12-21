@@ -1,18 +1,70 @@
-/* The UI tokens: colours, spacing and type sizes, the one place their values live. A view's USS uses the variables
-   (USS does no maths on them: one variable per step). The Panel Settings' design frame is 1080 px on the short side. */
+/* The UI tokens of docs/design.md, the one place their values live. A view's USS uses the variables (USS does no
+   maths on them: one variable per step). The Panel Settings' design frame is 1080 px on the short side. */
 :root {
-    --color-surface: #1C1F26;
-    --color-panel: #2E3140;
-    --color-primary: #338CFF;
-    --color-text: #FFFFFF;
-    --color-text-disabled: #8A8F99;
-    --color-dim: rgba(0, 0, 0, 0.6);
-    --space-1: 8px;
-    --space-2: 16px;
-    --space-3: 32px;
-    --radius-m: 24px;
-    --hit-min: 144px;
-    --text-title: 78px;
-    --text-body: 47px;
-    --text-caption: 33px;
+    --color-bg: #060a17;
+    --color-grid: #0e1730;
+    --color-panel: #0b1428;
+    --color-player: #1de9ff;
+    --color-robot: #ff3df2;
+    --color-explosive: #ffd23f;
+    --color-danger: #ff4d4d;
+    --color-text: #e8f6ff;
+    --color-text-secondary: #a9c4e6;
+    --color-dim: #4b5a78;
+    --color-track: #1d2a48;
+    --color-button-text: #04121a;
+    --color-plate: rgba(11, 20, 40, 0.85);
+    --color-plate-border: rgba(29, 233, 255, 0.45);
+    --color-veil: rgba(2, 4, 10, 0.62);
+    --color-veil-end: rgba(2, 4, 10, 0.45);
+    --color-toggle-track: #0f1b33;
+    --color-impact-label: #ffb3b3;
+
+    --font-semibold: url("Fonts/ConvoyDisplay-SemiBold SDF.asset");
+    --font-bold: url("Fonts/ConvoyDisplay-Bold SDF.asset");
+    --font-extrabold: url("Fonts/ConvoyDisplay-ExtraBold SDF.asset");
+    --font-black: url("Fonts/ConvoyDisplay-Black SDF.asset");
+
+    --text-end-title: 66px;
+    --text-end-title-long: 58px;
+    --text-settings-title: 55px;
+    --text-hud-timer: 49px;
+    --text-stat-value: 49px;
+    --text-impact-value: 49px;
+    --text-button: 44px;
+    --text-hud-counter: 41px;
+    --text-hint: 39px;
+    --text-settings-value: 38px;
+    --text-hit: 38px;
+    --text-button-secondary: 36px;
+    --text-lead-mark: 36px;
+    --text-button-small: 33px;
+    --text-label: 30px;
+    --text-link: 28px;
+    --text-caption: 25px;
+    --text-impact-label: 22px;
+
+    --tracking-s: 3px;
+    --tracking-m: 4px;
+    --tracking-l: 6px;
+    --tracking-xl: 8px;
+    /* Digits: one step wider than their style's letter spacing (3 → 4, 4 → 6). */
+    --tracking-number: 4px;
+    --tracking-timer: 6px;
+
+    --space-1: 22px;
+    --space-2: 44px;
+    --space-3: 88px;
+    --space-edge: 39px;
+
+    --radius-s: 33px;
+    --radius-m: 44px;
+    --radius-l: 55px;
+    --radius-pill: 64px;
+    --radius-button: 80px;
+
+    --hit-min: 122px;
+    --press-margin: 24px;
+
+    --duration-screen-fade: 0.3s;
 }
