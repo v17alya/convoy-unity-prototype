@@ -100,9 +100,10 @@ html, body {
 /* The clip keeps the moving fill inside the bar; its own filter draws the glow, which the clip would cut off. */
 .l-clip { height: 100%; border-radius: 3px; overflow: hidden; filter: drop-shadow(0 0 1.6px var(--cyan)); }
 #loader-fill { height: 100%; border-radius: 3px; background: var(--cyan); transform: translateX(-100%); }
-/* The last stretch is a transform, so it moves on while the engine keeps the main thread busy. */
-#loader-fill.starting { transition: transform 6s cubic-bezier(.1, .6, .3, 1); transform: translateX(-2%) !important; }
 .l-text   { top: 486.28px; font-size: 11px; font-weight: 600; letter-spacing: 3px; color: var(--text-2); }
+.l-window { height: 11px; overflow: hidden; }
+/* Lines twice as tall as the window: the next number never peeks in. */
+.l-strip  { margin-top: -5.5px; line-height: 22px; will-change: transform; }
 .l-text.error { color: #ff4d4d; white-space: normal; padding: 0 24px; line-height: 1.5; }
 
 #rotate { position: fixed; z-index: 10; display: none; }

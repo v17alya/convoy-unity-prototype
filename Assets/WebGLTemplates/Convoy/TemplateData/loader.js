@@ -5,7 +5,11 @@
   var PHONE_W = 390, PHONE_H = 844;     // the mockups' phone, CSS px
   var DESK_MARGIN = 40;                 // canvas gap above and below on desktop
   var DEFAULT_DPR_CAP = 2;
-  var DOWNLOAD_SHARE = 85;              // the bar's share of the download, %
+  var DOWNLOAD_SHARE = 60;              // the bar's share of the download, %
+  // The rest of the bar is the start, which reports nothing: [ms, %] of a made-up progress that slows down
+  // and never stands still.
+  var START_STEPS = [[0, 60], [1000, 74], [2500, 84], [5000, 91], [9000, 96], [15000, 99]];
+  var FINISH_TIME = 200;                // the bar's run to 100% once the game is ready, ms
   var READY_TIMEOUT = 20000;            // the loader leaves by itself if the game never says it is ready, ms
 
   var build = window.CONVOY_BUILD;
@@ -21,6 +25,7 @@
   var unity = null;
   var paused = false;
   var gameReady = false;                // the game has drawn its first frames
+  var starting = null;                  // the start's running animations
   var failed = false;
 
   var params = new URLSearchParams(location.search);
@@ -111,21 +116,56 @@
     el.dataset.url = url;
   }
 
+  // A window onto a strip with one line per number; shows the first. One number sits in the same strip as many,
+  // so the text doesn't shift between the two. Returns the strip.
+  function showPercents(from, to) {
+    var lines = [];
+    for (var n = from; n <= to; n++) lines.push("LOADING " + n + "%");
+    loaderText.innerHTML = '<div class="l-window"><div class="l-strip">' + lines.join("<br>") + "</div></div>";
+    return loaderText.querySelector(".l-strip");
+  }
+
   function setProgress(p) {
-    if (failed || loaderFill.classList.contains("starting")) return;
-    // The engine reports 0.9 when everything is downloaded; the rest of the bar is the start itself, which
-    // reports nothing.
+    if (failed || starting) return;
+    // The engine reports 0.9 when everything is downloaded.
     var pct = Math.round(Math.max(0, Math.min(1, p / 0.9)) * DOWNLOAD_SHARE);
     loaderFill.style.transform = "translateX(" + (pct - 100) + "%)";
-    loaderText.textContent = "LOADING " + pct + "%";
-    if (p >= 0.9) {
-      loaderFill.classList.add("starting");
-      loaderText.textContent = "STARTING";
-    }
+    showPercents(pct, pct);
+    if (p >= 0.9) animateStart();
+  }
+
+  // The engine keeps the main thread busy while it starts, so neither a timer nor a text change would show. The
+  // bar and a strip of ready-made numbers move by transform animations, which the browser runs off that thread.
+  function animateStart() {
+    var from = START_STEPS[0][1], last = START_STEPS[START_STEPS.length - 1];
+    var stripEl = showPercents(from, last[1]), count = last[1] - from + 1;
+    var bar = [], strip = [];
+    START_STEPS.forEach(function (step, i) {
+      var next = START_STEPS[i + 1], offset = step[0] / last[0];
+      bar.push({ offset: offset, transform: "translateX(" + (step[1] - 100) + "%)" });
+      strip.push({
+        offset: offset,
+        transform: "translateY(" + (-100 * (step[1] - from) / count) + "%)",
+        easing: next ? "steps(" + (next[1] - step[1]) + ")" : "linear"
+      });
+    });
+    var options = { duration: last[0], fill: "forwards" };
+    starting = [loaderFill.animate(bar, options), stripEl.animate(strip, options)];
+  }
+
+  // Runs the bar to its end from wherever the start has brought it.
+  function finishProgress() {
+    if (!starting) return;
+    var at = getComputedStyle(loaderFill).transform;
+    starting.forEach(function (animation) { animation.cancel(); });
+    loaderFill.style.transform = "none";
+    loaderFill.animate([{ transform: at }, { transform: "none" }], { duration: FINISH_TIME, easing: "ease-out" });
+    showPercents(100, 100);
   }
 
   function showError(message) {
     failed = true;
+    if (starting) starting.forEach(function (animation) { animation.pause(); });
     loaderText.textContent = "FAILED TO LOAD. " + String(message).toUpperCase();
     loaderText.classList.add("error");
     loader.hidden = false;
@@ -134,7 +174,7 @@
   }
 
   // Fades the loader out, then takes it out of the layout and the accessibility tree,
-  // so a screen reader doesn't read "STARTING" over the game.
+  // so a screen reader doesn't read "LOADING 100%" over the game.
   function hideLoader() {
     var removed = false;
     function remove() {
@@ -153,7 +193,10 @@
   function onGameReady() {
     if (gameReady) return;
     gameReady = true;
-    if (!failed) hideLoader(); // an error message stays on screen
+    if (!failed) { // an error message stays on screen
+      finishProgress();
+      setTimeout(hideLoader, FINISH_TIME);
+    }
     if (paused) setPaused(true);
   }
 
