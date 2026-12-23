@@ -97,7 +97,11 @@ html, body {
 .l-stop   { top: 357.02px; font-size: 26px; font-weight: 900; letter-spacing: 4px; color: var(--text); }
 .l-convoy { top: 384.41px; font-size: 38px; font-weight: 900; letter-spacing: 6px; color: var(--cyan); }
 .backdrop > .frame > .l-bar { left: 85px; top: 462px; width: 220px; height: 6px; border-radius: 3px; background: var(--track); }
-#loader-fill { width: 0; height: 100%; border-radius: 3px; background: var(--cyan); box-shadow: 0 0 3.2px var(--cyan); }
+/* The clip keeps the moving fill inside the bar; its own filter draws the glow, which the clip would cut off. */
+.l-clip { height: 100%; border-radius: 3px; overflow: hidden; filter: drop-shadow(0 0 1.6px var(--cyan)); }
+#loader-fill { height: 100%; border-radius: 3px; background: var(--cyan); transform: translateX(-100%); }
+/* The last stretch is a transform, so it moves on while the engine keeps the main thread busy. */
+#loader-fill.starting { transition: transform 6s cubic-bezier(.1, .6, .3, 1); transform: translateX(-2%) !important; }
 .l-text   { top: 486.28px; font-size: 11px; font-weight: 600; letter-spacing: 3px; color: var(--text-2); }
 .l-text.error { color: #ff4d4d; white-space: normal; padding: 0 24px; line-height: 1.5; }
 

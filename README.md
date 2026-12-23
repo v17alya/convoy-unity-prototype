@@ -27,7 +27,7 @@ Menu **Stop the Convoy › Build › Android Release / Android Dev / Web Release
 
 ### Web template
 `Assets/WebGLTemplates/Convoy/` is my own page, with no framework: `index.html`, `TemplateData/style.css` and a small `loader.js`.
-- On a phone the canvas fills the screen; the loader shows "STOP THE / CONVOY" with a bar and percent; in landscape a "ROTATE YOUR PHONE" overlay pauses the game.
+- On a phone the canvas fills the screen; the loader shows "STOP THE / CONVOY" with a bar and percent, and leaves once the game has drawn its first frames; in landscape a "ROTATE YOUR PHONE" overlay pauses the game.
 - On a desktop the canvas sits in the centre at the window's full height in a phone's proportions, with a fullscreen button; on the left are the title, how to play and a QR code of the page's URL for a phone.
 - `_headers` serves the Brotli files on Cloudflare Pages with the right `Content-Encoding`.
 - Haptics on the web use `navigator.vibrate` (Chrome on Android; Safari on iPhone has none).
